@@ -1,24 +1,34 @@
-# Paris Banh Mi Lincoln — Studio 1801 concept
+# Paris Bánh Mì Lincoln — Studio 1801
 
-Responsive, single-page website concept for Paris Banh Mi Cafe & Bakery, Lincoln, Nebraska.
+A responsive, single-page restaurant website concept built in HTML, CSS and JavaScript.
 
-## Preview locally
-Open `index.html` in a browser. This is a static HTML/CSS/JavaScript site with no build step or environment variables. It can be deployed directly to Vercel as a static site (Framework Preset: Other, Output Directory: leave blank).
+## Run locally
+Open `index.html` in a browser. No dependencies or build process are required.
 
-## Included
-- Mobile and desktop layout with accessible navigation
-- Existing Paris Banh Mi logo and food photography linked from publicly hosted Menufy assets
-- Working external ordering links to https://order.parisbanhmilincoln.com/
-- Menu category links, business location, telephone link, and Google Maps directions
-- Basic SEO metadata and responsive image loading
+## Deploy
+Connect this repository to Vercel. Use the **Other** framework preset, no build command and no output directory.
 
-## Important implementation notes
-- This is a **design and frontend concept**, not a new commerce backend.
-- Ordering buttons route to the existing ordering provider. There is no implemented Clover API synchronization, delivery-driver assignment, shopping cart, admin dashboard, or checkout in this repository.
-- Product imagery and logo are externally hosted; before a production launch obtain the client's permission and move approved assets into the project.
-- Contact details and business hours were checked against the restaurant's public ordering site in December 2026. Reconfirm before launch.
-- The footer labels this as a Studio 1801 concept pending client approval.
+## What works
+- Responsive desktop and mobile layout, mobile navigation and page sections
+- External link to existing ordering provider: https://order.parisbanhmilincoln.com/order
+- Menu-category links, restaurant location, maps and tap-to-call
+- Restaurant structured data, basic SEO metadata
+- Official public logo and food photographs (externally hosted)
 
-## Sources
-- https://order.parisbanhmilincoln.com/
-- https://www.parisbanhmilincoln.com/
+## What is not yet built
+- Native checkout, cart or payment processing
+- Clover POS synchronization
+- Automatic dispatch to Uber Eats / DoorDash delivery drivers
+- Admin dashboard, order status tracking or customer accounts
+- Full browser and physical-device QA, accessibility audit or performance benchmark
+
+## Content / licensing / operational checks
+- Public restaurant details were checked on December 6, 2026 against https://www.parisbanhmilincoln.com/ and https://order.parisbanhmilincoln.com/.
+- Hours: Mon–Sat 10 AM–8 PM; Sunday 10 AM–6 PM. Address: 1701 Pine Lake Rd, Suite 7, Lincoln, NE 68512. Phone: (531) 350-6021.
+- Brand imagery remains linked to external source servers. Obtain client authorization and host approved files locally before launch.
+- Confirm with Khobe which ordering provider is authoritative. The restaurant has publicly visible ChowNow and HungerRush endpoints; this concept uses HungerRush.
+- Reconfirm operating hours, menu, exact products and approved text before production launch.
+- This is a frontend concept; it has not been proven production-ready or rated 10/10 by independent tests.
+
+## Future integration decision
+Clover synchronization and driver dispatch require access to the merchant's platform configuration, API terms and credentials. Do not promise these features until the technical feasibility is verified.
