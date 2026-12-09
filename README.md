@@ -4,7 +4,7 @@ Plain HTML, CSS and JavaScript. No build step.
 
 ## Pages
 - `index.html`: customer website. Menu board, pickup ordering with a printed ticket, office tray requests, visit info.
-- `owner.html`: "The Counter", the owner screen. Live tickets, stock counts that switch items to Sold out on the website, a sold-out switch per item, tray requests, an all-stores view, and an app-fee estimate.
+- `owner.html`: "The Counter", the owner screen. Live tickets, stock counts that switch items to Sold out on the website, a sold-out switch per item, tray requests, a locked "Head office" view (switch stores, sales, stock, petty cash, daily checks; values hidden on purpose to tease the multi-store plan), and an app-fee estimate.
 - `terms.html`, `privacy.html`: drafts for the owner to review.
 
 ## How the demo works

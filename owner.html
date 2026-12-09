@@ -30,7 +30,7 @@
   <button role="tab" aria-selected="true" data-tab="tickets" class="pill">Tickets</button>
   <button role="tab" aria-selected="false" data-tab="stock" class="pill">Stock</button>
   <button role="tab" aria-selected="false" data-tab="trays" class="pill">Office trays</button>
-  <button role="tab" aria-selected="false" data-tab="stores" class="pill">All stores</button>
+  <button role="tab" aria-selected="false" data-tab="hq" class="pill">Head office <span class="lockchip">Locked</span></button>
   <button role="tab" aria-selected="false" data-tab="fees" class="pill">App fees</button>
 </nav>
 
@@ -56,10 +56,16 @@
     <div id="trays"></div>
   </section>
 
-  <!-- STORES -->
-  <section class="panel" id="p-stores" role="tabpanel" hidden>
-    <div class="p-head"><h2>All stores</h2><p>One screen for every store you run. Each store keeps its own menu, prices, stock and tickets. You see them side by side and spot the one running short before lunch.</p></div>
-    <div class="stores" id="stores"></div>
+  <!-- HEAD OFFICE (teased, locked in the preview) -->
+  <section class="panel" id="p-hq" role="tabpanel" hidden>
+    <div class="p-head"><h2>Every store, one screen.</h2><p>Head office switches between stores and sees what each one is doing right now: sales, stock, petty cash and the daily checks. No more calling each store to confirm.</p></div>
+    <div class="hq-stores" id="hqStores" role="group" aria-label="Choose a store"></div>
+    <div class="hq-grid" id="hq"></div>
+    <div class="hq-lock">
+      <p class="label">Locked in this preview</p>
+      <p class="hq-lock-big">The head office view comes with the multi-store plan.</p>
+      <a class="pill pill-light" href="mailto:hello@1801.studio?subject=Paris%20B%C3%A1nh%20M%C3%AC%20head%20office%20view">Ask Studio 1801 to unlock it</a>
+    </div>
   </section>
 
   <!-- FEES -->

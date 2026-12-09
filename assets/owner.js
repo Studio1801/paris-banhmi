@@ -65,12 +65,38 @@
     }).join('') : '<p class="none">No tray requests yet. Try the office tray form on the <a href="index.html#trays" target="_blank" rel="noopener">website</a>.</p>';
   }
 
-  function renderStores(s, stats) {
-    $('#stores').innerHTML =
-      '<div class="so headrow"><span>Store</span><span>Open tickets</span><span>Sales today</span><span>Running low</span></div>' +
-      '<div class="so"><span class="so-name">Lincoln, 1701 Pine Lake Rd</span><span class="so-num">' + stats.open + '</span><span class="so-num">' + P.money(stats.sales) + '</span><span class="so-num">' + stats.low + '</span></div>' +
-      '<div class="so sample"><span class="so-name">Your next store (sample row)</span><span class="so-num">0</span><span class="so-num">$0.00</span><span class="so-num">0</span></div>' +
-      '<p class="so addrow">Adding a store copies the menu and stock list, then lets that store set its own prices and hours.</p>';
+  // Head office view: Lincoln shows its own live numbers, everything else stays redacted.
+  // Store names are the Paris Banh Mi locations Kevin found on Instagram. No data from them is shown.
+  var HQ_STORES = ['Lincoln, NE', 'Philadelphia, PA', 'New Jersey', 'Avondale', 'Altamonte Springs, FL'];
+  var hqPick = 0;
+  function red(w) { return '<span class="redact" style="width:' + w + 'ch" aria-label="Locked"></span>'; }
+  function renderHQ(s, stats) {
+    $('#hqStores').innerHTML = HQ_STORES.map(function (n, i) {
+      return '<button type="button" class="pill' + (i ? ' locked' : '') + '" data-hq="' + i + '" aria-pressed="' + (i === hqPick) + '">' + esc(n) + (i ? '' : '<span class="hq-live">Live</span>') + '</button>';
+    }).join('') + '<p class="hq-note" id="hqNote" role="status"></p>';
+    var live = hqPick === 0;
+    function v(val, w) { return live && val !== null ? esc(val) : red(w); }
+    var weekSales = s.orders.reduce(function (t, o) { return t + (o.sample ? 0 : o.total); }, 0);
+    $('#hq').innerHTML =
+      '<div class="hq-box"><h3>Sales</h3>' +
+        '<div class="hq-line"><span>Today</span><span class="hq-val">' + v(P.money(stats.sales), 7) + '</span></div>' +
+        '<div class="hq-line"><span>This week</span><span class="hq-val">' + v(P.money(weekSales), 9) + '</span></div>' +
+        '<div class="hq-line"><span>Compared with last week</span><span class="hq-val">' + red(5) + '</span></div>' +
+        '<div class="hq-line"><span>Best seller</span><span class="hq-val">' + red(12) + '</span></div></div>' +
+      '<div class="hq-box"><h3>Stock</h3>' + P.STOCK.map(function (k) {
+          var n = s.stock[k.key] || 0;
+          return '<div class="hq-line"><span>' + esc(k.name) + '</span><span class="hq-val">' + v(n + ' ' + k.unit + (n < k.par ? ', low' : ''), 8) + '</span></div>';
+        }).join('') + '</div>' +
+      '<div class="hq-box"><h3>Petty cash</h3>' +
+        '<div class="hq-line"><span>Opening float</span><span class="hq-val">' + red(7) + '</span></div>' +
+        '<div class="hq-line"><span>Paid out, with receipt photos</span><span class="hq-val">' + red(6) + '</span></div>' +
+        '<div class="hq-line"><span>Counted at close</span><span class="hq-val">' + red(7) + '</span></div>' +
+        '<div class="hq-line"><span>Over or short</span><span class="hq-val">' + red(5) + '</span></div></div>' +
+      '<div class="hq-box"><h3>Daily checks, sent by the store</h3>' +
+        '<div class="hq-line"><span>Opening stock count</span><span class="hq-val">' + red(8) + '</span></div>' +
+        '<div class="hq-line"><span>Delivery received and checked</span><span class="hq-val">' + red(8) + '</span></div>' +
+        '<div class="hq-line"><span>Fridge temperature log</span><span class="hq-val">' + red(8) + '</span></div>' +
+        '<div class="hq-line"><span>Cash counted and signed off</span><span class="hq-val">' + red(8) + '</span></div></div>';
   }
 
   function render() {
@@ -81,7 +107,7 @@
     var dd = document.querySelectorAll('#stats dd');
     dd[0].textContent = open; dd[1].textContent = P.money(sales); dd[2].textContent = low;
     dd.forEach(function (d) { d.classList.remove('sk-num'); });
-    renderTickets(s); renderStock(s); renderTrays(s); renderStores(s, { open: open, sales: sales, low: low });
+    renderTickets(s); renderStock(s); renderTrays(s); renderHQ(s, { open: open, sales: sales, low: low });
   }
 
   document.addEventListener('click', function (e) {
@@ -95,6 +121,12 @@
       var s2 = P.load(), k = t.getAttribute('data-s');
       s2.stock[k] = Math.max(0, (s2.stock[k] || 0) + parseInt(t.getAttribute('data-d'), 10));
       P.save(s2); return;
+    }
+    if ((t = e.target.closest('[data-hq]'))) {
+      var i = +t.getAttribute('data-hq');
+      if (i === 0) { hqPick = 0; render(); }
+      else { $('#hqNote').textContent = HQ_STORES[i] + ' is locked in this preview. Every store becomes live with the multi-store plan.'; }
+      return;
     }
     if ((t = e.target.closest('[data-tray]'))) {
       var s3 = P.load(); s3.trays[+t.getAttribute('data-tray')].status = 'confirmed'; P.save(s3);
