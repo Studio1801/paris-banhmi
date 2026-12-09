@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Counter | Paris Bánh Mì Lincoln owner screen (preview)</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1B3A8C">
+<link rel="icon" href="https://images.squarespace-cdn.com/content/v1/6aadbc1f047f6c06495e6b21/494f2d9a-bf83-4a7b-ba03-4f45711fdffc/44250_Logo.png?format=100w">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400&family=Azeret+Mono:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/owner.css">
+</head>
+<body class="owner">
+<header class="o-head">
+  <div class="o-title">
+    <p class="label">Paris Bánh Mì, Lincoln store</p>
+    <h1>The Counter</h1>
+  </div>
+  <dl class="o-stats" id="stats" aria-live="polite">
+    <div><dt>Open tickets</dt><dd class="sk-num">&nbsp;</dd></div>
+    <div><dt>Sales today</dt><dd class="sk-num">&nbsp;</dd></div>
+    <div><dt>Running low</dt><dd class="sk-num">&nbsp;</dd></div>
+  </dl>
+  <p class="o-preview">Preview by Studio 1801. Orders placed on the <a href="index.html" target="_blank" rel="noopener">website</a> in this browser land here live. Nothing leaves this device.</p>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Owner screen sections">
+  <button role="tab" aria-selected="true" data-tab="tickets" class="pill">Tickets</button>
+  <button role="tab" aria-selected="false" data-tab="stock" class="pill">Stock</button>
+  <button role="tab" aria-selected="false" data-tab="trays" class="pill">Office trays</button>
+  <button role="tab" aria-selected="false" data-tab="stores" class="pill">All stores</button>
+  <button role="tab" aria-selected="false" data-tab="fees" class="pill">App fees</button>
+</nav>
+
+<main class="o-main">
+  <!-- TICKETS -->
+  <section class="panel" id="p-tickets" role="tabpanel">
+    <div class="p-head"><h2>Tickets</h2><p>New pickup orders print here the second they are sent. Tap through: making, ready (the customer gets a text), picked up.</p></div>
+    <div id="tickets"><div class="sk-row"></div><div class="sk-row"></div><div class="sk-row"></div></div>
+    <details class="donebox"><summary>Picked up today</summary><div id="doneList"></div></details>
+  </section>
+
+  <!-- STOCK -->
+  <section class="panel" id="p-stock" role="tabpanel" hidden>
+    <div class="p-head"><h2>Stock</h2><p>Every order takes from the count. When baguettes reach zero, every bánh mì on the website switches to Sold out on its own, so nobody orders what you cannot make. Numbers below are samples until you set yours.</p></div>
+    <div class="stock" id="stock"></div>
+    <h3 class="sub">Switch an item off for today</h3>
+    <div class="switches" id="switches"></div>
+  </section>
+
+  <!-- TRAYS -->
+  <section class="panel" id="p-trays" role="tabpanel" hidden>
+    <div class="p-head"><h2>Office trays</h2><p>Requests from the office tray form. Call to confirm, then mark it confirmed so the morning crew knows how many baguettes to hold back.</p></div>
+    <div id="trays"></div>
+  </section>
+
+  <!-- STORES -->
+  <section class="panel" id="p-stores" role="tabpanel" hidden>
+    <div class="p-head"><h2>All stores</h2><p>One screen for every store you run. Each store keeps its own menu, prices, stock and tickets. You see them side by side and spot the one running short before lunch.</p></div>
+    <div class="stores" id="stores"></div>
+  </section>
+
+  <!-- FEES -->
+  <section class="panel" id="p-fees" role="tabpanel" hidden>
+    <div class="p-head"><h2>What the apps keep</h2><p>DoorDash publishes its delivery commission as 15%, 25% or 30% of each order, depending on the plan. Put in your own numbers from your DoorDash merchant portal.</p></div>
+    <form class="fees" id="fees" onsubmit="return false">
+      <label class="f"><span>Delivery app orders per week</span><input type="number" id="fOrders" min="0" value="60" inputmode="numeric"></label>
+      <label class="f"><span>Average order</span><input type="number" id="fAvg" min="0" step="0.5" value="28" inputmode="decimal"></label>
+      <label class="f"><span>Commission plan</span><select id="fRate"><option value="0.15">Basic, 15%</option><option value="0.25" selected>Plus, 25%</option><option value="0.30">Premier, 30%</option></select></label>
+      <label class="f"><span>Share of those customers who order direct instead: <b id="fShareOut">25%</b></span><input type="range" id="fShare" min="0" max="100" step="5" value="25"></label>
+    </form>
+    <div class="fee-out">
+      <div><p class="label">Commission paid per year</p><p class="huge" id="fYear"></p></div>
+      <div><p class="label">Kept by moving some to your own site</p><p class="huge" id="fKeep"></p></div>
+    </div>
+    <p class="fine">Estimate only. Direct orders still carry card processing, counted here at 3%. Delivery by your own drivers is not included.</p>
+  </section>
+</main>
+
+<footer class="foot">
+  <a href="index.html">Website</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a>
+  <button class="pill reset" id="reset" type="button">Reset preview data</button>
+  <span class="credit">Studio 1801</span>
+</footer>
+
+<script src="assets/store.js"></script>
+<script src="assets/owner.js"></script>
+</body>
+</html>

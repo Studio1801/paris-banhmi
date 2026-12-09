@@ -1,34 +1,26 @@
-# Paris Bánh Mì Lincoln — Studio 1801
+# Paris Bánh Mì Lincoln: website and owner screen (Studio 1801 proposal)
 
-A responsive, single-page restaurant website concept built in HTML, CSS and JavaScript.
+Plain HTML, CSS and JavaScript. No build step.
 
-## Run locally
-Open `index.html` in a browser. No dependencies or build process are required.
+## Pages
+- `index.html`: customer website. Menu board, pickup ordering with a printed ticket, office tray requests, visit info.
+- `owner.html`: "The Counter", the owner screen. Live tickets, stock counts that switch items to Sold out on the website, a sold-out switch per item, tray requests, an all-stores view, and an app-fee estimate.
+- `terms.html`, `privacy.html`: drafts for the owner to review.
+
+## How the demo works
+Orders, trays and stock are saved in the visitor's own browser (localStorage). Open the website and the owner screen in the same browser to watch an order arrive. Nothing is sent anywhere. "Reset preview data" on the owner screen starts over.
 
 ## Deploy
-Connect this repository to Vercel. Use the **Other** framework preset, no build command and no output directory.
+Vercel: framework preset Other, no build command, no output directory.
 
-## What works
-- Responsive desktop and mobile layout, mobile navigation and page sections
-- External link to existing ordering provider: https://order.parisbanhmilincoln.com/order
-- Menu-category links, restaurant location, maps and tap-to-call
-- Restaurant structured data, basic SEO metadata
-- Official public logo and food photographs (externally hosted)
+## Facts and sources (checked December 2026)
+- Address, phone, hours: parisbanhmilincoln.com. Mon to Sat 10 AM to 8 PM, Sun 10 AM to 6 PM. 1701 Pine Lake Rd, Suite 7, Lincoln, NE 68512. (531) 350-6021.
+- Menu items and prices: the store's public DoorDash listing. App prices are usually marked up, so swap in counter prices before launch.
+- Tray deal: "Buy 5 Get 1 FREE Bánh Mì Bundle (6 sandwiches)", from $69.50, same listing.
+- DoorDash delivery commission of 15%, 25% or 30% by plan: merchants.doordash.com/pricing.
+- Stock numbers and the two "Sample ticket" orders are invented placeholders and are labelled as samples.
 
-## What is not yet built
-- Native checkout, cart or payment processing
-- Clover POS synchronization
-- Automatic dispatch to Uber Eats / DoorDash delivery drivers
-- Admin dashboard, order status tracking or customer accounts
-- Full browser and physical-device QA, accessibility audit or performance benchmark
-
-## Content / licensing / operational checks
-- Public restaurant details were checked on December 6, 2026 against https://www.parisbanhmilincoln.com/ and https://order.parisbanhmilincoln.com/.
-- Hours: Mon–Sat 10 AM–8 PM; Sunday 10 AM–6 PM. Address: 1701 Pine Lake Rd, Suite 7, Lincoln, NE 68512. Phone: (531) 350-6021.
-- Brand imagery remains linked to external source servers. Obtain client authorization and host approved files locally before launch.
-- Confirm with Khobe which ordering provider is authoritative. The restaurant has publicly visible ChowNow and HungerRush endpoints; this concept uses HungerRush.
-- Reconfirm operating hours, menu, exact products and approved text before production launch.
-- This is a frontend concept; it has not been proven production-ready or rated 10/10 by independent tests.
-
-## Future integration decision
-Clover synchronization and driver dispatch require access to the merchant's platform configuration, API terms and credentials. Do not promise these features until the technical feasibility is verified.
+## Before launch
+- Get the owner's OK for the logo and photos, and host them in this repo (they are linked from the shop's Squarespace and Menufy pages for now).
+- Paris Bánh Mì is a franchise. Check with the owner whether the franchise agreement controls websites, ordering or branding.
+- Replace localStorage with a shared database, add card payment through the shop's own account, and add text alerts.
