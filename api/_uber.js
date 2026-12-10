@@ -36,16 +36,20 @@ function setting(name) {
 let cached = { token: null, exp: 0 };
 async function getToken() {
   if (cached.token && Date.now() < cached.exp - 60000) return cached.token;
-  const body = new URLSearchParams({
-    client_id: setting('UBER_CLIENT_ID'),
-    client_secret: setting('UBER_CLIENT_SECRET'),
-    grant_type: 'client_credentials',
-    scope: 'eats.deliveries',
-  });
-  const r = await fetch(AUTH_URL, { method: 'POST', body });
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok || !j.access_token) throw httpError(502, 'Uber sign-in failed', { status: r.status, error: j.error, message: j.error_description || j.message, clientIdLength: String(process.env.UBER_CLIENT_ID || '').length, secretLength: String(process.env.UBER_CLIENT_SECRET || '').length });
-  cached = { token: j.access_token, exp: Date.now() + (j.expires_in || 3600) * 1000 };
+  const ask = async scope => {
+    const f = { client_id: setting('UBER_CLIENT_ID'), client_secret: setting('UBER_CLIENT_SECRET'), grant_type: 'client_credentials' };
+    if (scope) f.scope = scope;
+    const r = await fetch(AUTH_URL, { method: 'POST', body: new URLSearchParams(f) });
+    return { r, j: await r.json().catch(() => ({})) };
+  };
+  // Documented scope first. If this app is rejected for it, retry once with no scope to see what Uber allows.
+  let { r, j } = await ask(process.env.UBER_SCOPE || 'eats.deliveries');
+  let retried = false;
+  if (!j.access_token && j.error === 'invalid_scope') { retried = true; ({ r, j } = await ask('')); }
+  if (!r.ok || !j.access_token) {
+    throw httpError(502, 'Uber sign-in failed', { status: r.status, error: j.error, message: j.error_description || j.message, retriedWithoutScope: retried });
+  }
+  cached = { token: j.access_token, exp: Date.now() + (j.expires_in || 3600) * 1000, scope: j.scope };
   return cached.token;
 }
 
