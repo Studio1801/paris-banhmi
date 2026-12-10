@@ -53,6 +53,14 @@
 
     <!-- ONLINE ORDERS -->
     <section class="panel" id="p-orders" hidden>
+      <div class="viewbar"><span class="seg big-seg" role="tablist" aria-label="Orders view"><button type="button" data-oview="day" aria-pressed="true">Today</button><button type="button" data-oview="week" aria-pressed="false">This week</button></span><span class="wk-nav" id="wkNav" hidden><button class="mini" type="button" data-wk="-1" aria-label="Previous week">‹ Prev</button><b id="wkLabel"></b><button class="mini" type="button" data-wk="1" aria-label="Next week">Next ›</button></span></div>
+      <div id="weekView" hidden>
+        <div class="stats" id="wStats"></div>
+        <div class="wdays" id="wDays"></div>
+        <div class="sec-h"><h3 id="wDayT"></h3><span class="cnt" id="wDayN">0</span></div>
+        <div class="card list otable" id="wDayList"></div>
+      </div>
+      <div id="dayView">
       <div class="ctrl">
         <div class="card c-row"><span class="dot" id="takingDot"></span><div><b id="takingT">Taking orders</b><small id="takingS">Customers can order now</small></div><button class="b b-soft" type="button" id="pauseBtn">Pause</button></div>
         <div class="card c-row"><div><b>Ready in</b><small>What customers are told</small></div><span class="step"><button type="button" data-ready="-5" aria-label="Five minutes less">−</button><output id="readyMin">15 min</output><button type="button" data-ready="5" aria-label="Five minutes more">+</button></span></div>
@@ -61,6 +69,7 @@
       <div class="stats" id="oStats"></div>
       <div class="lanes" id="lanes"></div>
       <details class="donebox"><summary>Picked up today</summary><div id="doneList"></div></details>
+      </div>
     </section>
 
     <!-- DELIVERY: a dispatch board fed by website orders -->

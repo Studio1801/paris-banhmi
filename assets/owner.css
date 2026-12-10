@@ -592,3 +592,28 @@ body{font-size:16px}
 .card.red .huge{color:var(--green)}
 .hq-lock{border-color:var(--line)}
 .tk.fresh,.job.fresh,.panel{animation-duration:.3s}
+
+/* orders: today / this week */
+.viewbar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.big-seg button{padding:9px 18px;font-size:15px}
+.wk-nav{display:flex;align-items:center;gap:10px;font-size:15px}
+.wdays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
+.wday{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer;text-align:left}
+.wday:hover:not([disabled]){border-color:rgba(40,20,26,.35)}
+.wday[disabled]{opacity:.45;cursor:default}
+.wday.on{border:2px solid var(--esp);padding:13px}
+.wd-n{font-weight:700;font-size:15px}
+.wd-d{font-size:13px;color:var(--mute)}
+.wday b{font-size:22px;margin-top:10px;min-height:1.2em}
+.wd-o{font-size:13.5px;color:var(--mute)}
+.wd-bar{display:block;width:100%;height:5px;border-radius:99px;background:var(--tea);margin-top:10px;overflow:hidden}
+.wd-bar i{display:block;height:100%;background:var(--red)}
+.otable{overflow-x:auto}
+.orow{display:grid;grid-template-columns:80px 64px minmax(110px,1fr) minmax(180px,2fr) 80px 110px 80px;gap:12px;align-items:center;padding:12px 18px;border-bottom:1px solid var(--line);font-size:15px;min-width:820px}
+.orow:last-child{border-bottom:0}
+.orow.ohead{font-weight:600;font-size:13.5px;color:var(--mute);background:var(--soft)}
+.orow .ob{font-weight:600}
+.orow .it{color:var(--mute);font-size:14px}
+.orow .r{text-align:right}
+@media (max-width:1180px){.wdays{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:860px){.wdays{grid-template-columns:repeat(7,104px);overflow-x:auto;padding-bottom:4px}}

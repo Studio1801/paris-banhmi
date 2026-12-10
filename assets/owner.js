@@ -26,7 +26,7 @@
   /* ---------- sample data, clearly marked, the first time the panel opens ---------- */
   function seed() {
     var s = P.load();
-    if (s.seed3) return;
+    if (s.seed4) return;
     var now = Date.now(), M = 60000;
     s.orders = s.orders.filter(function (o) { return !o.sample; });
     s.orders.push(
@@ -54,7 +54,23 @@
       { sample: true, heads: 24, trays: 4, est: 4 * P.TRAY_PRICE, date: ymd(plusDays(1)), time: '11:00 AM', name: 'Priya Shah', co: 'Lincoln Public Schools office', phone: '402-555-0172', status: 'confirmed', at: now - 50 * 60 * M }
     );
     s.seq = Math.max(s.seq || 0, 143);
-    s.seeded = true; s.seed2 = true; s.seed3 = true;
+    // sample history for the last 13 days, so the week view has something to show
+    var seedN = 7, rnd = function () { seedN = (seedN * 9301 + 49297) % 233280; return seedN / 233280; };
+    var NAMES = ['Alex', 'Bao', 'Carmen', 'Dee', 'Eli', 'Fatima', 'Gabe', 'Hoa', 'Isaac', 'June', 'Kim', 'Luis', 'Mai', 'Nate', 'Omar', 'Phuong'];
+    var hist = [], hno = 1000;
+    for (var day = 1; day <= 13; day++) {
+      var n = 6 + Math.floor(rnd() * 9) + ([5, 6].indexOf(new Date(now - day * 864e5).getDay()) > -1 ? 5 : 0);
+      for (var k = 0; k < n; k++) {
+        var it1 = P.ITEMS[Math.floor(rnd() * P.ITEMS.length)], it2 = P.ITEMS[Math.floor(rnd() * P.ITEMS.length)], q1 = 1 + Math.floor(rnd() * 2);
+        var lines = [{ id: it1.id, name: it1.name, qty: q1, price: it1.price }]; if (it2.id !== it1.id) lines.push({ id: it2.id, name: it2.name, qty: 1, price: it2.price });
+        var d0 = new Date(now - day * 864e5); d0.setHours(10, 30, 0, 0);
+        var at = d0.getTime() + Math.floor(rnd() * 9.5 * 60) * M, dl = rnd() < 0.3;
+        hist.push({ no: hno++, sample: true, name: NAMES[Math.floor(rnd() * NAMES.length)] + ' ' + 'ABCDGHKLMNPRST'[Math.floor(rnd() * 14)] + '.', phone: '', slot: dl ? 'Delivery' : 'Pickup', type: dl ? 'delivery' : undefined, items: lines, total: Math.round(lines.reduce(function (t, l) { return t + l.qty * l.price; }, 0) * 100) / 100, status: 'done', at: at, doneAt: at + 18 * M });
+      }
+    }
+    hist.sort(function (a, b) { return a.at - b.at; }).forEach(function (o, i) { o.no = 1001 + i; });
+    s.orders = s.orders.concat(hist);
+    s.seeded = true; s.seed2 = true; s.seed3 = true; s.seed4 = true;
     P.save(s);
   }
 
@@ -197,6 +213,43 @@
 
   /* ---------- delivery stats (the form and list live in delivery.js) ---------- */
   var ENDED = ['delivered', 'canceled', 'returned'];
+  /* ---------- week view ---------- */
+  var oView = 'day', wkOff = 0, wkPick = null;
+  var WD = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  function lincolnDow() { return ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', weekday: 'short' }).format(new Date())); }
+  function weekDays() {
+    var dow = lincolnDow(), out = [];
+    for (var i = 0; i < 7; i++) { var t = Date.now() + ((i - dow) + wkOff * 7) * 86400000; out.push({ key: LDAY.format(new Date(t)), t: t, label: WD[i] }); }
+    return out;
+  }
+  function renderWeek(s) {
+    var days = weekDays(), todayKey = LDAY.format(new Date());
+    if (!wkPick || !days.some(function (d) { return d.key === wkPick; })) wkPick = days.some(function (d) { return d.key === todayKey; }) ? todayKey : days[0].key;
+    var by = {}; days.forEach(function (d) { by[d.key] = []; });
+    s.orders.forEach(function (o) { var k = LDAY.format(new Date(o.at)); if (by[k] && o.status !== 'canceled') by[k].push(o); });
+    var sum = function (l) { return l.reduce(function (t, o) { return t + o.total; }, 0); };
+    var all = [].concat.apply([], days.map(function (d) { return by[d.key]; }));
+    var best = days.slice().sort(function (a, b) { return sum(by[b.key]) - sum(by[a.key]); })[0];
+    var md = function (t) { return new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'America/Chicago' }); };
+    $('#wkLabel').textContent = md(days[0].t) + ' to ' + md(days[6].t);
+    $('#wStats').innerHTML = stat('Orders this week', all.length) + stat('Sales this week', whole(sum(all))) + stat('Avg. ticket', all.length ? money(sum(all) / all.length) : '$0') + stat('Busiest day', all.length ? best.label + ', ' + whole(sum(by[best.key])) : 'None yet') + stat('Delivery share', all.length ? Math.round(all.filter(function (o) { return o.type === 'delivery'; }).length / all.length * 100) + '%' : '0%');
+    var max = Math.max.apply(null, days.map(function (d) { return sum(by[d.key]); }).concat([1]));
+    $('#wDays').innerHTML = days.map(function (d) {
+      var l = by[d.key], future = d.t > Date.now() && d.key !== todayKey;
+      return '<button type="button" class="wday' + (d.key === wkPick ? ' on' : '') + (d.key === todayKey ? ' today' : '') + '" data-wday="' + d.key + '"' + (future ? ' disabled' : '') + '>' +
+        '<span class="wd-n">' + (d.key === todayKey ? 'Today' : d.label) + '</span><span class="wd-d">' + md(d.t) + '</span>' +
+        '<b>' + (future ? '' : whole(sum(l))) + '</b><span class="wd-o">' + (future ? 'Upcoming' : l.length + (l.length === 1 ? ' order' : ' orders')) + '</span>' +
+        '<span class="wd-bar"><i style="width:' + (sum(l) / max * 100) + '%"></i></span></button>';
+    }).join('');
+    var pickDay = days.filter(function (d) { return d.key === wkPick; })[0], list = by[wkPick].slice().sort(function (a, b) { return b.at - a.at; });
+    $('#wDayT').textContent = (wkPick === todayKey ? 'Today' : new Date(pickDay.t).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'America/Chicago' })) + ', ' + whole(sum(list));
+    $('#wDayN').textContent = list.length;
+    var ST = { 'new': 'r">New', making: 'a">Making', ready: 'g">Ready', done: 's">Completed' };
+    $('#wDayList').innerHTML = list.length ? '<div class="orow ohead"><span>Time</span><span>Order</span><span>Customer</span><span>Items</span><span>Type</span><span>Status</span><span class="r">Total</span></div>' + list.map(function (o) {
+      return '<div class="orow"><span>' + clock(o.at) + '</span><span class="ob">#' + o.no + '</span><span class="ob">' + esc(o.name) + '</span><span class="it">' + o.items.map(function (l) { return l.qty + '× ' + esc(l.name); }).join(', ') + '</span><span>' + (o.type === 'delivery' ? 'Delivery' : 'Pickup') + '</span><span><span class="chip ' + (ST[o.status] || 's">' + esc(o.status)) + '</span></span><span class="r ob">' + money(o.total) + '</span></div>';
+    }).join('') : '<p class="none">No orders on this day.</p>';
+  }
+
   /* ---------- office trays ---------- */
   var DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   function trayDate(t) { var p = String(t.date).split('-'); return new Date(+p[0], +p[1] - 1, +p[2], 12); }
@@ -357,7 +410,7 @@
   function render() {
     var s = P.load();
     greet();
-    renderOrders(s); renderTrays(s); renderMenu(s); var lowN = renderStock(s);
+    renderOrders(s); renderWeek(s); renderTrays(s); renderMenu(s); var lowN = renderStock(s);
     renderHours(); renderCustomers(s); renderReports(s); renderHQ(s);
     $('#nOrders').textContent = s.orders.filter(function (o) { return o.status === 'new'; }).length || '';
     $('#nTrays').textContent = s.trays.filter(function (t) { return t.status === 'new'; }).length || '';
@@ -371,6 +424,13 @@
     var t = e.target.closest('button,a'); if (!t) return;
     var s, i;
     if (t.id === 'testOrder') { testOrder(); return; }
+    if (t.hasAttribute('data-oview')) {
+      oView = t.getAttribute('data-oview');
+      document.querySelectorAll('[data-oview]').forEach(function (b) { b.setAttribute('aria-pressed', String(b === t)); });
+      $('#weekView').hidden = oView !== 'week'; $('#dayView').hidden = oView === 'week'; $('#wkNav').hidden = oView !== 'week'; return;
+    }
+    if (t.hasAttribute('data-wk')) { wkOff = Math.min(0, wkOff + +t.getAttribute('data-wk')); wkPick = null; renderWeek(P.load()); return; }
+    if (t.hasAttribute('data-wday')) { wkPick = t.getAttribute('data-wday'); renderWeek(P.load()); return; }
     if (t.id === 'addTray') { addTrayForm(); return; }
     if (t.id === 'csv') { csv(); return; }
     if (t.id === 'pauseBtn') { s = P.load(); s.paused = !s.paused; P.save(s); toast(s.paused ? 'Online orders paused' : 'Taking orders again'); return; }
