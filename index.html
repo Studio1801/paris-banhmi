@@ -14,7 +14,6 @@
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Be+Vietnam+Pro:wght@300;400&family=Azeret+Mono:wght@400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/site.css">
 <link rel="stylesheet" href="assets/show.css">
-<link rel="stylesheet" href="assets/hero.css">
 </head>
 <body>
 <a class="skip" href="#menu">Skip to the menu</a>
@@ -27,41 +26,18 @@
 </div>
 
 <main id="top">
-  <!-- HERO: big type, the bánh mì rises out of the band and comes apart as you scroll -->
-  <section class="hero" id="hero" aria-labelledby="hero-h">
-    <span class="hero-sl hero-sl-l" aria-hidden="true"></span><span class="hero-sl hero-sl-r" aria-hidden="true"></span>
-    <div class="hero-card">
-      <svg class="hero-swoosh" viewBox="0 0 1200 800" aria-hidden="true"><path d="M-80 560C120 300 420 220 640 330S980 620 1300 300" fill="none" stroke="currentColor" stroke-width="150" stroke-linecap="round"/></svg>
-      <header class="hero-nav">
-        <a class="hn-mark" href="#top" aria-label="Paris Bánh Mì Lincoln, top of page">
-          <img src="https://images.squarespace-cdn.com/content/v1/6aadbc1f047f6c06495e6b21/494f2d9a-bf83-4a7b-ba03-4f45711fdffc/44250_Logo.png?format=300w" alt="" width="38" height="38">
-          <span>Paris Bánh Mì</span>
-        </a>
-        <nav aria-label="Main"><a href="#top" aria-current="page">Home</a><a href="#menu">Menu</a><a href="#trays">Office trays</a><a href="#visit">Visit</a></nav>
-        <a class="hn-order" href="#menu">Order pickup</a>
-      </header>
-      <h1 class="hero-h" id="hero-h"><span class="hl">Paris bread.</span><span class="hl">Saigon filling.</span></h1>
-      <a class="hero-cta" href="#menu">Explore the menu</a>
-      <div class="hero-badge" aria-hidden="true">
-        <svg viewBox="0 0 200 200"><defs><path id="hbRing" d="M100,100 m-66,0 a66,66 0 1,1 132,0 a66,66 0 1,1 -132,0"/></defs>
-          <path class="hb-scallop" d=""/>
-          <text class="hb-ring"><textPath href="#hbRing" textLength="410" lengthAdjust="spacing">Bánh mì · Phở · Boba · Lincoln NE ·</textPath></text>
-          <text class="hb-amp" x="100" y="128" text-anchor="middle">&amp;</text></svg>
-      </div>
-      <div class="hero-band" aria-hidden="true"></div>
-      <div class="hero-dish" id="heroDish" role="img" aria-label="A grilled pork bánh mì"></div>
-      <p class="hero-scroll" aria-hidden="true"><span>Scroll</span><i></i></p>
-    </div>
-  </section>
-
   <!-- SHOWCASE: pinned while you scroll; each screen of scrolling moves one panel across -->
   <div class="show-pin" id="showPin">
-  <section class="show" aria-label="Signature dishes">
-    <div class="show-bar">
-      <span>The signatures</span>
-      <span class="sb-hint" id="sbHint">Keep scrolling <i aria-hidden="true">→</i></span>
-    </div>
-    <div class="stage" id="stage" tabindex="0" aria-roledescription="carousel" aria-label="Signature dishes. Use the left and right arrow keys to browse.">
+  <section class="show is-intro" aria-label="Paris Bánh Mì, signature dishes">
+    <header class="show-bar">
+      <a class="mk" href="#top" aria-label="Paris Bánh Mì Lincoln, top of page">
+        <img src="https://images.squarespace-cdn.com/content/v1/6aadbc1f047f6c06495e6b21/494f2d9a-bf83-4a7b-ba03-4f45711fdffc/44250_Logo.png?format=300w" alt="" width="34" height="34">
+        <span>Paris Bánh Mì</span>
+      </a>
+      <nav aria-label="Main"><a href="#top" aria-current="page">Home</a><a href="#menu">Menu</a><a href="#trays">Office trays</a><a href="#visit">Visit</a></nav>
+      <a class="go-order" href="#menu">Order pickup</a>
+    </header>
+    <div class="stage" id="stage" tabindex="0" aria-roledescription="carousel" aria-label="Paris Bánh Mì and its signature dishes. Scroll, or use the left and right arrow keys, to browse.">
       <button class="chip chip-x" id="showX" type="button" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
       <p class="count" id="showCount" aria-hidden="true"></p>
       <div class="dots" id="dots"></div>
@@ -189,7 +165,6 @@
 <script src="assets/site.js"></script>
 <script src="assets/art.js"></script>
 <script src="assets/show.js"></script>
-<script src="assets/hero.js"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Restaurant","name":"Paris Bánh Mì Lincoln","servesCuisine":["Vietnamese","Bakery"],"telephone":"+1-531-350-6021","address":{"@type":"PostalAddress","streetAddress":"1701 Pine Lake Rd, Suite 7","addressLocality":"Lincoln","addressRegion":"NE","postalCode":"68512","addressCountry":"US"},"openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],"opens":"10:00","closes":"20:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":"Sunday","opens":"10:00","closes":"18:00"}],"sameAs":["https://www.facebook.com/parisbanhmi.lincoln/"]}</script>
 </body>
 </html>

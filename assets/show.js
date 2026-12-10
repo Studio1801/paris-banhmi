@@ -7,17 +7,18 @@
 
   var SANDWICH = ['Crackly baguette', 'Pickled daikon & carrot', 'Cucumber', 'Cilantro', 'Jalapeño', 'Mayo'];
   var PANELS = [
-    { key: 'grilled-pork', ar: 1.462, item: 'B2', title: 'Grilled pork|bánh mì', bg: '#EBA9A3', ink: '#4A1A16', 
+    { key: 'hero', hero: true, title: 'Paris bread.|Saigon filling.', bg: '#EF4124', ink: '#FFF4E6' },
+    { key: 'grilled-pork', ar: 1.462, item: 'B2', title: 'Grilled pork|bánh mì', bg: '#F6E7D2', ink: '#28141A', 
       stamp: 'Most liked in Lincoln · ', head: 'The build', lines: ['Char-grilled pork'].concat(SANDWICH),
       say: 'Char-grilled pork, cold pickles and a crust that shatters. The one Lincoln orders most.' },
-    { key: 'bulgogi', ar: 1.461, item: 'B10', title: 'Korean beef|bulgogi', bg: '#BAC79A', ink: '#243116', 
+    { key: 'bulgogi', ar: 1.461, item: 'B10', title: 'Korean beef|bulgogi', bg: '#E9A552', ink: '#28141A', 
       stamp: 'Seoul by way of Saigon · ', head: 'The build', lines: ['Sweet soy beef'].concat(SANDWICH),
       say: 'Sweet soy beef, bright pickles, fresh herbs. Seoul by way of Saigon.' },
-    { key: 'milk-tea', ar: .898, item: 'M1', title: 'Milk tea|& boba', bg: '#F2C28C', ink: '#4D2A0F', hi: '#FFFBF0', 
+    { key: 'milk-tea', ar: .898, item: 'M1', title: 'Milk tea|& boba', bg: '#D7B394', ink: '#28141A', 
       stamp: 'Shaken at the counter · ', head: 'The drinks', drinks: ['M1', 'M4', 'D1', 'D10', 'S5', 'S6'],
       say: 'Milk tea, taro, matcha and fruit teas, made at the counter. Add a bánh mì and lunch is done.',
       sub: { href: '#c-drinks', text: 'See every drink' }, act: 'Add a milk tea' },
-    { key: 'tray', ar: 1.553, title: 'Office|trays', bg: '#E9D68A', ink: '#3F3410', hi: '#3F3410', 
+    { key: 'tray', ar: 1.553, title: 'Office|trays', bg: '#C8976A', ink: '#28141A', 
       stamp: 'Buy five get one free · ', head: 'The tray', lines: ['Six bánh mì per tray', 'Buy five, the sixth is free', 'Mix the fillings', 'The counter confirms by phone'],
       price: 'From ' + P.money(P.TRAY_PRICE), say: 'Lunch for the whole floor. Tell us the headcount and the time.',
       link: { href: '#trays', text: 'Plan a tray' } }
@@ -36,7 +37,31 @@
   }
   function plain(t) { return t.replace('|', ' '); }
 
+  function scallop() {
+    var d = '', i, steps = 240;
+    for (i = 0; i <= steps; i++) {
+      var t = i / steps * Math.PI * 2, r = 86 + 6 * Math.sin(t * 11);
+      d += (i ? 'L' : 'M') + (100 + r * Math.cos(t)).toFixed(1) + ' ' + (100 + r * Math.sin(t)).toFixed(1);
+    }
+    return d + 'Z';
+  }
+  function heroHTML(p, idx) {
+    return '<article class="pnl pnl-hero" id="pnl-hero" style="--bg:' + p.bg + ';--ink2:' + p.ink + '" aria-roledescription="slide" aria-label="' + (idx + 1) + ' of ' + n + ': Paris Bánh Mì Lincoln">' +
+      '<div class="pin">' +
+        '<p class="kick">Bánh mì · Boba · Coffee · Bakery &nbsp;—&nbsp; Lincoln, Nebraska</p>' +
+        '<h1 class="ttl hero-ttl">' + letters(p.title) + '</h1>' +
+        '<div class="hero-acts"><a class="hx hx-dark" href="#menu">Explore the menu</a><a class="hx hx-light" href="#menu">Order pickup</a></div>' +
+        '<div class="hero-badge" aria-hidden="true"><svg viewBox="0 0 200 200"><defs><path id="hbRing" d="M100,100 m-64,0 a64,64 0 1,1 128,0 a64,64 0 1,1 -128,0"/></defs>' +
+          '<path class="hb-sc" d="' + scallop() + '"/><g class="hb-rg"><text class="hb-ring"><textPath href="#hbRing" textLength="398" lengthAdjust="spacing">1701 Pine Lake Rd · Lincoln NE ·</textPath></text></g>' +
+          '<text class="hb-amp" x="100" y="127" text-anchor="middle">&amp;</text></svg></div>' +
+        '<p class="hero-next" aria-hidden="true">Scroll to meet the signatures <i>→</i></p>' +
+      '</div>' +
+      '<button class="go" type="button" tabindex="-1" aria-label="Back to the start"></button>' +
+    '</article>';
+  }
+
   function panelHTML(p, idx) {
+    if (p.hero) return heroHTML(p, idx);
     var it = p.item ? P.item(p.item) : null;
     var rows = p.drinks
       ? p.drinks.map(function (id) { var d = P.item(id); return '<li><span>' + d.name + '</span><span>' + P.money(d.price) + '</span></li>'; }).join('')
@@ -50,10 +75,10 @@
       '<div class="pin">' +
         '<h2 class="ttl">' + letters(p.title) + '</h2>' +
         '<p class="kick">' + (it && !p.drinks ? it.id + ' &nbsp;·&nbsp; ' + P.money(it.price) : p.drinks ? 'From ' + P.money(8.04) : 'Buy five, get one') + '</p>' +
-        '<div class="dish" style="--ar:' + p.ar + '"><div class="drop"><div class="par"><div class="bob">' +
+        '<div class="dish" style="--ar:' + p.ar + '"><div class="drop"><div class="bob">' +
           '<img class="ph ph-w" src="assets/img/' + p.key + '-w.webp" alt="' + plain(p.title) + '" decoding="async"' + (idx ? ' loading="lazy"' : '') + '>' +
           '<img class="ph ph-x" src="assets/img/' + p.key + '-x.webp" alt="" aria-hidden="true" decoding="async" loading="lazy">' +
-        '</div></div></div><span class="shd"></span></div>' +
+        '</div></div><span class="shd"></span></div>' +
         '<button class="rv-btn" type="button" data-reveal>Reveal the ' + (p.drinks ? 'drinks' : p.key === 'tray' ? 'tray' : 'filling') + '</button>' +
         '<div class="rv" aria-hidden="true">' +
           '<p class="big" aria-hidden="true">' + letters(p.title) + '</p>' +
@@ -84,15 +109,6 @@
   var count = document.getElementById('showCount');
   function setCount() { if (count) count.innerHTML = '<b>' + d2(active + 1) + '</b> / ' + d2(n); }
 
-  // the dish leans a little toward the pointer
-  stage.addEventListener('pointermove', function (e) {
-    if (e.pointerType !== 'mouse') return;
-    var r = stage.getBoundingClientRect();
-    stage.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 2 - 1).toFixed(3));
-    stage.style.setProperty('--my', ((e.clientY - r.top) / r.height * 2 - 1).toFixed(3));
-  });
-  stage.addEventListener('pointerleave', function () { stage.style.setProperty('--mx', 0); stage.style.setProperty('--my', 0); });
-
   /* geometry: offset 0 is the wide centre panel, -1 and +1 are slivers, the rest wait off screen */
   function sideW() { return parseFloat(getComputedStyle(stage.parentNode).getPropertyValue('--side')) || 21; }
   function geo(off) {
@@ -104,11 +120,20 @@
     if (off === 1) return [s + a, s];
     return off < 0 ? [-s - 1, s] : [101, s];
   }
+  function pinLeft(el, off) {
+    var W = stage.clientWidth, s = sideW() / 100, sw = W * s, aw = W - 2 * sw;
+    if (open && off === 0) return W / 2;
+    if (off === 0) return aw / 2;
+    var d = el.querySelector('.dish'), dw = d ? d.offsetWidth : aw * .8;
+    if (el.classList.contains('pnl-hero')) dw = aw * .82;
+    return off > 0 ? dw / 2 + sw * .16 : sw - dw / 2 - sw * .16;
+  }
   function setPos(el, off, jump) {
-    var g = geo(off);
-    if (jump) el.style.transition = 'none';
+    var g = geo(off), pin = el.querySelector('.pin');
+    if (jump) { el.style.transition = 'none'; pin.style.transition = 'none'; }
     el.style.left = g[0] + '%'; el.style.width = g[1] + '%';
-    if (jump) { void el.offsetWidth; el.style.transition = ''; }
+    pin.style.left = pinLeft(el, off) + 'px';
+    if (jump) { void el.offsetWidth; el.style.transition = ''; pin.style.transition = ''; }
   }
   function offOf(i, a) { var o = ((i - a) % n + n) % n; return o > n / 2 ? o - n : (o === n / 2 ? 2 : o); }
   function sizePins() {
@@ -121,13 +146,14 @@
       var was = el._off, now = offOf(i, active);
       if (dir === 1 && was === -1 && now > 1) { setPos(el, -2); setTimeout(function () { if (el._off === now) setPos(el, now, true); }, 1000); }
       else if (dir === -1 && was > 1 && now === -1) { setPos(el, -2, true); setPos(el, -1); }
-      else setPos(el, now, was === undefined);
+      else setPos(el, now, was === undefined || Math.abs(now - was) > 1);
       el._off = now;
       el.classList.toggle('is-on', now === 0);
       el.setAttribute('aria-hidden', now === 0 ? 'false' : 'true');
       el.querySelectorAll('.rv-btn').forEach(function (b) { b.tabIndex = now === 0 ? 0 : -1; });
     });
     dotEls.forEach(function (d, i) { d.setAttribute('aria-current', i === active ? 'true' : 'false'); });
+    stage.classList.toggle('at-hero', !!PANELS[active].hero);
     setCount();
   }
   function go(to, dir) {
@@ -235,7 +261,32 @@
   }
   window.PBM_SHOW = { scrollToIdx: scrollToIdx };
 
-  window.addEventListener('resize', sizePins);
+  window.addEventListener('resize', function () { sizePins(); els.forEach(function (el) { setPos(el, el._off, true); }); });
   sizePins(); layout(0);
-  els[0].classList.add('fresh');
+
+  /* ---------- opening act ----------
+     a curtain: the wordmark rises, a baguette draws itself, then the curtain
+     lifts and the panels slide in from the right */
+  var root = document.documentElement, intro = document.getElementById('intro'), show = stage.closest('.show'), ended = false, tids = [];
+  function lock(on) { root.style.overflow = on ? 'hidden' : ''; }
+  function finish() {
+    if (ended) return; ended = true;
+    tids.forEach(clearTimeout);
+    root.classList.add('intro-a', 'intro-b');
+    show.classList.remove('is-intro');
+    els[active].classList.add('fresh');
+    lock(false);
+    setTimeout(function () { if (intro) intro.setAttribute('hidden', ''); }, 1100);
+  }
+  if (!intro || reduce || window.scrollY > 40) { if (intro) intro.setAttribute('hidden', ''); show.classList.remove('is-intro'); els[active].classList.add('fresh'); return; }
+  intro.querySelector('.intro-wm').innerHTML = letters('Paris Bánh Mì');
+  if (window.PBM_ART) intro.querySelector('.intro-bread').innerHTML = window.PBM_ART.outline;
+  lock(true);
+  requestAnimationFrame(function () { requestAnimationFrame(function () { root.classList.add('intro-a'); }); });
+  tids.push(setTimeout(function () { root.classList.add('intro-b'); }, 1700));
+  tids.push(setTimeout(function () { show.classList.remove('is-intro'); }, 1850));
+  tids.push(setTimeout(function () { els[active].classList.add('fresh'); }, 2500));
+  tids.push(setTimeout(function () { ended = true; lock(false); if (intro) intro.setAttribute('hidden', ''); }, 3000));
+  intro.addEventListener('click', finish);
+  document.addEventListener('keydown', function once() { document.removeEventListener('keydown', once); if (!ended) finish(); });
 })();
