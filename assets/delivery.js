@@ -30,6 +30,8 @@
   function addrLine(a) { return a ? a.street + (a.unit ? ', ' + a.unit : '') : ''; }
   function initials(n) { return String(n || '?').split(/\s+/).map(function (w) { return w[0]; }).join('').slice(0, 2).toUpperCase(); }
   function toast(msg) { var t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function () { t.classList.remove('on'); }, 2800); }
+  function ds(s) { var d = s.dsettings || {}; return { auto: !!d.auto, tip: typeof d.tip === 'number' ? d.tip : 0, cap: typeof d.cap === 'number' ? d.cap : 15, photo: !!d.photo }; }
+  var tips = {}, armedSend = null, dview = 'live', histRange = 'today';
   var pin = ''; try { pin = sessionStorage.getItem('pbm.pin') || ''; } catch (e) {}
 
   function api(path, body) {
@@ -96,7 +98,10 @@
     else if (q.err) quoteBox = '<div class="qbox bad"><b>Uber could not price this trip.</b><span>' + esc(q.err) + '</span><button class="mini" type="button" data-requote="' + o.no + '">' + ICON.redo + 'Try again</button></div>';
     else if (q.quoteId) quoteBox = '<div class="qbox"><div class="q-fig"><span class="lbl">Uber fee</span><b>' + money(q.fee) + '</b></div><div class="q-fig"><span class="lbl">Driver at counter</span><b>' + (q.pickupMin || '?') + ' min</b></div><div class="q-fig"><span class="lbl">At the door</span><b>' + (q.dropoffEta ? clock(q.dropoffEta) : q.eta + ' min') + '</b></div></div>' + advice(o, s, q);
     else quoteBox = '<div class="qbox loading"><span class="spin"></span>Getting a live price from Uber</div>';
-    var sendLabel = !q.quoteId ? 'Send driver' : q.mode === 'live' ? 'Send driver, ' + money(q.fee) : 'Send test driver';
+    var set = ds(s), tip = tips[o.no] != null ? tips[o.no] : set.tip, over = q.quoteId && q.fee > set.cap;
+    var cost = q.quoteId ? q.fee + tip : 0;
+    var sendLabel = !q.quoteId ? 'Send driver' : armedSend === o.no ? 'Tap again: ' + money(cost) + ' is over your ' + money(set.cap) + ' limit' : (q.mode === 'live' ? 'Send driver, ' + money(cost) : 'Send test driver, ' + money(cost));
+    var tipRow = '<div class="tiprow"><span class="lbl">Tip for the driver</span>' + [0, 2, 3, 5].map(function (t) { return '<button type="button" class="tipb" data-tip="' + o.no + ':' + t + '" aria-pressed="' + (tip === t) + '">' + (t ? '$' + t : 'No tip') + '</button>'; }).join('') + '</div>';
     return '<article class="card job' + (seenJob[o.no] ? '' : ' fresh') + '" id="job-' + o.no + '">' +
       '<div class="job-top"><span class="tk-no">#' + o.no + '</span><div class="job-chips">' + k.chip + '<span class="chip s">' + (o.source === 'phone' ? 'Phone order' : o.sample ? 'Sample' : o.test ? 'Test, from website' : 'From website') + '</span></div></div>' +
       '<div class="job-who"><b>' + esc(o.name) + '</b>' + (tel ? '<a href="tel:' + tel + '">' + esc(o.phone) + '</a>' : '<span class="s">No phone</span>') + '</div>' +
@@ -105,7 +110,7 @@
       '<p class="job-bag"><span>' + esc(bag(o)) + '</span><b>' + money(o.total) + '</b></p>' +
       (o.deliveryFee ? '<p class="s paid">Customer was shown a ' + money(o.deliveryFee) + ' delivery fee at checkout.</p>' : '') +
       (lastCancel(s, o.no) ? '<p class="msg bad">The last driver was cancelled. Send a new one when ready.</p>' : '') +
-      quoteBox +
+      quoteBox + (q.quoteId ? tipRow + (over ? '<p class="msg bad">This trip costs more than your ' + money(set.cap) + ' limit, so it will not send on its own.</p>' : '') : '') +
       '<div class="job-act"><button class="b b-red" type="button" data-send="' + o.no + '"' + (q.quoteId && !busy['s' + o.no] ? '' : ' disabled') + '>' + (busy['s' + o.no] ? 'Sending' : sendLabel) + '</button>' +
         (tel ? '<a class="mini" href="tel:' + tel + '">' + ICON.call + 'Call</a>' : '') +
         '<button class="mini" type="button" data-requote="' + o.no + '">' + ICON.redo + 'New price</button></div>' +
@@ -177,7 +182,7 @@
     var smsBody = 'Hi ' + String(d.name || '').split(' ')[0] + ', your Paris Bánh Mì order is on the way.' + (d.trackingUrl ? ' Track it here: ' + d.trackingUrl : '');
     var head = '<button type="button" class="lr' + (on ? ' on' : '') + '" data-run="' + esc(d.id) + '" aria-expanded="' + on + '">' +
       '<span class="lr-n">' + n + '</span><span class="lr-main"><span class="lr-top"><b>' + esc(d.name) + '</b><span class="lr-eta">' + (eta ? clock(eta) : '') + '</span></span>' +
-      '<span class="lr-st">' + esc(LABEL[d.status] || d.status) + (d.orderNo ? ', #' + d.orderNo : '') + (eta ? '<em>' + inMin(eta) + '</em>' : '') + '</span>' +
+      '<span class="lr-st">' + esc(LABEL[d.status] || d.status) + (d.orderNo ? ', #' + d.orderNo : '') + (eta ? '<em class="' + (late(d) ? 'late' : '') + '">' + (late(d) ? late(d) + ' min late' : inMin(eta)) + '</em>' : '') + '</span>' +
       '<span class="lr-bar">' + STEPS.map(function (x, i) { return '<i class="' + (i <= at ? 'on' : '') + '"></i>'; }).join('') + '</span></span></button>';
     if (!on) return '<div class="lr-wrap">' + head + '</div>';
     return '<div class="lr-wrap open">' + head + '<div class="lr-detail">' +
@@ -188,13 +193,69 @@
         '<div class="who-line"><span class="av cust">' + initials(d.name) + '</span><div><span class="lbl">Customer</span><b>' + esc(d.name) + '</b><span class="s">' + esc(d.address) + '</span><span class="s">' + esc(d.bag || '') + '</span></div>' +
           (tel ? '<a class="mini" href="tel:' + tel + '">' + ICON.call + 'Call</a>' : '') + '</div>' +
       '</div></div>' +
+      (['pending', 'pickup'].indexOf(d.status) > -1 && d.items ? '<div class="bagcheck"><span class="lbl">Bag check before the driver arrives</span>' + d.items.map(function (it, k) { var ok = (d.packed || []).indexOf(k) > -1; return '<label><input type="checkbox" data-pack="' + esc(d.id) + ':' + k + '"' + (ok ? ' checked' : '') + '>' + esc(it) + '</label>'; }).join('') + '</div>' : '') +
       (d.note ? '<p class="msg bad">' + esc(d.note) + '</p>' : '') +
       '<div class="tk-acts">' +
-        (/^https:\/\//.test(d.trackingUrl || '') ? '<a class="mini" href="' + esc(d.trackingUrl) + '" target="_blank" rel="noopener">' + ICON.map + 'Uber tracking page</a>' : '') +
+        (/^https:\/\//.test(d.trackingUrl || '') ? '<a class="mini" href="' + esc(d.trackingUrl) + '" target="_blank" rel="noopener">' + ICON.map + 'Uber tracking page</a><button class="mini" type="button" data-copy="' + esc(d.trackingUrl) + '">Copy link</button>' : '') +
         (tel ? '<a class="mini" href="sms:' + tel + '?&body=' + encodeURIComponent(smsBody) + '">' + ICON.text + 'Text customer</a>' : '') +
         (!d.sample ? '<button class="mini x" type="button" data-cancel="' + esc(d.id) + '">' + ICON.x + (armed === d.id ? 'Tap again to cancel' : 'Cancel driver') + '</button>' : '') + '</div>' +
-      '<p class="s lr-fee">' + [d.sample ? 'Sample run' : d.mode === 'live' ? 'Live' : 'Uber test mode', d.feeCents ? 'Uber fee ' + money(d.feeCents / 100) : '', 'sent ' + clock(d.at)].filter(Boolean).join(', ') + '</p>' +
+      '<p class="s lr-fee">' + [d.sample ? 'Sample run' : d.mode === 'live' ? 'Live' : 'Uber test mode', d.feeCents ? 'Uber fee ' + money(d.feeCents / 100) : '', d.tipCents ? 'tip ' + money(d.tipCents / 100) : '', d.auto ? 'sent on its own at ' + clock(d.at) : 'sent ' + clock(d.at)].filter(Boolean).join(', ') + '</p>' +
     '</div></div>';
+  }
+
+  function late(d) { if (!d.firstEta || !d.dropoffEta || ENDED.indexOf(d.status) > -1) return 0; var m = Math.round((d.dropoffEta - d.firstEta) / M); return m >= 10 ? m : 0; }
+
+  /* ---------- alerts that show on every tab ---------- */
+  function alerts(s, all) {
+    var out = [];
+    all.forEach(function (d) {
+      if (d.sample || d.ackA) return;
+      var soon = d.status === 'pickup' && (d.imminent || (d.pickupEta && d.pickupEta - Date.now() < 3 * M));
+      if (soon) out.push({ id: d.id, cls: 'go', text: '<b>' + esc((d.courier && d.courier.name) || 'The driver') + ' is about to arrive for #' + d.orderNo + '.</b> ' + esc(d.name) + "'s bag: " + esc(d.bag || ''), act: '<button class="b b-ink" type="button" data-ack="' + esc(d.id) + '">Bag is ready</button>', key: 'arr' });
+      if ((d.status === 'canceled' || d.status === 'returned') && !d.cancelledByUs && isToday(d.at)) out.push({ id: d.id, cls: 'bad', text: '<b>Uber ' + (d.status === 'returned' ? 'returned' : 'cancelled') + ' the delivery for #' + d.orderNo + ' (' + esc(d.name) + ').</b> The order is back in Needs a driver.', act: '<button class="b b-red" type="button" data-resend="' + esc(d.id) + '">Send a new driver</button><button class="mini" type="button" data-ack="' + esc(d.id) + '">Dismiss</button>', key: 'bad' });
+    });
+    $('#dlAlerts').innerHTML = out.map(function (a) { return '<div class="alert ' + a.cls + '"><p>' + a.text + '</p><div class="acts">' + a.act + '</div></div>'; }).join('');
+    out.forEach(function (a) { if (!rang[a.id + a.key]) { rang[a.id + a.key] = 1; ding(); } });
+  }
+  var rang = {};
+  function ding() { try { if (localStorage.getItem('pbm.sound') === 'off') return; var C = window.AudioContext || window.webkitAudioContext, c = ding.c || (ding.c = new C()); [660, 990].forEach(function (f, i) { var o = c.createOscillator(), g = c.createGain(), t = c.currentTime + i * 0.18; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.2, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 0.55); }); } catch (e) {} }
+
+  /* ---------- history ---------- */
+  function history(s) {
+    var all = runs(s).filter(function (d) { return ENDED.indexOf(d.status) > -1; });
+    var cut = histRange === 'today' ? null : histRange === 'week' ? Date.now() - 7 * 864e5 : 0;
+    var list = all.filter(function (d) { return cut === null ? isToday(d.at) : d.at >= cut; }).sort(function (a, b) { return b.at - a.at; });
+    var done = list.filter(function (d) { return d.status === 'delivered'; });
+    var cost = function (d) { return d.status === 'canceled' && !d.courier ? 0 : ((d.feeCents || 0) + (d.tipCents || 0)) / 100; };
+    var spent = list.reduce(function (t, d) { return t + cost(d); }, 0), got = list.reduce(function (t, d) { return t + (d.status === 'delivered' ? d.customerFee || 0 : 0); }, 0);
+    var door = done.filter(function (d) { return d.history && d.history.delivered; });
+    var avg = door.length ? Math.round(door.reduce(function (t, d) { return t + (d.history.delivered - d.at); }, 0) / door.length / M) : null;
+    var ontime = door.length ? Math.round(door.filter(function (d) { return !d.firstEta || d.history.delivered <= d.firstEta + 10 * M; }).length / door.length * 100) : null;
+    var st = function (l, v) { return '<div class="card stat"><span class="lbl">' + l + '</span><span class="v' + (/^[A-Za-z]/.test(v) ? ' sm' : '') + '">' + v + '</span></div>'; };
+    return '<div class="viewbar"><span class="seg">' + [['today', 'Today'], ['week', 'Last 7 days'], ['all', 'Everything']].map(function (r) { return '<button type="button" data-hrange="' + r[0] + '" aria-pressed="' + (histRange === r[0]) + '">' + r[1] + '</button>'; }).join('') + '</span><button class="mini" type="button" id="dlCsv">Download as spreadsheet</button></div>' +
+      '<div class="stats">' + st('Deliveries', done.length) + st('On time', ontime == null ? 'None yet' : ontime + '%') + st('Avg. door time', avg == null ? 'None yet' : avg + ' min') + st('Paid to Uber', money(spent)) + st('Customers paid', money(got)) + st('Your cost', money(Math.max(0, spent - got))) + '</div>' +
+      '<div class="card list otable">' + (list.length ? '<div class="hrow ohead"><span>Sent</span><span>Order</span><span>Customer</span><span>Driver</span><span>Door time</span><span class="r">Uber + tip</span><span class="r">Customer paid</span><span>Status</span><span>Proof</span></div>' + list.map(function (d) {
+        var t = d.history && d.history.delivered;
+        return '<div class="hrow"><span>' + clock(d.at) + '</span><span class="ob">#' + (d.orderNo || '') + '</span><span><b>' + esc(d.name) + '</b><small>' + esc(d.address) + '</small></span><span>' + esc((d.courier && d.courier.name) || '') + '</span><span>' + (t ? Math.round((t - d.at) / M) + ' min' : '') + '</span><span class="r">' + money(cost(d)) + '</span><span class="r">' + (d.customerFee ? money(d.customerFee) : '') + '</span>' +
+          '<span><span class="chip ' + (d.status === 'delivered' ? 'g">Delivered' : 'r">' + esc(LABEL[d.status])) + '</span>' + (d.sample ? ' <span class="chip s">Sample</span>' : '') + '</span><span>' + (d.proof && /^https:\/\//.test(d.proof) ? '<a class="mini" href="' + esc(d.proof) + '" target="_blank" rel="noopener">Photo</a>' : '') + '</span></div>';
+      }).join('') : '<p class="none">No finished deliveries in this range.</p>') + '</div>';
+  }
+  function histCsv() {
+    var s = P.load(), rows = [['Sent', 'Order', 'Customer', 'Address', 'Driver', 'Status', 'Uber fee', 'Tip', 'Customer paid', 'Door minutes']];
+    runs(s).filter(function (d) { return !d.sample; }).forEach(function (d) { var t = d.history && d.history.delivered; rows.push([new Date(d.at).toLocaleString('en-US'), d.orderNo, d.name, d.address, (d.courier && d.courier.name) || '', d.status, ((d.feeCents || 0) / 100).toFixed(2), ((d.tipCents || 0) / 100).toFixed(2), (d.customerFee || 0).toFixed(2), t ? Math.round((t - d.at) / M) : '']); });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([rows.map(function (r) { return r.map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(','); }).join('\n')], { type: 'text/csv' })); a.download = 'paris-banh-mi-deliveries.csv'; a.click();
+  }
+
+  /* ---------- delivery settings ---------- */
+  function settingsView(s) {
+    var d = ds(s);
+    var row = function (k, on, t, sub) { return '<label class="set-row"><span><b>' + t + '</b><small>' + sub + '</small></span><span class="tg"><input type="checkbox" data-ds="' + k + '"' + (on ? ' checked' : '') + '></span></label>'; };
+    return '<div class="two"><div class="card pad"><h3>Sending drivers</h3>' +
+      row('auto', d.auto, 'Send drivers on their own', 'When a delivery order is being made and a driver would arrive about when the food is ready, the driver is sent without a tap. Trips over your limit always wait for you.') +
+      '<div class="set-row"><span><b>Ask me first above</b><small>Trips that cost more than this need a second tap</small></span><span class="price" style="width:110px"><span>$</span><input inputmode="decimal" data-dsnum="cap" value="' + d.cap.toFixed(2) + '"></span></div>' +
+      '<div class="set-row"><span><b>Usual tip for drivers</b><small>You can change it on each order</small></span><select data-dssel="tip">' + [0, 2, 3, 5].map(function (t) { return '<option value="' + t + '"' + (t === d.tip ? ' selected' : '') + '>' + (t ? '$' + t : 'No tip') + '</option>'; }).join('') + '</select></div>' +
+      row('photo', d.photo, 'Photo at the door', 'The driver takes a photo when they drop the bag. It shows in History.') +
+      '</div><div class="card pad"><h3>How delivery works</h3><ol class="howlist"><li><b>Customer orders.</b> They pick Delivery on your website and see the Uber fee before they pay.</li><li><b>It lands here.</b> Name, phone, address and bag show up under Needs a driver with a live Uber price.</li><li><b>Send the driver.</b> One tap, or on its own if you switch that on. Uber texts the customer a tracking link.</li><li><b>Watch it on the map.</b> You get an alert when the driver is about to arrive, with a bag check.</li><li><b>Done.</b> History keeps the door time, cost and photo for every delivery.</li></ol></div></div>';
   }
 
   /* ---------- paint the board ---------- */
@@ -229,15 +290,29 @@
     $('#modeNote').textContent = lastMode === 'live'
       ? 'Live mode: sending a driver books a real Uber courier and charges the store the fee shown.'
       : 'Prices come live from Uber Direct. In test mode Uber simulates the driver; no courier is sent and nothing is charged.';
+    alerts(s, all);
+    $('#dLive').hidden = dview !== 'live'; $('#dHist').hidden = dview !== 'history'; $('#dSet').hidden = dview !== 'settings';
+    if (dview === 'history') $('#dHist').innerHTML = history(s);
+    if (dview === 'settings' && !$('#dSet').contains(document.activeElement)) $('#dSet').innerHTML = settingsView(s);
+    var set = ds(s);
+    if (set.auto) q.forEach(function (o) {
+      var qq = quotes[o.no];
+      if (o.sample || !fresh(qq) || busy['s' + o.no] || jobMsg[o.no] || qq.fee > set.cap || ['making', 'ready'].indexOf(o.status) < 0 || !o.name || digits(o.phone).length < 10) return;
+      var wait = Math.round((kitchen(o, s).at - (Date.now() + (qq.pickupMin || 10) * M)) / M);
+      if (wait <= 2) send(o.no, true);
+    });
     var badge = document.getElementById('nDelivery'); if (badge) badge.textContent = window.PBMDL.badge(s) || '';
     q.forEach(function (o) { price(o); });
   }
 
   /* ---------- send ---------- */
-  function send(no) {
-    var s = P.load(), o = s.orders.filter(function (x) { return x.no === no; })[0], q = quotes[no];
+  function send(no, auto) {
+    var s = P.load(), o = s.orders.filter(function (x) { return x.no === no; })[0], q = quotes[no], set = ds(s);
     if (!o || busy['s' + no]) return;
     jobMsg[no] = '';
+    var tip = tips[no] != null ? tips[no] : set.tip;
+    if (!auto && q && q.quoteId && q.fee > set.cap && armedSend !== no) { armedSend = no; paint(); setTimeout(function () { if (armedSend === no) { armedSend = null; paint(); } }, 5000); return; }
+    armedSend = null;
     if (!o.name || digits(o.phone).length < 10) { jobMsg[no] = 'Uber needs the customer name and a 10 digit phone number.'; paint(); return; }
     if (!fresh(q)) { jobMsg[no] = 'That price expired. Getting a new one, then tap Send again.'; price(o, true); return; }
     busy['s' + no] = true; paint();
@@ -245,12 +320,13 @@
     api('/api/dispatch', {
       quoteId: q.quoteId, orderRef: 'PBM-' + o.no + '-' + Date.now().toString(36).toUpperCase(),
       dropoff: { name: o.name, phone: o.phone, street: a.street, unit: a.unit, city: a.city, state: a.state, zip: a.zip, notes: o.notes },
-      items: o.items.map(function (l) { return { name: l.name, quantity: l.qty }; })
+      items: o.items.map(function (l) { return { name: l.name, quantity: l.qty }; }),
+      tipCents: Math.round(tip * 100), photoProof: set.photo
     }).then(function (r) {
       var s2 = P.load(); s2.deliveries = s2.deliveries || [];
       var h = {}; h[r.status || 'pending'] = Date.now();
-      s2.deliveries.unshift({ id: r.deliveryId, mode: r.mode, status: r.status || 'pending', trackingUrl: r.trackingUrl, feeCents: r.feeCents, orderNo: o.no, name: o.name, phone: o.phone, address: addrLine(a) + ', ' + a.city, bag: bag(o), at: Date.now(), history: h, dropoffEta: q.dropoffEta, pickupEta: Date.now() + (q.pickupMin || 10) * M });
-      P.save(s2); delete quotes[no]; toast('Driver requested for ' + o.name);
+      s2.deliveries.unshift({ id: r.deliveryId, mode: r.mode, status: r.status || 'pending', trackingUrl: r.trackingUrl, feeCents: r.feeCents, orderNo: o.no, name: o.name, phone: o.phone, address: addrLine(a) + ', ' + a.city, bag: bag(o), items: o.items.map(function (l) { return l.qty + '× ' + l.name; }), at: Date.now(), history: h, dropoffEta: q.dropoffEta, firstEta: q.dropoffEta, pickupEta: Date.now() + (q.pickupMin || 10) * M, tipCents: Math.round(tip * 100), customerFee: o.deliveryFee || 0, auto: !!auto });
+      P.save(s2); delete quotes[no]; toast((auto ? 'Sent on its own: driver requested for ' : 'Driver requested for ') + o.name);
     }).catch(function (e) {
       if (e.status === 401) { $('#pinRow').hidden = false; $('#dlPin').focus(); }
       var unsure = !e.status || (e.status >= 500 && e.status !== 503);
@@ -269,6 +345,8 @@
       if (r.courier && r.courier.name && (!d.courier || d.courier.name !== r.courier.name)) { d.courier = { name: r.courier.name, vehicle: r.courier.vehicle, phone: r.courier.phone, photo: r.courier.photo, rating: r.courier.rating, location: d.courier && d.courier.location }; changed = true; }
       if (r.trackingUrl && r.trackingUrl !== d.trackingUrl) { d.trackingUrl = r.trackingUrl; changed = true; }
       var eta = r.dropoffEta ? Date.parse(r.dropoffEta) : null; if (eta && eta !== d.dropoffEta) { d.dropoffEta = eta; changed = true; }
+      if (r.proof && r.proof !== d.proof) { d.proof = r.proof; changed = true; }
+      if (r.imminent && !d.imminent) { d.imminent = true; changed = true; }
       if (r.pickupLoc && !d.pickupLoc) { d.pickupLoc = r.pickupLoc; s.storeLoc = r.pickupLoc; changed = true; }
       if (r.dropoffLoc && !d.dropoffLoc) { d.dropoffLoc = r.dropoffLoc; changed = true; }
       if (r.courier && r.courier.location && r.courier.location.lat) { var cl = d.courier && d.courier.location; if (!cl || cl.lat !== r.courier.location.lat || cl.lng !== r.courier.location.lng) { d.courier = d.courier || {}; d.courier.location = r.courier.location; changed = true; } }
@@ -342,6 +420,16 @@
     }
     P.save(s); $('#dlNew').hidden = true; toast('Delivery added. Requesting a price from Uber.');
   });
+  document.addEventListener('change', function (e) {
+    var t = e.target, s = P.load();
+    if (t.hasAttribute('data-pack')) { var pk = t.getAttribute('data-pack').split(':'), k = +pk[pk.length - 1], id = pk.slice(0, -1).join(':'); (s.deliveries || []).forEach(function (d) { if (d.id !== id) return; d.packed = d.packed || []; var i = d.packed.indexOf(k); if (t.checked && i < 0) d.packed.push(k); if (!t.checked && i > -1) d.packed.splice(i, 1); }); P.save(s); return; }
+    if (!(t.hasAttribute('data-ds') || t.hasAttribute('data-dssel') || t.hasAttribute('data-dsnum'))) return;
+    s.dsettings = ds(s);
+    if (t.hasAttribute('data-ds')) s.dsettings[t.getAttribute('data-ds')] = t.checked;
+    if (t.hasAttribute('data-dssel')) s.dsettings[t.getAttribute('data-dssel')] = +t.value;
+    if (t.hasAttribute('data-dsnum')) { var v = parseFloat(t.value); if (v > 0 && v < 200) s.dsettings.cap = Math.round(v * 100) / 100; }
+    t.blur(); P.save(s); toast('Delivery settings saved');
+  });
   $('#pinSave').addEventListener('click', function () { pin = $('#dlPin').value.trim(); try { sessionStorage.setItem('pbm.pin', pin); } catch (x) {} $('#pinRow').hidden = true; toast('PIN saved for this visit'); });
 
   document.querySelector('.side').addEventListener('click', function (e) { var b = e.target.closest('[data-tab="delivery"]'); if (b) setTimeout(function () { lastFit = ''; paint(); }, 30); });
@@ -351,6 +439,13 @@
     if (t.id === 'dlAdd' || t.id === 'dlAdd2') { openNew(null); return; }
     if (t.id === 'dlTest') { testWebOrder(); return; }
     if (t.hasAttribute('data-run')) { sel = t.getAttribute('data-run'); paint(); return; }
+    if (t.hasAttribute('data-dview')) { dview = t.getAttribute('data-dview'); document.querySelectorAll('[data-dview]').forEach(function (b) { b.setAttribute('aria-pressed', String(b === t)); }); lastFit = ''; paint(); return; }
+    if (t.hasAttribute('data-hrange')) { histRange = t.getAttribute('data-hrange'); paint(); return; }
+    if (t.id === 'dlCsv') { histCsv(); return; }
+    if (t.hasAttribute('data-tip')) { var tp = t.getAttribute('data-tip').split(':'); tips[+tp[0]] = +tp[1]; armedSend = null; paint(); return; }
+    if (t.hasAttribute('data-copy')) { try { navigator.clipboard.writeText(t.getAttribute('data-copy')); toast('Tracking link copied'); } catch (x) {} return; }
+    if (t.hasAttribute('data-ack')) { var aid = t.getAttribute('data-ack'), s3 = P.load(); (s3.deliveries || []).forEach(function (d) { if (d.id === aid) d.ackA = true; }); P.save(s3); return; }
+    if (t.hasAttribute('data-resend')) { var rid = t.getAttribute('data-resend'), s4 = P.load(); (s4.deliveries || []).forEach(function (d) { if (d.id === rid) d.ackA = true; }); P.save(s4); openTab(); dview = 'live'; paint(); return; }
     if (t.hasAttribute('data-send')) { send(+t.getAttribute('data-send')); return; }
     if (t.hasAttribute('data-requote')) { var no = +t.getAttribute('data-requote'), o = P.load().orders.filter(function (x) { return x.no === no; })[0]; jobMsg[no] = ''; if (o) price(o, true); return; }
     if (t.hasAttribute('data-deliver')) {
@@ -364,6 +459,7 @@
       var id = t.getAttribute('data-cancel');
       if (armed !== id) { armed = id; paint(); setTimeout(function () { if (armed === id) { armed = null; paint(); } }, 4000); return; }
       armed = null;
+      var s5 = P.load(); (s5.deliveries || []).forEach(function (d) { if (d.id === id) d.cancelledByUs = true; }); P.save(s5);
       api('/api/delivery', { id: id, action: 'cancel' }).then(function (r) { apply(id, r); toast('Driver cancelled'); }).catch(function (err) {
         if (err.status === 401) $('#pinRow').hidden = false;
         var s = P.load(); (s.deliveries || []).forEach(function (d) { if (d.id === id) d.note = 'Not cancelled. ' + err.message; }); P.save(s);

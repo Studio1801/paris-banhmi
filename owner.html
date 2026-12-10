@@ -60,6 +60,7 @@
       </div>
       <div class="pact" id="pact"></div>
     </div>
+    <div id="dlAlerts" aria-live="polite"></div>
 
     <!-- ONLINE ORDERS -->
     <section class="panel" id="p-orders" hidden>
@@ -87,6 +88,10 @@
     <!-- DELIVERY: a dispatch board fed by website orders -->
     <section class="panel" id="p-delivery" hidden>
       <div class="stats five" id="dStats"></div>
+      <div class="viewbar"><span class="seg big-seg" aria-label="Delivery view"><button type="button" data-dview="live" aria-pressed="true">Live</button><button type="button" data-dview="history" aria-pressed="false">History</button><button type="button" data-dview="settings" aria-pressed="false">Delivery settings</button></span></div>
+      <div id="dHist" hidden></div>
+      <div id="dSet" hidden></div>
+      <div id="dLive">
       <div class="pinrow card" id="pinRow" hidden><b>This store asks for a staff PIN to send drivers.</b><input id="dlPin" type="password" inputmode="numeric" autocomplete="off" aria-label="Staff PIN" placeholder="PIN"><button class="b b-ink" type="button" id="pinSave">Use PIN</button></div>
 
       <form class="card pad dl-new" id="dlNew" hidden novalidate>
@@ -121,6 +126,7 @@
 
       <div class="sec-h"><h3>Delivered today</h3><span class="cnt" id="doneN">0</span></div>
       <div class="card list" id="doneDl"></div>
+      </div>
       <p class="fine" id="modeNote">Prices come live from Uber Direct. Uber charges the store only when a driver is sent.</p>
     </section>
 

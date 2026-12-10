@@ -30,6 +30,9 @@ module.exports = route(['POST'], async (req, res) => {
     manifest_reference: clean(b.orderRef, 60) || undefined,
     external_id: clean(b.orderRef, 60) || undefined,
   };
+  const tip = Math.max(0, Math.min(2000, parseInt(b.tipCents, 10) || 0));
+  if (tip) body.tip = tip; // cents, paid to the courier
+  if (b.photoProof) body.dropoff_verification = { picture: true };
   // Test mode: Uber's Robo Courier plays the driver. No real driver, no charge.
   if (!isLive()) body.test_specifications = { robo_courier_specification: { mode: 'auto' } };
 
