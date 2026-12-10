@@ -21,7 +21,9 @@
   ];
   // Layers cut from each 'opened up' photo, bottom to top. dx/dy (% of the dish box) and r/s/o
   // describe where each layer sits when the dish is closed; on Reveal they spring apart to 0.
-  var LAYERS = {"grilled-pork":[{"dx":2.9,"dy":25.09,"r":-5,"d":80,"f":"grilled-pork-Ltop.webp"},{"dx":1.1,"dy":13.69,"r":-2,"d":170,"f":"grilled-pork-Lherb.webp"},{"dx":0.72,"dy":3.53,"r":2,"d":230,"f":"grilled-pork-Lpick.webp"},{"dx":-0.78,"dy":-5.46,"r":-1.5,"d":280,"f":"grilled-pork-Lmeat.webp"},{"dx":-1.83,"dy":-13.74,"r":1.5,"d":300,"f":"grilled-pork-Lcuc.webp"},{"dx":-2.11,"dy":-23.1,"r":3,"d":120,"f":"grilled-pork-Lbot.webp"}],"bulgogi":[{"dx":3.65,"dy":24.28,"r":-5,"d":80,"f":"bulgogi-Ltop.webp"},{"dx":1.24,"dy":13.35,"r":-2,"d":170,"f":"bulgogi-Lherb.webp"},{"dx":0.34,"dy":4.03,"r":2,"d":230,"f":"bulgogi-Lpick.webp"},{"dx":-0.45,"dy":-5.25,"r":-1.5,"d":280,"f":"bulgogi-Lmeat.webp"},{"dx":-1.96,"dy":-13.9,"r":1.5,"d":300,"f":"bulgogi-Lcuc.webp"},{"dx":-2.83,"dy":-22.51,"r":3,"d":120,"f":"bulgogi-Lbot.webp"}],"milk-tea":[{"dx":0,"dy":0,"r":0,"d":0,"f":"milk-tea-Lcup.webp"},{"dx":-0.61,"dy":13.0,"r":0,"d":200,"s":0.35,"o":0,"f":"milk-tea-Lfloat.webp"},{"dx":-0.04,"dy":34.13,"r":6,"d":140,"f":"milk-tea-Lstraw.webp"},{"dx":-0.19,"dy":38.38,"r":0,"d":60,"f":"milk-tea-Llid.webp"}],"tray":[{"dx":0,"dy":0,"r":0,"d":0,"f":"tray-Ltray.webp"},{"dx":22.6,"dy":30.87,"r":15.0,"d":80,"s":0.8,"o":0,"f":"tray-Ls0.webp"},{"dx":13.42,"dy":38.6,"r":9.0,"d":140,"s":0.8,"o":0,"f":"tray-Ls1.webp"},{"dx":4.89,"dy":47.18,"r":3.0,"d":200,"s":0.8,"o":0,"f":"tray-Ls2.webp"},{"dx":-6.55,"dy":44.93,"r":-3.0,"d":260,"s":0.8,"o":0,"f":"tray-Ls3.webp"},{"dx":-15.45,"dy":39.57,"r":-9.0,"d":320,"s":0.8,"o":0,"f":"tray-Ls4.webp"},{"dx":-24.04,"dy":31.4,"r":-15.0,"d":380,"s":0.8,"o":0,"f":"tray-Ls5.webp"}]};
+  var LAYERS = {"grilled-pork": [{"dx": 2.9, "dy": 25.09, "r": -5, "d": 80, "f": "grilled-pork-Ltop.webp"}, {"dx": 1.1, "dy": 13.69, "r": -2, "d": 170, "f": "grilled-pork-Lherb.webp"}, {"dx": 0.72, "dy": 3.53, "r": 2, "d": 230, "f": "grilled-pork-Lpick.webp"}, {"dx": -0.78, "dy": -5.46, "r": -1.5, "d": 280, "f": "grilled-pork-Lmeat.webp"}, {"dx": -1.83, "dy": -13.74, "r": 1.5, "d": 300, "f": "grilled-pork-Lcuc.webp"}, {"dx": -2.11, "dy": -23.1, "r": 3, "d": 120, "f": "grilled-pork-Lbot.webp"}], "bulgogi": [{"dx": 3.65, "dy": 24.28, "r": -5, "d": 80, "f": "bulgogi-Ltop.webp"}, {"dx": 1.24, "dy": 13.35, "r": -2, "d": 170, "f": "bulgogi-Lherb.webp"}, {"dx": 0.34, "dy": 4.03, "r": 2, "d": 230, "f": "bulgogi-Lpick.webp"}, {"dx": -0.45, "dy": -5.25, "r": -1.5, "d": 280, "f": "bulgogi-Lmeat.webp"}, {"dx": -1.96, "dy": -13.9, "r": 1.5, "d": 300, "f": "bulgogi-Lcuc.webp"}, {"dx": -2.83, "dy": -22.51, "r": 3, "d": 120, "f": "bulgogi-Lbot.webp"}], "milk-tea": [{"dx": 0, "dy": 0, "r": 0, "d": 0, "f": "milk-tea-Lcup.webp", "c": 59.5}, {"dx": -0.61, "dy": 13.0, "r": 0, "d": 200, "s": 0.35, "o": 0, "f": "milk-tea-Lfloat.webp"}, {"dx": -0.04, "dy": 27, "r": 4, "d": 140, "f": "milk-tea-Lstraw.webp"}, {"dx": -0.19, "dy": 45.6, "r": 0, "d": 60, "f": "milk-tea-Llid.webp"}], "tray": [{"dx": 0, "dy": 0, "r": 0, "d": 0, "f": "tray-Ltray.webp"}, {"dx": -18.63, "dy": 57.09, "r": 68.4, "d": 80, "s": 0.6, "o": 1, "f": "tray-Ls0.webp"}, {"dx": -13.93, "dy": 45.77, "r": 60.4, "d": 140, "s": 0.6, "o": 1, "f": "tray-Ls1.webp"}, {"dx": -10.13, "dy": 38.41, "r": 48.9, "d": 200, "s": 0.6, "o": 1, "f": "tray-Ls2.webp"}, {"dx": -2.7, "dy": 34.69, "r": -2.4, "d": 260, "s": 0.6, "o": 1, "f": "tray-Ls3.webp"}, {"dx": -1.19, "dy": 34.47, "r": -11.8, "d": 320, "s": 0.6, "o": 1, "f": "tray-Ls4.webp"}, {"dx": 0.56, "dy": 36.82, "r": -22.1, "d": 380, "s": 0.6, "o": 1, "f": "tray-Ls5.webp"}]};
+  // how the closed stack is scaled and centred so it fills the dish box like a whole photo would
+  var CLOSED = {"grilled-pork": {"cs": 1.384, "ox": 2.69, "oy": 1.74}, "bulgogi": {"cs": 1.45, "ox": 3.23, "oy": 2.02}, "milk-tea": {"cs": 1.42, "ox": 5.77, "oy": -17.51}, "tray": {"cs": 1.367, "ox": 2.5, "oy": -22.82}};
   // Exploded-view callouts: where each layer sits once it has sprung open (% of the dish box)
   var CALLOUTS = {"grilled-pork": [{"f": "Ltop", "s": "l", "x": 23.4, "y": 14.2, "t": "Crackly baguette"}, {"f": "Lherb", "s": "r", "x": 64.7, "y": 30.3, "t": "Cilantro & jalapeño"}, {"f": "Lpick", "s": "l", "x": 33.0, "y": 44.3, "t": "Pickled daikon & carrot"}, {"f": "Lmeat", "s": "r", "x": 66.8, "y": 57.0, "t": "Char-grilled pork"}, {"f": "Lcuc", "s": "l", "x": 38.2, "y": 68.3, "t": "Cool cucumber"}, {"f": "Lbot", "s": "r", "x": 71.1, "y": 81.7, "t": "Mayo on the base"}], "bulgogi": [{"f": "Ltop", "s": "l", "x": 25.0, "y": 15.6, "t": "Crackly baguette"}, {"f": "Lherb", "s": "r", "x": 62.4, "y": 31.0, "t": "Cilantro & jalapeño"}, {"f": "Lpick", "s": "l", "x": 37.0, "y": 44.0, "t": "Pickled daikon & carrot"}, {"f": "Lmeat", "s": "r", "x": 61.7, "y": 57.0, "t": "Sweet soy beef"}, {"f": "Lcuc", "s": "l", "x": 42.7, "y": 69.2, "t": "Cool cucumber"}, {"f": "Lbot", "s": "r", "x": 65.7, "y": 81.4, "t": "Mayo on the base"}], "milk-tea": [{"f": "Llid", "s": "l", "x": 33.2, "y": 10.0, "t": "Domed lid"}, {"f": "Lstraw", "s": "r", "x": 45.8, "y": 29.5, "t": "Wide straw, for the pearls"}, {"f": "Lfloat", "s": "l", "x": 33.0, "y": 39.3, "t": "Tapioca pearls & ice"}, {"f": "Lcup", "s": "r", "x": 53.2, "y": 71.6, "t": "Milk tea, made at the counter"}], "tray": [{"f": "Ls0", "s": "l", "x": 6.0, "y": 41.7, "t": "Six bánh mì to a tray"}, {"f": "Ls5", "s": "r", "x": 90.3, "y": 41.3, "t": "Mix any fillings"}, {"f": "Ltray", "s": "r", "x": 76.1, "y": 71.2, "t": "Buy five, the sixth is free"}]};
   var n = PANELS.length, active = 0, open = false, timer = null, touched = false;
@@ -78,10 +80,9 @@
       '<div class="pin">' +
         '<h2 class="ttl">' + letters(p.title) + '</h2>' +
         '<p class="kick">' + meta + '</p>' +
-        '<div class="dish" data-dish style="--ar:' + p.ar + '"><div class="drop"><div class="bob">' +
-          '<img class="ph ph-w" src="assets/img/' + p.key + '-w.webp" alt="' + plain(p.title) + '" decoding="async"' + (idx ? ' loading="lazy"' : '') + '>' +
+        '<div class="dish" data-dish role="img" aria-label="' + plain(p.title) + '" style="--ar:' + p.ar + '"><div class="drop" style="--cs:' + CLOSED[p.key].cs + ';--ox:' + CLOSED[p.key].ox + '%;--oy:' + CLOSED[p.key].oy + '%"><div class="bob">' +
           '<div class="lys" aria-hidden="true">' + (LAYERS[p.key] || []).map(function (l) {
-            return '<img class="ly" src="assets/img/' + l.f + '" alt="" decoding="async" loading="lazy" style="--dx:' + l.dx + '%;--dy:' + l.dy + '%;--r:' + l.r + 'deg;--d:' + l.d + 'ms;--s:' + (l.s || 1) + ';--o:' + (l.o === 0 ? 0 : 1) + '">';
+            return '<img class="ly" src="assets/img/' + l.f + '" alt="" decoding="async"' + (idx > 1 ? ' loading="lazy"' : '') + ' style="--dx:' + l.dx + '%;--dy:' + l.dy + '%;--r:' + l.r + 'deg;--d:' + l.d + 'ms;--s:' + (l.s || 1) + ';--o:' + (l.o === 0 ? 0 : 1) + (l.c ? ';--c:' + l.c + '%' : '') + '">';
           }).join('') + '</div>' +
         '</div></div><span class="shd"></span>' + calloutsHTML(p.key) + '</div>' +
         '<button class="rv-btn" type="button" data-reveal><i aria-hidden="true"></i><span>' + verb + '</span></button>' +
@@ -164,8 +165,19 @@
   function next() { if (active < n - 1) scrollToIdx(active + 1); }
   function prev() { if (active > 0) scrollToIdx(active - 1); }
 
+  function openGeo(el) {
+    var d = el.querySelector('.dish'); if (!d) return;
+    var W = stage.clientWidth, H = stage.clientHeight, t = el.querySelector('.ttl'), f = el.querySelector('.rfoot');
+    if (W <= 760) { d.style.removeProperty('--os'); d.style.removeProperty('--top'); return; }
+    var top = t.offsetTop + t.offsetHeight * .6 + 22, bot = H - (H - f.offsetTop) - 22;
+    var cos = d.querySelector('.cos'), col = W > 1080 && cos ? parseFloat(getComputedStyle(cos).getPropertyValue('--col')) / 100 : .04;
+    var os = Math.min((bot - top) * .98 / d.offsetHeight, (W - 72) / (d.offsetWidth * (1 + 2 * col)));
+    d.style.setProperty('--os', os.toFixed(3));
+    d.style.setProperty('--top', ((top + bot) / 2).toFixed(1) + 'px');
+  }
   function reveal() {
     if (open) return;
+    openGeo(els[active]);
     open = true; stop();
     stage.classList.add('open');
     var el = els[active];
@@ -271,7 +283,7 @@
   }
   placeSnaps(); window.addEventListener('resize', placeSnaps);
 
-  window.addEventListener('resize', function () { sizePins(); els.forEach(function (el) { setPos(el, el._off, true); }); });
+  window.addEventListener('resize', function () { if (open) openGeo(els[active]); sizePins(); els.forEach(function (el) { setPos(el, el._off, true); }); });
   sizePins(); layout(0); setProg(0);
 
   /* ---------- cursor label ----------

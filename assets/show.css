@@ -68,16 +68,17 @@ html{scroll-snap-type:y proximity}
 .pnl.is-on .dish{cursor:pointer}
 .stage.has-cur .pnl.is-on .dish,.stage.has-cur .go{cursor:none}
 .dish .drop,.dish .bob{position:absolute;inset:0}
-.dish .drop{transition:transform .9s var(--out)}
-.stage:not(.open) .pnl.is-on .dish:hover .drop{transform:scale(1.025)}
+/* closed, the stack is scaled up to fill the box like a whole photo; open, it relaxes to the layers' true size */
+.dish .drop{transform:scale(var(--cs,1)) translate(var(--ox,0),var(--oy,0));transition:transform .6s cubic-bezier(.55,0,.8,.2) .15s}
+.dish .bob{transition:transform .9s var(--out)}
+.stage:not(.open) .pnl.is-on .dish:hover .bob{transform:scale(1.025)}
 .dish .bob{filter:drop-shadow(0 26px 28px rgba(40,20,26,.24)) drop-shadow(0 5px 7px rgba(40,20,26,.12))}
 .dish .ph,.dish .ly{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 /* reveal: the whole photo hands over to its layers, stacked shut, which then spring apart one by one.
    closing runs it backwards: the callouts retract, the layers snap together, then the whole photo returns */
-.dish .ph-w{transition:opacity .1s .54s}
-.dish .lys{position:absolute;inset:0;opacity:0;transition:opacity .06s .62s}
-.dish .ly{transform:translate(var(--dx),var(--dy)) rotate(var(--r)) scale(var(--s,1));opacity:var(--o,1);
-  transition:transform .5s cubic-bezier(.55,0,.8,.2) .12s,opacity .35s .22s}
+.dish .lys{position:absolute;inset:0}
+.dish .ly{transform:translate(var(--dx),var(--dy)) rotate(var(--r)) scale(var(--s,1));opacity:var(--o,1);clip-path:inset(var(--c,0%) 0 0 0);
+  transition:transform .55s cubic-bezier(.55,0,.8,.2) .1s,opacity .35s .2s,clip-path .4s cubic-bezier(.55,0,.8,.2) .2s}
 .dish .shd{position:absolute;left:14%;right:14%;bottom:-12%;height:9%;border-radius:50%;background:radial-gradient(closest-side,rgba(40,20,26,.26),transparent);transition:opacity .8s}
 
 /* exploded-view callouts: a dot lands on the layer, a hairline draws out, the label rises through a mask */
@@ -87,13 +88,13 @@ html{scroll-snap-type:y proximity}
 .co{position:absolute;top:var(--y);display:flex;align-items:center;transform:translateY(-50%);color:var(--ink2)}
 .co-l{left:calc(-1 * var(--col));width:calc(var(--x) + var(--col))}
 .co-r{left:var(--x);width:calc(100% - var(--x) + var(--col))}
-.co-ln{flex:1;height:1px;min-width:24px;background:currentColor;opacity:.5;transform:scaleX(0);transition:transform .25s var(--slide)}
-.co-l .co-ln{transform-origin:right;margin-left:14px}
-.co-r .co-ln{transform-origin:left;margin-right:14px}
-.co-dot{flex:none;width:7px;height:7px;margin:0 -3.5px;border-radius:50%;background:currentColor;box-shadow:0 0 0 3px var(--bg);transform:scale(0);transition:transform .2s}
+.co-ln{flex:1;height:calc(1px / var(--os,1));min-width:24px;background:currentColor;opacity:.5;transform:scaleX(0);transition:transform .25s var(--slide)}
+.co-l .co-ln{transform-origin:right;margin-left:calc(14px / var(--os,1))}
+.co-r .co-ln{transform-origin:left;margin-right:calc(14px / var(--os,1))}
+.co-dot{flex:none;--u:calc(1px / var(--os,1));width:calc(7 * var(--u));height:calc(7 * var(--u));margin:0 calc(-3.5 * var(--u));border-radius:50%;background:currentColor;box-shadow:0 0 0 calc(3 * var(--u)) var(--bg);transform:scale(0);transition:transform .2s}
 .co-t{display:block;flex:none;overflow:hidden;white-space:nowrap;padding:.15em 0}
-.co-t>span{display:block;font:500 14.5px/1.2 var(--sans);letter-spacing:.003em;transform:translateY(110%);transition:transform .25s var(--slide)}
-.co-t b{font-weight:500;font-variant-numeric:tabular-nums;opacity:.45;margin-right:10px}
+.co-t>span{display:block;font:500 calc(14.5px / var(--os,1))/1.2 var(--sans);letter-spacing:.003em;transform:translateY(110%);transition:transform .25s var(--slide)}
+.co-t b{font-weight:500;font-variant-numeric:tabular-nums;opacity:.45;margin-right:.7em}
 .stage.open .pnl.is-on .co-dot{transform:scale(1);transition:transform .5s var(--spring) var(--cd)}
 .stage.open .pnl.is-on .co-ln{transform:none;transition:transform .8s var(--out) calc(var(--cd) + 120ms)}
 .stage.open .pnl.is-on .co-t>span{transform:none;transition:transform .9s var(--out) calc(var(--cd) + 380ms)}
@@ -175,15 +176,15 @@ html{scroll-snap-type:y proximity}
 
 /* ---------- reveal ---------- */
 .stage.open .pnl.is-on .kick,.stage.open .pnl.is-on .rv-btn{opacity:0;pointer-events:none;transition-delay:0s;transition-duration:.25s}
-.stage.open .pnl.is-on .dish{top:52%;transform:translate(-50%,-50%) scale(.9)}
-.stage.open .pnl.is-on .dish[style*="--ar:.898"]{transform:translate(-50%,-50%) scale(.96)}
-.stage.open .pnl.is-on .dish .ph-w{opacity:0;transition:opacity .18s .1s}
-#pnl-tray.is-on .dish .ph-w,#pnl-milk-tea.is-on .dish .ph-w{transition-duration:.45s}
-.stage.open .pnl.is-on .dish .lys{opacity:1;transition:opacity .12s}
-.stage.open .pnl.is-on .dish .ly{transform:none;opacity:1;
-  transition:transform 1.15s cubic-bezier(.3,1.45,.45,1) calc(.22s + var(--d)),opacity .45s calc(.22s + var(--d))}
+/* the title steps back to a header so the food can take the page */
+.ttl{transform-origin:50% 0;transition:opacity .6s var(--slide),transform 1s var(--slide)}
+.stage.open .pnl.is-on .ttl{transform:scale(.6)}
+.stage.open .pnl.is-on .dish{top:var(--top,52%);transform:translate(-50%,-50%) scale(var(--os,1))}
+.stage.open .pnl.is-on .dish .drop{transform:none;transition:transform 1s var(--out) .08s}
+.stage.open .pnl.is-on .dish .ly{transform:none;opacity:1;clip-path:inset(0 0 0 0);
+  transition:transform 1.15s cubic-bezier(.3,1.45,.45,1) calc(.22s + var(--d)),opacity .45s calc(.22s + var(--d)),clip-path .9s var(--out) .3s}
 .stage.open .pnl.is-on .dish .shd{opacity:.35}
-.stage.open #pnl-milk-tea.is-on .dish .shd{opacity:0}
+.stage.open .pnl.is-on .dish .shd{opacity:0}
 
 .rv{position:absolute;inset:0;z-index:5;pointer-events:none}
 .rfoot{position:absolute;left:44px;right:44px;bottom:30px;display:flex;align-items:flex-end;justify-content:space-between;gap:40px;color:var(--ink2);padding-top:22px}
@@ -246,7 +247,7 @@ html.intro-b .intro>*{transition:opacity .4s,transform .8s cubic-bezier(.76,0,.2
   .hero-kick{font-size:14px}
   .hero-acts{flex-direction:column;gap:18px}
   .hero-foot{left:20px;right:20px;bottom:56px;flex-direction:column;gap:10px;font-size:13px}
-  .dish{width:min(88%,460px)}
+  .dish{width:min(88%,460px);top:50%}
   .dish[style*="--ar:.898"]{width:min(62%,260px)}
   .rv-btn{top:80%}
   .dots{bottom:8px}
@@ -262,10 +263,9 @@ html.intro-b .intro>*{transition:opacity .4s,transform .8s cubic-bezier(.76,0,.2
   .rfoot::before{left:22px;right:22px;top:12px;width:36px;margin:0 auto;height:3px;border-radius:3px;transform:none!important}
   .say{font-size:15px}
   .parts{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;font-size:13.5px}
-  .buy{flex-wrap:wrap;gap:14px 18px}
-  .buy .act{flex:none}
-  .buy .sub{flex-basis:100%;align-self:flex-start;max-width:max-content}
-  .buy .act{flex:1;justify-content:center}
+  .buy{display:grid;grid-template-columns:auto 1fr;gap:16px 18px;align-items:center}
+  .buy .act{justify-content:center}
+  .buy .sub{grid-column:1/-1;justify-self:start}
 }
 @media (prefers-reduced-motion:reduce){
   .pnl,.pnl .pin,.dish,.dish .ph,.dish .ly,.co *,.rfoot *,.rv-btn,.stage{transition-duration:.01s!important;transition-delay:0s!important}
