@@ -14,14 +14,20 @@
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Be+Vietnam+Pro:wght@300;400&family=Azeret+Mono:wght@400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/site.css">
 <link rel="stylesheet" href="assets/show.css">
-<link rel="preload" as="image" href="assets/img/grilled-pork.webp">
 </head>
 <body>
 <a class="skip" href="#menu">Skip to the menu</a>
 
 <main id="top">
   <!-- SHOWCASE: colour panels that slide; Reveal opens the dish up -->
-  <section class="show" aria-label="Signature dishes">
+  <section class="show is-intro" aria-label="Signature dishes">
+    <div class="intro" id="intro" aria-hidden="true">
+      <div class="intro-bread"></div>
+      <p class="intro-wm">Paris Bánh Mì</p>
+      <p class="intro-sub">1701 Pine Lake Rd · Lincoln, Nebraska</p>
+      <span class="intro-line"><i></i></span>
+      <p class="intro-skip">Tap to skip</p>
+    </div>
     <div class="show-bar">
       <a class="mk" href="#top" aria-label="Paris Bánh Mì Lincoln, top of page">
         <img src="https://images.squarespace-cdn.com/content/v1/6aadbc1f047f6c06495e6b21/494f2d9a-bf83-4a7b-ba03-4f45711fdffc/44250_Logo.png?format=300w" alt="" width="30" height="30">
@@ -32,6 +38,7 @@
     </div>
     <div class="stage" id="stage" tabindex="0" aria-roledescription="carousel" aria-label="Signature dishes. Use the left and right arrow keys to browse.">
       <button class="chip chip-x" id="showX" type="button" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+      <p class="count" id="showCount" aria-hidden="true"></p>
       <div class="dots" id="dots"></div>
       <p class="wm" aria-hidden="true">Paris Bánh Mì</p>
       <div class="chips">
@@ -154,6 +161,7 @@
 
 <script src="assets/store.js"></script>
 <script src="assets/site.js"></script>
+<script src="assets/art.js"></script>
 <script src="assets/show.js"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Restaurant","name":"Paris Bánh Mì Lincoln","servesCuisine":["Vietnamese","Bakery"],"telephone":"+1-531-350-6021","address":{"@type":"PostalAddress","streetAddress":"1701 Pine Lake Rd, Suite 7","addressLocality":"Lincoln","addressRegion":"NE","postalCode":"68512","addressCountry":"US"},"openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],"opens":"10:00","closes":"20:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":"Sunday","opens":"10:00","closes":"18:00"}],"sameAs":["https://www.facebook.com/parisbanhmi.lincoln/"]}</script>
 </body>

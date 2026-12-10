@@ -7,17 +7,17 @@
 
   var SANDWICH = ['Crackly baguette', 'Pickled daikon & carrot', 'Cucumber', 'Cilantro', 'Jalapeño', 'Mayo'];
   var PANELS = [
-    { key: 'grilled-pork', item: 'B2', title: 'Grilled pork|bánh mì', bg: '#EBA9A3', ink: '#4A1A16', cut: '47%',
+    { key: 'grilled-pork', ar: 2, item: 'B2', title: 'Grilled pork|bánh mì', bg: '#EBA9A3', ink: '#4A1A16', 
       stamp: 'Most liked in Lincoln · ', head: 'The build', lines: ['Char-grilled pork'].concat(SANDWICH),
       say: 'Char-grilled pork, cold pickles and a crust that shatters. The one Lincoln orders most.' },
-    { key: 'bulgogi', item: 'B10', title: 'Korean beef|bulgogi', bg: '#BAC79A', ink: '#243116', cut: '44%',
+    { key: 'bulgogi', ar: 2, item: 'B10', title: 'Korean beef|bulgogi', bg: '#BAC79A', ink: '#243116', 
       stamp: 'Seoul by way of Saigon · ', head: 'The build', lines: ['Sweet soy beef'].concat(SANDWICH),
       say: 'Sweet soy beef, bright pickles, fresh herbs. Seoul by way of Saigon.' },
-    { key: 'milk-tea', item: 'M1', title: 'Milk tea|& boba', bg: '#F2C28C', ink: '#4D2A0F', hi: '#FFFBF0', cut: '100%',
+    { key: 'milk-tea', ar: .9, item: 'M1', title: 'Milk tea|& boba', bg: '#F2C28C', ink: '#4D2A0F', hi: '#FFFBF0', 
       stamp: 'Shaken at the counter · ', head: 'The drinks', drinks: ['M1', 'M4', 'D1', 'D10', 'S5', 'S6'],
       say: 'Milk tea, taro, matcha and fruit teas, made at the counter. Add a bánh mì and lunch is done.',
       sub: { href: '#c-drinks', text: 'See every drink' }, act: 'Add a milk tea' },
-    { key: 'tray', title: 'Office|trays', bg: '#E9D68A', ink: '#3F3410', hi: '#3F3410', cut: '52%',
+    { key: 'tray', ar: 1.52, title: 'Office|trays', bg: '#E9D68A', ink: '#3F3410', hi: '#3F3410', 
       stamp: 'Buy five get one free · ', head: 'The tray', lines: ['Six bánh mì per tray', 'Buy five, the sixth is free', 'Mix the fillings', 'The counter confirms by phone'],
       price: 'From ' + P.money(P.TRAY_PRICE), say: 'Lunch for the whole floor. Tell us the headcount and the time.',
       link: { href: '#trays', text: 'Plan a tray' } }
@@ -46,10 +46,11 @@
       ? '<a class="act" href="' + p.link.href + '" data-close>' + p.link.text + '</a>'
       : '<button class="act" type="button" data-add="' + p.item + '" data-added>' + (p.act || 'Add to ticket') + '</button>';
     var stampTxt = p.stamp;
-    return '<article class="pnl" id="pnl-' + p.key + '" style="--bg:' + p.bg + ';--ink2:' + p.ink + ';--cut:' + p.cut + (p.hi ? ';--hi:' + p.hi : '') + '" aria-roledescription="slide" aria-label="' + (idx + 1) + ' of ' + n + ': ' + plain(p.title) + '">' +
+    return '<article class="pnl" id="pnl-' + p.key + '" style="--bg:' + p.bg + ';--ink2:' + p.ink + '' + (p.hi ? ';--hi:' + p.hi : '') + '" aria-roledescription="slide" aria-label="' + (idx + 1) + ' of ' + n + ': ' + plain(p.title) + '">' +
       '<div class="pin">' +
         '<h2 class="ttl">' + letters(p.title) + '</h2>' +
-        '<div class="dish"><div class="bob"><img class="h1" src="assets/img/' + p.key + '.webp" alt="' + plain(p.title) + '" decoding="async"><img class="h2" src="assets/img/' + p.key + '.webp" alt="" aria-hidden="true" decoding="async"></div><span class="shd"></span></div>' +
+        '<p class="kick">' + (it && !p.drinks ? it.id + ' &nbsp;·&nbsp; ' + P.money(it.price) : p.drinks ? 'From ' + P.money(8.04) : 'Buy five, get one') + '</p>' +
+        '<div class="dish" style="--ar:' + p.ar + '"><div class="drop"><div class="par"><div class="bob" role="img" aria-label="Illustration of ' + plain(p.title) + '">' + window.PBM_ART[p.key]() + '</div></div></div><span class="shd"></span></div>' +
         '<button class="rv-btn" type="button" data-reveal>Reveal the ' + (p.drinks ? 'drinks' : p.key === 'tray' ? 'tray' : 'filling') + '</button>' +
         '<div class="rv" aria-hidden="true">' +
           '<p class="big" aria-hidden="true">' + letters(p.title) + '</p>' +
@@ -76,12 +77,18 @@
   dots.innerHTML = PANELS.map(function (p, i) { return '<button type="button" aria-label="Show ' + plain(p.title) + '"></button>'; }).join('');
   var dotEls = Array.prototype.slice.call(dots.children);
 
-  // image aspect ratio, so each dish keeps its shape
-  els.forEach(function (el) {
-    var img = el.querySelector('img');
-    function ar() { if (img.naturalWidth) el.style.setProperty('--ar', (img.naturalWidth / img.naturalHeight).toFixed(3)); }
-    if (img.complete) ar(); else img.addEventListener('load', ar);
+  // panel counter, 01 / 04
+  var count = document.getElementById('showCount');
+  function setCount() { if (count) count.innerHTML = '<b>' + d2(active + 1) + '</b> / ' + d2(n); }
+
+  // the dish leans a little toward the pointer
+  stage.addEventListener('pointermove', function (e) {
+    if (e.pointerType !== 'mouse') return;
+    var r = stage.getBoundingClientRect();
+    stage.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 2 - 1).toFixed(3));
+    stage.style.setProperty('--my', ((e.clientY - r.top) / r.height * 2 - 1).toFixed(3));
   });
+  stage.addEventListener('pointerleave', function () { stage.style.setProperty('--mx', 0); stage.style.setProperty('--my', 0); });
 
   /* geometry: offset 0 is the wide centre panel, -1 and +1 are slivers, the rest wait off screen */
   function sideW() { return parseFloat(getComputedStyle(stage.parentNode).getPropertyValue('--side')) || 21; }
@@ -118,6 +125,7 @@
       el.querySelectorAll('.rv-btn').forEach(function (b) { b.tabIndex = now === 0 ? 0 : -1; });
     });
     dotEls.forEach(function (d, i) { d.setAttribute('aria-current', i === active ? 'true' : 'false'); });
+    setCount();
   }
   function go(to, dir) {
     if (open || to === active) return;
@@ -211,6 +219,28 @@
 
   window.addEventListener('resize', sizePins);
   sizePins(); layout(0);
-  els[0].classList.add('fresh');
-  start();
+
+  /* ---------- opening act ----------
+     wordmark rises and a baguette draws itself, then the card opens from the
+     centre and the dishes drop in one after another */
+  var show = stage.closest('.show'), intro = document.getElementById('intro'), ended = false, tids = [];
+  function finish() {
+    if (ended) return; ended = true;
+    tids.forEach(clearTimeout);
+    show.classList.remove('is-intro', 'intro-a', 'intro-b');
+    show.classList.add('intro-done');
+    if (intro) intro.setAttribute('hidden', '');
+    els[active].classList.add('fresh');
+    start();
+  }
+  if (!intro || reduce) { finish(); return; }
+  intro.querySelector('.intro-wm').innerHTML = letters('Paris Bánh Mì');
+  intro.querySelector('.intro-bread').innerHTML = window.PBM_ART.outline;
+  els.forEach(function (el, i) { el.style.setProperty('--k', (els[i]._off + 1)); });
+  requestAnimationFrame(function () { requestAnimationFrame(function () { show.classList.add('intro-a'); }); });
+  tids.push(setTimeout(function () { show.classList.add('intro-b'); }, 1450));
+  tids.push(setTimeout(function () { els[active].classList.add('fresh'); }, 2150));
+  tids.push(setTimeout(finish, 3300));
+  intro.addEventListener('click', finish);
+  document.addEventListener('keydown', function once() { document.removeEventListener('keydown', once); if (!ended) finish(); });
 })();
