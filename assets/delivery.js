@@ -486,7 +486,7 @@
       var later = isLater(o), qq = quotes[o.no] || {};
       items.push({ key: 'o' + o.no, stage: later ? 'later' : 'need', t: later ? o.scheduledFor : o.at, name: o.name, no: o.no, street: addrLine(o.address),
         right: later ? 'For ' + clock(o.scheduledFor) : qq.quoteId ? money(qq.fee + (o.tip || 0)) : '',
-        status: later ? 'Scheduled, driver goes about ' + clock(sendAt(o)) : (o.scheduledFor ? 'Send now for ' + clock(o.scheduledFor) : 'Needs a driver, placed ' + agoTxt(o.at)), problem: false });
+        status: later ? 'Scheduled, driver goes about ' + clock(sendAt(o)) : (o.scheduledFor ? 'Send now for ' + clock(o.scheduledFor) : 'Needs a driver'), wait: later ? 0 : Math.max(0, Math.round((Date.now() - o.at) / M)), problem: false });
     });
     var nums = {};
     road.forEach(function (d) { nums[d.id] = ++n; });
@@ -516,7 +516,7 @@
         light(x) +
         '<span class="cr-m"><span class="cr-top"><b>' + esc(x.name) + '</b><span class="cr-time' + (x.late ? ' late' : '') + '">' + esc(x.right) + '</span></span>' +
         '<span class="cr-sub">#' + x.no + '  ·  ' + esc(x.street) + (x.sample ? '  ·  sample' : '') + '</span>' +
-        '<span class="cr-st">' + esc(x.status) + '</span></span></button>';
+        '<span class="cr-st">' + esc(x.status) + (x.stage === 'need' ? '<span class="wait' + (x.wait >= 10 ? ' long' : '') + '">' + (x.wait < 1 ? 'Just now' : x.wait + ' min waiting') + '</span>' : '') + '</span></span></button>';
     }).join('') : '<p class="none">' + (find ? 'Nothing matches that.' : filter === 'need' ? 'No deliveries waiting. Website delivery orders appear here on their own.' : 'Nothing here right now.') + '</p>';
 
     var cur = items.filter(function (x) { return x.key === selKey; })[0];
