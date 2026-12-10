@@ -77,6 +77,11 @@ html{scroll-snap-type:y proximity}
 /* reveal: the whole photo hands over to its layers, stacked shut, which then spring apart one by one.
    closing runs it backwards: the callouts retract, the layers snap together, then the whole photo returns */
 .dish .lys{position:absolute;inset:0}
+/* a real closed photo shot at the stack's angle sits over the layers; it hands over just as the top lifts */
+.dish .ph-c{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:1;transition:opacity .12s .56s}
+.dish.has-c .lys{opacity:0;transition:opacity 0s .72s}
+.stage.open .pnl.is-on .dish .ph-c{opacity:0;transition:opacity .22s .2s}
+.stage.open .pnl.is-on .dish.has-c .lys{opacity:1;transition:opacity 0s}
 .dish .ly{transform:translate(var(--dx),var(--dy)) rotate(var(--r)) scale(var(--s,1));opacity:var(--o,1);clip-path:inset(var(--c,0%) 0 0 0);
   transition:transform .55s cubic-bezier(.55,0,.8,.2) .1s,opacity .35s .2s,clip-path .4s cubic-bezier(.55,0,.8,.2) .2s}
 .dish .shd{position:absolute;left:14%;right:14%;bottom:-12%;height:9%;border-radius:50%;background:radial-gradient(closest-side,rgba(40,20,26,.26),transparent);transition:opacity .8s}
