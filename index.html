@@ -67,9 +67,20 @@
           <p class="empty" id="empty">Nothing on the ticket yet. Tap Add on anything from the board.</p>
           <div class="sum" id="sum" hidden>
             <div class="row mono"><span>Subtotal</span><span id="subtotal"></span></div>
-            <label class="f"><span>Pickup time</span><select id="slot"></select></label>
+            <div class="howget" role="radiogroup" aria-label="Pickup or delivery">
+              <button type="button" role="radio" aria-checked="true" data-how="pickup">Pickup</button>
+              <button type="button" role="radio" aria-checked="false" data-how="delivery">Delivery</button>
+            </div>
+            <div class="deliv" id="deliv" hidden>
+              <label class="f"><span>Street address</span><input id="dStreet" autocomplete="address-line1"></label>
+              <div class="f2"><label class="f"><span>Apt or suite</span><input id="dUnit" autocomplete="address-line2"></label><label class="f"><span>ZIP</span><input id="dZip" inputmode="numeric" maxlength="5" autocomplete="postal-code"></label></div>
+              <label class="f"><span>Note for the driver</span><input id="dNote" maxlength="160" placeholder="Gate code, which door"></label>
+              <p class="dfee mono" id="dFee"></p>
+            </div>
+            <label class="f"><span id="slotLabel">Pickup time</span><select id="slot"></select></label>
             <label class="f"><span>Name for the ticket</span><input id="cname" autocomplete="given-name" required></label>
             <label class="f"><span>Mobile, for a text when it is ready</span><input id="cphone" type="tel" autocomplete="tel" inputmode="tel" required></label>
+            <div class="row mono" id="totalRow" hidden><span>Total with delivery</span><span id="grand"></span></div>
             <button class="pill pill-order wide" id="send" type="button">Send to the counter</button>
             <p class="fine">Preview: you pay at pickup. Card payment through the shop's own account is switched on at launch.</p>
           </div>

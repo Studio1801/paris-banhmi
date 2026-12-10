@@ -9,7 +9,8 @@
   function mins(t) { return Math.max(0, Math.round((Date.now() - t) / 60000)); }
   function ago(t) { var m = mins(t); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : Math.floor(m / 60) + ' hr ago'; }
   function clock(t) { return new Date(t).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Chicago' }); }
-  function isToday(t) { return new Date(t).toDateString() === new Date().toDateString(); }
+  var LDAY = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', year: 'numeric', month: 'numeric', day: 'numeric' });
+  function isToday(t) { return LDAY.format(new Date(t)) === LDAY.format(new Date()); } // the store's own day, Lincoln time
   function ymd(d) { var p = function (n) { return (n < 10 ? '0' : '') + n; }; return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); }
   function plusDays(n) { var d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + n); return d; }
   function digits(s) { return String(s || '').replace(/[^\d+]/g, ''); }
@@ -25,7 +26,7 @@
   /* ---------- sample data, clearly marked, the first time the panel opens ---------- */
   function seed() {
     var s = P.load();
-    if (s.seed2) return;
+    if (s.seed3) return;
     var now = Date.now(), M = 60000;
     s.orders = s.orders.filter(function (o) { return !o.sample; });
     s.orders.push(
@@ -34,6 +35,17 @@
       { no: 139, sample: true, name: 'Linh N.', phone: '402-555-0139', slot: 'Today, ASAP', items: [{ id: 'P-T', name: 'Eye Round Steak', qty: 1, price: 19.08 }, { id: 'D1', name: 'Paris by Night', qty: 1, price: 8.04 }], total: 27.12, status: 'ready', at: now - 27 * M, startedAt: now - 24 * M, readyAt: now - 9 * M },
       { no: 138, sample: true, name: 'Jordan P.', phone: '402-555-0138', slot: 'Today, ASAP', items: [{ id: 'B1', name: 'Special Combination', qty: 1, price: 15.05 }], total: 15.05, status: 'done', at: now - 70 * M, doneAt: now - 52 * M }
     );
+    var A = { city: 'Lincoln', state: 'NE' };
+    s.orders.push(
+      { no: 143, sample: true, type: 'delivery', name: 'Grace L.', phone: '402-555-0143', slot: 'Delivery, ASAP', address: Object.assign({ street: '1400 R St', unit: '', zip: '68588' }, A), notes: 'Front desk of the Nebraska Union', deliveryFee: 8.99, items: [{ id: 'B1', name: 'Special Combination', qty: 2, price: 15.05 }, { id: 'S5', name: 'Peach', qty: 1, price: 8.61 }], total: 38.71, status: 'making', at: now - 6 * M, startedAt: now - 4 * M },
+      { no: 142, sample: true, type: 'delivery', name: 'Daniel R.', phone: '402-555-0142', slot: 'Delivery, ASAP', address: Object.assign({ street: '1300 O St', unit: '', zip: '68508' }, A), deliveryFee: 8.99, items: [{ id: 'B9', name: 'Lemongrass Grilled Beef', qty: 1, price: 15.05 }, { id: 'M1', name: 'Milk Tea', qty: 1, price: 8.04 }], total: 23.09, status: 'done', at: now - 16 * M, startedAt: now - 15 * M, readyAt: now - 7 * M, doneAt: now - 5 * M },
+      { no: 137, sample: true, type: 'delivery', name: 'Ava M.', phone: '402-555-0137', slot: 'Delivery, ASAP', address: Object.assign({ street: '440 N 8th St', unit: '', zip: '68508' }, A), items: [{ id: 'P-DB', name: 'Special', qty: 2, price: 19.65 }], total: 39.30, status: 'done', at: now - 52 * M }
+    );
+    s.deliveries = (s.deliveries || []).filter(function (d) { return !d.sample; });
+    s.deliveries.push(
+      { sample: true, id: 'sample-142', mode: 'test', orderNo: 142, name: 'Daniel R.', phone: '402-555-0142', address: '1300 O St, Lincoln', bag: '1× Lemongrass Grilled Beef, 1× Milk Tea', feeCents: 899, at: now - 7 * M, courier: { name: 'Marisol P.', vehicle: 'Silver Toyota Corolla', rating: 4.9 } },
+      { sample: true, id: 'sample-137', mode: 'test', orderNo: 137, name: 'Ava M.', phone: '402-555-0137', address: '440 N 8th St, Lincoln', bag: '2× Special', feeCents: 799, at: now - 40 * M, courier: { name: 'Kevin O.', vehicle: 'Black Honda Civic' } }
+    );
     s.orders.sort(function (a, b) { return b.no - a.no; });
     s.trays = s.trays.filter(function (t) { return !t.sample; });
     s.trays.push(
@@ -41,8 +53,8 @@
       { sample: true, heads: 18, trays: 3, est: 3 * P.TRAY_PRICE, date: ymd(plusDays(4)), time: '12:00 PM', name: 'Sam Ortiz', co: 'Hudl team lunch', phone: '402-555-0171', status: 'new', at: now - 5 * 60 * M },
       { sample: true, heads: 24, trays: 4, est: 4 * P.TRAY_PRICE, date: ymd(plusDays(1)), time: '11:00 AM', name: 'Priya Shah', co: 'Lincoln Public Schools office', phone: '402-555-0172', status: 'confirmed', at: now - 50 * 60 * M }
     );
-    s.seq = Math.max(s.seq || 0, 141);
-    s.seeded = true; s.seed2 = true;
+    s.seq = Math.max(s.seq || 0, 143);
+    s.seeded = true; s.seed2 = true; s.seed3 = true;
     P.save(s);
   }
 
@@ -75,6 +87,7 @@
   }
   var ACT = {
     orders: '<button class="b b-ink" type="button" id="testOrder">' + 'Send a test order</button>',
+    delivery: '<button class="b b-red" type="button" id="dlAdd">Add a phone delivery</button>',
     trays: '<button class="b b-red" type="button" id="addTray">Add a phone request</button>',
     reports: '<button class="b b-red" type="button" id="csv">Download orders</button>'
   };
@@ -115,18 +128,18 @@
       chip = left >= 0 ? '<span class="chip a">Ready by ' + clock(due) + ', ' + left + ' min</span>' : '<span class="chip r">' + (-left) + ' min late</span>';
       bar = '<div class="bar"><i style="width:' + Math.min(100, Math.max(4, 100 * (Date.now() - (o.startedAt || o.at)) / (readyMin * 60000))) + '%"></i></div>';
     } else chip = '<span class="chip g">Ready ' + ago(o.readyAt || o.at) + '</span>';
-    var next = { 'new': ['making', 'Start making', 'b-red'], making: ['ready', 'Mark ready', 'b-red'], ready: ['done', 'Picked up', 'b-ink'] }[o.status];
+    var next = { 'new': ['making', 'Start making', 'b-red'], making: ['ready', 'Mark ready', 'b-red'], ready: ['done', o.type === 'delivery' ? 'Handed to driver' : 'Picked up', 'b-ink'] }[o.status];
     var tel = digits(o.phone);
     return '<article class="tk' + (fresh ? ' fresh' : '') + '">' +
       '<div class="tk-top"><span class="tk-no">#' + o.no + '</span>' + chip + '</div>' +
-      '<p class="tk-meta">Pickup <b>' + esc(o.slot) + '</b>  ·  placed ' + ago(o.at) + (o.sample ? '  ·  sample' : '') + '</p>' + bar +
+      '<p class="tk-meta">' + (o.type === 'delivery' ? '<span class="chip red-s">Delivery</span> to <b>' + esc(o.address ? o.address.street : '') + '</b>' : 'Pickup <b>' + esc(o.slot) + '</b>') + '  ·  placed ' + ago(o.at) + (o.sample ? '  ·  sample' : '') + '</p>' + bar +
       '<div class="tk-who">' + esc(o.name) + '</div>' +
       '<ul class="tk-items">' + o.items.map(function (l) { return '<li><b>' + l.qty + '×</b>' + esc(l.name) + '</li>'; }).join('') + '</ul>' +
       '<div class="tk-acts">' + (tel ? '<a class="mini" href="tel:' + tel + '">' + ICON.call + 'Call</a><a class="mini" href="sms:' + tel + '">' + ICON.text + 'Text</a>' : '') +
         '<button class="mini" type="button" data-print="' + o.no + '">' + ICON.print + 'Print</button>' +
-        '<button class="mini" type="button" data-deliver="' + o.no + '">' + ICON.car + 'Deliver</button>' +
+        '<button class="mini" type="button" data-deliver="' + o.no + '">' + ICON.car + (o.type === 'delivery' ? 'Driver' : 'Deliver') + '</button>' +
         '<button class="mini x" type="button" data-cancel-order="' + o.no + '">' + ICON.x + (armedCancel === o.no ? 'Tap again' : 'Cancel') + '</button></div>' +
-      '<div class="tk-foot"><div class="tk-sum"><b>' + money(o.total) + '</b><small>' + itemsCount(o) + (itemsCount(o) === 1 ? ' item' : ' items') + ', pay at pickup</small></div>' +
+      '<div class="tk-foot"><div class="tk-sum"><b>' + money(o.total) + '</b><small>' + itemsCount(o) + (itemsCount(o) === 1 ? ' item' : ' items') + (o.type === 'delivery' ? ', delivery' : ', pay at pickup') + '</small></div>' +
         '<button class="b ' + next[2] + '" type="button" data-adv="' + o.no + '">' + next[1] + '</button></div></article>';
   }
   function renderOrders(s) {
@@ -185,13 +198,6 @@
 
   /* ---------- delivery stats (the form and list live in delivery.js) ---------- */
   var ENDED = ['delivered', 'canceled', 'returned'];
-  function renderDeliveryStats(s) {
-    var d = (s.deliveries || []).filter(function (x) { return isToday(x.at); });
-    var road = d.filter(function (x) { return ENDED.indexOf(x.status) < 0; }).length;
-    var fees = d.reduce(function (t, x) { return t + (x.status === 'canceled' ? 0 : (x.feeCents || 0)); }, 0) / 100;
-    $('#dStats').innerHTML = stat('Drivers today', d.length) + stat('On the road', road, road ? 'hot' : '') + stat('Delivered', d.filter(function (x) { return x.status === 'delivered'; }).length) + stat('Delivery fees today', money(fees));
-  }
-
   /* ---------- office trays ---------- */
   var DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   function trayDate(t) { var p = String(t.date).split('-'); return new Date(+p[0], +p[1] - 1, +p[2], 12); }
@@ -352,12 +358,12 @@
   function render() {
     var s = P.load();
     greet();
-    renderOrders(s); renderDeliveryStats(s); renderTrays(s); renderMenu(s); var lowN = renderStock(s);
+    renderOrders(s); renderTrays(s); renderMenu(s); var lowN = renderStock(s);
     renderHours(); renderCustomers(s); renderReports(s); renderHQ(s);
     $('#nOrders').textContent = s.orders.filter(function (o) { return o.status === 'new'; }).length || '';
     $('#nTrays').textContent = s.trays.filter(function (t) { return t.status === 'new'; }).length || '';
     $('#nStock').textContent = lowN || '';
-    $('#nDelivery').textContent = (s.deliveries || []).filter(function (d) { return ENDED.indexOf(d.status) < 0; }).length || '';
+    $('#nDelivery').textContent = window.PBMDL ? window.PBMDL.badge(s) || '' : '';
     document.title = (s.orders.some(function (o) { return o.status === 'new'; }) ? '(' + $('#nOrders').textContent + ') ' : '') + 'Owner panel | Paris Bánh Mì Lincoln';
   }
 

@@ -1,161 +1,292 @@
-/* Delivery tab: price, send, track and cancel an Uber Direct driver through /api. */
+/* Delivery dispatch board.
+   Website orders marked "Delivery" land in "Needs a driver" with the customer's
+   name, phone, address and bag already filled in. Each one is priced live with
+   Uber Direct, sent with one tap, then tracked step by step until the door. */
 (function () {
   var P = window.PBM, $ = function (s) { return document.querySelector(s); };
-  var quote = null, busy = false, armed = null;
-  var STEPS = ['pending', 'pickup', 'pickup_complete', 'dropoff', 'delivered'];
-  var LABEL = { pending: 'Finding a driver', pickup: 'Driver heading to the store', pickup_complete: 'Picked up', dropoff: 'Almost at the door', delivered: 'Delivered', canceled: 'Cancelled', returned: 'Returned to the store' };
-  var ENDED = ['delivered', 'canceled', 'returned'];
-  var ADDRESS = ['dlStreet', 'dlUnit', 'dlCity', 'dlState', 'dlZip', 'dlPhone'];
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var money = function (n) { return '$' + (Math.round(n * 100) / 100).toFixed(2); };
+  var digits = function (s) { return String(s || '').replace(/\D/g, ''); };
+  var M = 60000, ENDED = ['delivered', 'canceled', 'returned'];
+  var STEPS = [['pending', 'Requested'], ['pickup', 'Driver on the way'], ['pickup_complete', 'Picked up'], ['dropoff', 'Almost there'], ['delivered', 'Delivered']];
+  var LABEL = { pending: 'Finding a driver', pickup: 'Driver heading to the counter', pickup_complete: 'Bag picked up', dropoff: 'Almost at the door', delivered: 'Delivered', canceled: 'Cancelled', returned: 'Returned to the store' };
+  var STORE = '1701 Pine Lake Rd';
+  var ICON = {
+    pin: '<svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
+    call: '<svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>',
+    text: '<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>',
+    map: '<svg viewBox="0 0 24 24"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/></svg>',
+    x: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+    car: '<svg viewBox="0 0 24 24"><path d="M5 16l1.5-5.5A2 2 0 0 1 8.4 9h7.2a2 2 0 0 1 1.9 1.5L19 16M4 16h16v3H4zM7 19v1M17 19v1"/><circle cx="8" cy="16.5" r=".6"/><circle cx="16" cy="16.5" r=".6"/></svg>',
+    redo: '<svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg>',
+    note: '<svg viewBox="0 0 24 24"><path d="M5 4h14v12l-4 4H5zM15 20v-4h4"/></svg>'
+  };
+  function clock(t) { return new Date(t).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Chicago' }); }
+  function inMin(t) { var m = Math.round((t - Date.now()) / M); return m <= 0 ? 'any minute' : 'in ' + m + ' min'; }
+  var LDAY = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', year: 'numeric', month: 'numeric', day: 'numeric' });
+  function isToday(t) { return LDAY.format(new Date(t)) === LDAY.format(new Date()); } // the store's own day, Lincoln time
+  function bag(o) { return o.items.map(function (l) { return l.qty + '× ' + l.name; }).join(', '); }
+  function addrLine(a) { return a ? a.street + (a.unit ? ', ' + a.unit : '') : ''; }
+  function initials(n) { return String(n || '?').split(/\s+/).map(function (w) { return w[0]; }).join('').slice(0, 2).toUpperCase(); }
+  function toast(msg) { var t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function () { t.classList.remove('on'); }, 2800); }
+  var pin = ''; try { pin = sessionStorage.getItem('pbm.pin') || ''; } catch (e) {}
 
-  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function val(id) { return $('#' + id).value.trim(); }
-  function say(id, text, bad) { var el = $(id); el.textContent = text || ''; el.classList.toggle('bad', !!bad); }
-  function dollars(c) { return typeof c === 'number' ? '$' + (c / 100).toFixed(2) : ''; }
-  function list(s) { return s.deliveries || (s.deliveries = []); }
-  function running(no) { return list(P.load()).some(function (d) { return d.orderNo === no && ENDED.indexOf(d.status) < 0; }); }
-
-  function api(path, body, pin) {
+  function api(path, body) {
     var opts = body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {};
-    if (pin) opts.headers['x-staff-pin'] = pin;
+    if (body && pin) opts.headers['x-staff-pin'] = pin;
     return fetch(path, opts).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (j) {
         if (r.ok) return j;
-        var e = new Error(j.error || 'Delivery is not connected here (error ' + r.status + ').');
-        e.status = r.status; throw e;
+        var e = new Error(j.error || 'Delivery is not connected here (error ' + r.status + ').'); e.status = r.status; throw e;
       });
     });
   }
 
-  function address() { return { street: val('dlStreet'), unit: val('dlUnit'), city: val('dlCity'), state: val('dlState'), zip: val('dlZip'), phone: val('dlPhone') }; }
-  function dropQuote() { quote = null; $('#dlQuote').hidden = true; say('#dlSendMsg', ''); }
-
-  /* tickets */
-  function ticket() { var no = +$('#dlTicket').value; return P.load().orders.filter(function (o) { return o.no === no; })[0]; }
-  function fillTickets() {
-    var sel = $('#dlTicket'), keep = sel.value;
-    sel.innerHTML = '<option value="">No ticket, phone order</option>' + P.load().orders.filter(function (o) { return o.status !== 'done' && o.status !== 'canceled'; }).map(function (o) {
-      return '<option value="' + o.no + '">#' + o.no + ' ' + esc(o.name) + '</option>';
-    }).join('');
-    sel.value = keep;
-    if (sel.selectedIndex < 0) sel.value = '';
-  }
-  function useTicket() {
-    var o = ticket(); dropQuote(); say('#dlMsg', '');
-    $('#dlName').value = o && !o.sample ? o.name : '';
-    $('#dlPhone').value = o ? o.phone : '';
-    $('#dlBag').value = o ? o.items.map(function (l) { return l.qty + ' ' + l.name; }).join(', ') : '';
-  }
-  $('#dlTicket').addEventListener('change', useTicket);
-
-  /* price */
-  ADDRESS.forEach(function (id) { $('#' + id).addEventListener('input', function () { dropQuote(); say('#dlMsg', ''); }); });
-  $('#dlForm').addEventListener('submit', function (e) {
-    e.preventDefault();
-    if (busy) return;
-    dropQuote();
-    var a = address();
-    if (!a.street || !a.city || a.state.length !== 2 || !/^\d{5}(-\d{4})?$/.test(a.zip)) { say('#dlMsg', 'Add the street, city, state and 5 digit ZIP.', true); return; }
-    busy = true; $('#dlQuoteBtn').disabled = true; say('#dlMsg', 'Asking Uber for a price');
-    var asked = JSON.stringify(a);
-    api('/api/quote', a).then(function (q) {
-      if (JSON.stringify(address()) !== asked) { say('#dlMsg', 'The address changed. Check the price again.'); return; }
-      quote = q; say('#dlMsg', '');
-      $('#dlFee').textContent = dollars(q.feeCents);
-      $('#dlEta').textContent = 'About ' + q.etaMinutes + ' minutes to the door. This price lasts a few minutes.';
-      var live = q.mode === 'live';
-      $('#dlMode').textContent = live ? 'Live: a real driver comes and the store is charged.' : 'Practice mode: Uber plays a pretend driver. Nobody comes and nothing is charged.';
-      $('#dlMode').classList.toggle('live', live);
-      $('#dlSend').textContent = live ? 'Send driver, charge ' + dollars(q.feeCents) : 'Send practice driver';
-      $('#dlSend').disabled = false;
-      $('#dlQuote').hidden = false;
-    }).catch(function (err) { say('#dlMsg', err.message, true); })
-      .then(function () { busy = false; $('#dlQuoteBtn').disabled = false; });
-  });
-
-  /* send */
-  $('#dlSend').addEventListener('click', function () {
-    if (busy || !quote) return;
-    var name = val('dlName'), phone = val('dlPhone'), o = ticket();
-    if (!name || phone.replace(/\D/g, '').length < 10) { say('#dlSendMsg', 'Add the customer name and a 10 digit phone number.', true); return; }
-    if (o && running(o.no)) { say('#dlSendMsg', 'Ticket #' + o.no + ' already has a driver.', true); return; }
-    var drop = address(); drop.name = name; drop.notes = val('dlNotes');
-    var items = o ? o.items.map(function (l) { return { name: l.name, quantity: l.qty }; }) : [{ name: val('dlBag') || 'Food order', quantity: 1 }];
-    var bag = val('dlBag');
-    busy = true; $('#dlSend').disabled = true; $('#dlQuoteBtn').disabled = true; say('#dlSendMsg', 'Sending');
-    api('/api/dispatch', { quoteId: quote.quoteId, orderRef: (o ? 'T' + o.no : 'PHONE') + '-' + Date.now().toString(36).toUpperCase(), dropoff: drop, items: items }, val('dlPin'))
-      .then(function (r) {
-        var s = P.load();
-        list(s).unshift({ id: r.deliveryId, mode: r.mode, status: r.status, trackingUrl: r.trackingUrl, feeCents: r.feeCents, orderNo: o ? o.no : null, name: name, address: drop.street + (drop.unit ? ', ' + drop.unit : '') + ', ' + drop.city, bag: bag, at: Date.now() });
-        P.save(s);
-        ['dlName', 'dlPhone', 'dlStreet', 'dlUnit', 'dlZip', 'dlBag', 'dlNotes'].forEach(function (id) { $('#' + id).value = ''; });
-        $('#dlTicket').value = ''; dropQuote();
-        say('#dlMsg', 'Driver requested for ' + name + '.');
-      })
-      .catch(function (err) {
-        // A dropped connection or server fault can happen after Uber already accepted the job.
-        var unsure = !err.status || (err.status >= 500 && err.status !== 503);
-        say('#dlSendMsg', err.message + (unsure ? ' Check your Uber Direct dashboard before sending again.' : ''), true);
-        $('#dlSend').disabled = false;
-      })
-      .then(function () { busy = false; $('#dlQuoteBtn').disabled = false; });
-  });
-
-  /* list and tracking */
-  function renderList() {
-    var rows = list(P.load());
-    $('#dlList').innerHTML = rows.length ? rows.map(function (d) {
-      var at = STEPS.indexOf(d.status), open = ENDED.indexOf(d.status) < 0;
-      return '<article class="card dl"><div class="tk-top"><p class="dl-st">' + esc(LABEL[d.status] || d.status) + '</p><span class="chip ' + (d.status === 'delivered' ? 'g' : open ? 'a' : 's') + '">' + (d.mode === 'live' ? 'Live' : 'Practice') + '</span></div>' +
-        '<p><b>' + (d.orderNo ? '#' + d.orderNo + '  ' : '') + esc(d.name) + '</b>, ' + esc(d.address) + '</p>' +
-        '<p class="s">' + [d.bag && esc(d.bag), dollars(d.feeCents), new Date(d.at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })].filter(Boolean).join(', ') + '</p>' +
-        (d.courier ? '<p>Driver: ' + esc(d.courier) + '</p>' : '') +
-        (at > -1 ? '<div class="dl-bar" aria-hidden="true">' + STEPS.map(function (x, i) { return '<i class="' + (i <= at ? 'on' : '') + '"></i>'; }).join('') + '</div>' : '') +
-        (d.note ? '<p class="msg bad">' + esc(d.note) + '</p>' : '') +
-        '<div class="tk-acts">' + (/^https:\/\//.test(d.trackingUrl || '') ? '<a class="mini" href="' + esc(d.trackingUrl) + '" target="_blank" rel="noopener">Track on map</a>' : '') +
-        (open ? '<button class="mini x" type="button" data-cancel="' + esc(d.id) + '">' + (armed === d.id ? 'Tap again to cancel' : 'Cancel driver') + '</button>' : '') + '</div></article>';
-    }).join('') : '<p class="card none">No drivers yet today. Pick a ticket on the left, or tap Deliver on any order.</p>';
-    $('#dlCount').textContent = rows.filter(function (d) { return ENDED.indexOf(d.status) < 0; }).length;
+  /* ---------- sample runs, so the board shows how it moves before the first real order ---------- */
+  var SIM = [0, 1.5, 9, 13, 24];
+  function sim(d) {
+    if (!d.sample) return d;
+    var el = (Date.now() - d.at) / M, st = 'pending', h = {};
+    SIM.forEach(function (m, i) { if (el >= m) { st = STEPS[i][0]; h[st] = d.at + m * M; } });
+    return Object.assign({}, d, { status: st, history: h, dropoffEta: d.at + 24 * M, pickupEta: d.at + 9 * M });
   }
 
+  /* ---------- who is waiting ---------- */
+  function runFor(s, no) { return (s.deliveries || []).filter(function (d) { return d.orderNo === no && d.status !== 'canceled' && d.status !== 'returned'; })[0]; }
+  function lastCancel(s, no) { return (s.deliveries || []).some(function (d) { return d.orderNo === no && d.status === 'canceled'; }); }
+  function queue(s) { return s.orders.filter(function (o) { return o.type === 'delivery' && o.status !== 'canceled' && !(o.status === 'done' && !runFor(s, o.no)) && !runFor(s, o.no); }); }
+  function runs(s) { return (s.deliveries || []).map(sim); }
+  window.PBMDL = { badge: function (s) { return queue(s).length + runs(s).filter(function (d) { return ENDED.indexOf(d.status) < 0; }).length; } };
+
+  /* ---------- live Uber prices for every waiting order ---------- */
+  var quotes = {}, busy = {}, armed = null;
+  function fresh(q) { return q && q.quoteId && Date.now() - q.at < 4.5 * M; }
+  function price(o, force) {
+    var q = quotes[o.no];
+    if (!o.address || busy['q' + o.no]) return;
+    if (!force && q && (q.quoteId ? fresh(q) : Date.now() - q.at < 60000)) return;
+    busy['q' + o.no] = true; quotes[o.no] = Object.assign({}, q, { loading: true }); paint();
+    var a = o.address;
+    api('/api/quote', { street: a.street, unit: a.unit, city: a.city, state: a.state, zip: a.zip, phone: o.phone })
+      .then(function (r) { quotes[o.no] = { quoteId: r.quoteId, fee: r.feeCents / 100, eta: r.etaMinutes, pickupMin: r.pickupEtaMinutes, dropoffEta: r.dropoffEta ? Date.parse(r.dropoffEta) : null, mode: r.mode, at: Date.now() }; lastMode = r.mode; })
+      .catch(function (e) { quotes[o.no] = { err: e.message, at: Date.now() }; })
+      .then(function () { busy['q' + o.no] = false; paint(); });
+  }
+  var lastMode = null;
+
+  function kitchen(o, s) {
+    var rm = (s.readyMin || 15) * M;
+    if (o.status === 'ready') return { chip: '<span class="chip g">Ready at the counter</span>', at: Date.now() };
+    if (o.status === 'making') { var t = (o.startedAt || o.at) + rm; return { chip: '<span class="chip a">Making, ready ' + clock(t) + '</span>', at: t }; }
+    if (o.status === 'done') return { chip: '<span class="chip s">Handed over</span>', at: Date.now() };
+    return { chip: '<span class="chip r">Not started yet</span>', at: Date.now() + rm };
+  }
+  function advice(o, s, q) {
+    var food = kitchen(o, s).at, driver = Date.now() + (q.pickupMin || 10) * M, wait = Math.round((food - driver) / M);
+    if (wait > 2) return '<p class="tip wait">Food is ready around <b>' + clock(food) + '</b>. A driver sent now would wait ' + wait + ' min, so send in about ' + wait + ' min.</p>';
+    return '<p class="tip go">Send now. The driver reaches the counter around <b>' + clock(driver) + '</b>, food is ready around <b>' + clock(Math.max(food, Date.now())) + '</b>.</p>';
+  }
+
+  /* ---------- cards ---------- */
+  function jobCard(o, s) {
+    var q = quotes[o.no] || {}, k = kitchen(o, s), tel = digits(o.phone), a = o.address || {};
+    var quoteBox;
+    if (q.loading && !q.quoteId) quoteBox = '<div class="qbox loading"><span class="spin"></span>Getting a live price from Uber</div>';
+    else if (q.err) quoteBox = '<div class="qbox bad"><b>Uber could not price this trip.</b><span>' + esc(q.err) + '</span><button class="mini" type="button" data-requote="' + o.no + '">' + ICON.redo + 'Try again</button></div>';
+    else if (q.quoteId) quoteBox = '<div class="qbox"><div class="q-fig"><span class="lbl">Uber fee</span><b>' + money(q.fee) + '</b></div><div class="q-fig"><span class="lbl">Driver at counter</span><b>' + (q.pickupMin || '?') + ' min</b></div><div class="q-fig"><span class="lbl">At the door</span><b>' + (q.dropoffEta ? clock(q.dropoffEta) : q.eta + ' min') + '</b></div></div>' + advice(o, s, q);
+    else quoteBox = '<div class="qbox loading"><span class="spin"></span>Getting a live price from Uber</div>';
+    var sendLabel = !q.quoteId ? 'Send driver' : q.mode === 'live' ? 'Send driver, ' + money(q.fee) : 'Send practice driver';
+    return '<article class="card job' + (seenJob[o.no] ? '' : ' fresh') + '" id="job-' + o.no + '">' +
+      '<div class="job-top"><span class="tk-no">#' + o.no + '</span><div class="job-chips">' + k.chip + '<span class="chip s">' + (o.source === 'phone' ? 'Phone order' : o.sample ? 'Sample' : 'From website') + '</span></div></div>' +
+      '<div class="job-who"><b>' + esc(o.name) + '</b>' + (tel ? '<a href="tel:' + tel + '">' + esc(o.phone) + '</a>' : '<span class="s">No phone</span>') + '</div>' +
+      '<div class="job-addr">' + ICON.pin + '<div><b>' + esc(addrLine(a)) + '</b><span>' + esc(a.city) + ', ' + esc(a.state) + ' ' + esc(a.zip) + '</span></div></div>' +
+      (o.notes ? '<p class="job-note">' + ICON.note + esc(o.notes) + '</p>' : '') +
+      '<p class="job-bag"><span>' + esc(bag(o)) + '</span><b>' + money(o.total) + '</b></p>' +
+      (o.deliveryFee ? '<p class="s paid">Customer was shown a ' + money(o.deliveryFee) + ' delivery fee at checkout.</p>' : '') +
+      (lastCancel(s, o.no) ? '<p class="msg bad">The last driver was cancelled. Send a new one when ready.</p>' : '') +
+      quoteBox +
+      '<div class="job-act"><button class="b b-red" type="button" data-send="' + o.no + '"' + (q.quoteId && !busy['s' + o.no] ? '' : ' disabled') + '>' + (busy['s' + o.no] ? 'Sending' : sendLabel) + '</button>' +
+        (tel ? '<a class="mini" href="tel:' + tel + '">' + ICON.call + 'Call</a>' : '') +
+        '<button class="mini" type="button" data-requote="' + o.no + '">' + ICON.redo + 'New price</button></div>' +
+      '<p class="msg bad" id="jobMsg-' + o.no + '">' + esc(jobMsg[o.no] || '') + '</p></article>';
+  }
+  var jobMsg = {}, seenJob = {};
+
+  function routeBar(d) {
+    var at = -1; STEPS.forEach(function (x, i) { if (x[0] === d.status) at = i; });
+    var pct = at < 0 ? 0 : [0, 30, 50, 70, 100][at]; // node centres: the outer two sit on the edges, the middle three on their columns
+    var x = 'calc(' + pct + '% + ' + (8.5 - pct * 0.17).toFixed(1) + 'px)';
+    return '<div class="route"><div class="rt-track"><i style="width:' + pct + '%"></i></div><span class="rt-car" style="left:' + x + '">' + ICON.car + '</span>' +
+      '<ol class="rt-steps">' + STEPS.map(function (x, i) {
+        var t = d.history && d.history[x[0]];
+        return '<li class="' + (i < at ? 'done' : i === at ? 'now' : '') + '"><i></i><b>' + x[1] + '</b><span>' + (t ? clock(t) : i === 4 && d.dropoffEta ? 'about ' + clock(d.dropoffEta) : '') + '</span></li>';
+      }).join('') + '</ol></div>';
+  }
+  function runCard(d, s) {
+    var o = s.orders.filter(function (x) { return x.no === d.orderNo; })[0];
+    var tel = digits(d.phone || (o && o.phone)), c = d.courier || {};
+    var smsBody = 'Hi ' + String(d.name || '').split(' ')[0] + ', your Paris Bánh Mì order is on the way.' + (d.trackingUrl ? ' Track it here: ' + d.trackingUrl : '');
+    var eta = d.dropoffEta || d.pickupEta;
+    return '<article class="card run">' +
+      '<div class="run-top"><div><div class="job-chips"><span class="chip ' + (d.sample ? 's">Sample run' : d.mode === 'live' ? 'r">Live' : 'a">Practice') + '</span>' + (d.orderNo ? '<span class="chip s">#' + d.orderNo + '</span>' : '') + '</div>' +
+        '<p class="run-st">' + esc(LABEL[d.status] || d.status) + '</p></div>' +
+        (eta ? '<div class="eta"><span class="lbl">At the door</span><b>' + clock(d.dropoffEta || eta) + '</b><span>' + inMin(d.dropoffEta || eta) + '</span></div>' : '') + '</div>' +
+      '<p class="fromto"><span>Paris Bánh Mì, ' + STORE + '</span><i></i><span>' + esc(d.address) + '</span></p>' +
+      routeBar(d) +
+      '<div class="people">' +
+        '<div class="who-box">' + (c.photo && /^https:\/\//.test(c.photo) ? '<img src="' + esc(c.photo) + '" alt="">' : '<span class="av' + (c.name ? '' : ' empty') + '">' + (c.name ? initials(c.name) : ICON.car) + '</span>') +
+          '<div><span class="lbl">Driver</span><b>' + esc(c.name || (d.status === 'pending' ? 'Uber is matching a driver' : 'Driver details coming')) + '</b><span class="s">' + esc([c.vehicle, c.rating ? c.rating + ' stars' : ''].filter(Boolean).join(', ')) + '</span></div>' +
+          (c.phone ? '<a class="mini" href="tel:' + digits(c.phone) + '">' + ICON.call + 'Call</a>' : '') + '</div>' +
+        '<div class="who-box"><span class="av cust">' + initials(d.name) + '</span><div><span class="lbl">Customer</span><b>' + esc(d.name) + '</b><span class="s">' + esc(d.bag || '') + '</span></div>' +
+          (tel ? '<a class="mini" href="tel:' + tel + '">' + ICON.call + 'Call</a>' : '') + '</div>' +
+      '</div>' +
+      (d.note ? '<p class="msg bad">' + esc(d.note) + '</p>' : '') +
+      '<div class="run-foot"><div class="tk-acts">' +
+        (/^https:\/\//.test(d.trackingUrl || '') ? '<a class="mini" href="' + esc(d.trackingUrl) + '" target="_blank" rel="noopener">' + ICON.map + 'Track on map</a>' : '') +
+        (tel ? '<a class="mini" href="sms:' + tel + '?&body=' + encodeURIComponent(smsBody) + '">' + ICON.text + 'Text customer' + (d.trackingUrl ? ' the link' : '') + '</a>' : '') +
+        (!d.sample ? '<button class="mini x" type="button" data-cancel="' + esc(d.id) + '">' + ICON.x + (armed === d.id ? 'Tap again to cancel' : 'Cancel driver') + '</button>' : '') + '</div>' +
+        '<span class="s">' + (d.feeCents ? 'Uber fee ' + money(d.feeCents / 100) + ', ' : '') + 'sent ' + clock(d.at) + '</span></div>' +
+    '</article>';
+  }
+
+  /* ---------- paint the board ---------- */
+  function paint() {
+    var s = P.load(), q = queue(s), all = runs(s);
+    var road = all.filter(function (d) { return ENDED.indexOf(d.status) < 0; });
+    var today = all.filter(function (d) { return isToday(d.at); });
+    var done = today.filter(function (d) { return d.status === 'delivered'; });
+    var door = done.filter(function (d) { return d.history && d.history.delivered; });
+    var avg = door.length ? Math.round(door.reduce(function (t, d) { return t + (d.history.delivered - d.at); }, 0) / door.length / M) : null;
+    var fees = today.reduce(function (t, d) { return t + (d.status === 'canceled' || d.sample ? 0 : (d.feeCents || 0)); }, 0) / 100;
+    var st = function (l, v, hot) { return '<div class="card stat' + (hot ? ' hot' : '') + '"><span class="lbl">' + l + '</span><span class="v' + (/^[A-Za-z]/.test(v) ? ' sm' : '') + '">' + v + '</span></div>'; };
+    $('#dStats').innerHTML = st('Needs a driver', q.length, q.length > 0) + st('On the road', road.length) + st('Delivered today', done.length) + st('Avg. door time', avg == null ? 'None yet' : avg + ' min') + st('Uber fees today', money(fees));
+    $('#qN').textContent = q.length; $('#rN').textContent = road.length; $('#doneN').textContent = done.length;
+    $('#syncLine').textContent = 'Synced from website' + (lastMode ? (lastMode === 'live' ? ', live' : ', practice') : '');
+
+    if (!(document.activeElement && $('#queue').contains(document.activeElement) && document.activeElement.tagName === 'INPUT')) {
+      $('#queue').innerHTML = q.length ? q.map(function (o) { var h = jobCard(o, s); seenJob[o.no] = 1; return h; }).join('') :
+        '<div class="card empty-q">' + ICON.pin + '<b>No deliveries waiting</b><span>When a customer picks Delivery on your website, the order shows up here with their name, phone and address already filled in.</span><button class="b b-ink" type="button" id="dlAdd2">Add a phone delivery</button></div>';
+    }
+    $('#road').innerHTML = road.length ? road.map(function (d) { return runCard(d, s); }).join('') :
+      '<div class="card empty-q">' + ICON.car + '<b>Nobody on the road</b><span>Drivers you send show here, step by step, until the bag reaches the door.</span></div>';
+    var ended = today.filter(function (d) { return ENDED.indexOf(d.status) > -1; }).sort(function (a, b) { return b.at - a.at; });
+    $('#doneDl').innerHTML = ended.length ? ended.map(function (d) {
+      var t = d.history && d.history.delivered, mins = t ? Math.round((t - d.at) / M) : null;
+      return '<div class="row"><div><div class="t">' + (d.orderNo ? '#' + d.orderNo + '  ' : '') + esc(d.name) + '</div><div class="s">' + esc(d.address) + '. Sent ' + clock(d.at) + (t ? ', delivered ' + clock(t) + ', ' + mins + ' min door time' : '') + '</div></div>' +
+        '<div class="acts">' + (d.feeCents && !d.sample ? '<b>' + money(d.feeCents / 100) + '</b>' : '') + '<span class="chip ' + (d.status === 'delivered' ? 'g">Delivered' : 'r">' + esc(LABEL[d.status])) + '</span>' + (d.sample ? '<span class="chip s">Sample</span>' : '') + '</div></div>';
+    }).join('') : '<p class="none">Finished deliveries show here with their door time.</p>';
+    $('#modeNote').textContent = lastMode === 'live'
+      ? 'Live mode: sending a driver books a real Uber courier and charges the store the fee shown.'
+      : 'Prices come live from Uber Direct. In practice mode Uber plays a pretend driver, so nobody comes and nothing is charged.';
+    var badge = document.getElementById('nDelivery'); if (badge) badge.textContent = window.PBMDL.badge(s) || '';
+    q.forEach(function (o) { price(o); });
+  }
+
+  /* ---------- send ---------- */
+  function send(no) {
+    var s = P.load(), o = s.orders.filter(function (x) { return x.no === no; })[0], q = quotes[no];
+    if (!o || busy['s' + no]) return;
+    jobMsg[no] = '';
+    if (!o.name || digits(o.phone).length < 10) { jobMsg[no] = 'Uber needs the customer name and a 10 digit phone number.'; paint(); return; }
+    if (!fresh(q)) { jobMsg[no] = 'That price expired. Getting a new one, then tap Send again.'; price(o, true); return; }
+    busy['s' + no] = true; paint();
+    var a = o.address;
+    api('/api/dispatch', {
+      quoteId: q.quoteId, orderRef: 'PBM-' + o.no + '-' + Date.now().toString(36).toUpperCase(),
+      dropoff: { name: o.name, phone: o.phone, street: a.street, unit: a.unit, city: a.city, state: a.state, zip: a.zip, notes: o.notes },
+      items: o.items.map(function (l) { return { name: l.name, quantity: l.qty }; })
+    }).then(function (r) {
+      var s2 = P.load(); s2.deliveries = s2.deliveries || [];
+      var h = {}; h[r.status || 'pending'] = Date.now();
+      s2.deliveries.unshift({ id: r.deliveryId, mode: r.mode, status: r.status || 'pending', trackingUrl: r.trackingUrl, feeCents: r.feeCents, orderNo: o.no, name: o.name, phone: o.phone, address: addrLine(a) + ', ' + a.city, bag: bag(o), at: Date.now(), history: h, dropoffEta: q.dropoffEta, pickupEta: Date.now() + (q.pickupMin || 10) * M });
+      P.save(s2); delete quotes[no]; toast('Driver requested for ' + o.name);
+    }).catch(function (e) {
+      if (e.status === 401) { $('#pinRow').hidden = false; $('#dlPin').focus(); }
+      var unsure = !e.status || (e.status >= 500 && e.status !== 503);
+      jobMsg[no] = e.message + (unsure ? ' Check your Uber Direct dashboard before sending again.' : '');
+    }).then(function () { busy['s' + no] = false; paint(); });
+  }
+
+  /* ---------- tracking ---------- */
   function apply(id, r) {
     var s = P.load(), changed = false;
-    list(s).forEach(function (d) {
+    (s.deliveries || []).forEach(function (d) {
       if (d.id !== id) return;
-      var courier = r.courier ? r.courier.name + (r.courier.vehicle ? ' (' + r.courier.vehicle + ')' : '') : d.courier;
-      if (d.status === r.status && d.courier === courier && !d.note) return;
-      d.status = r.status; d.courier = courier; d.note = ''; if (r.trackingUrl) d.trackingUrl = r.trackingUrl;
+      d.history = d.history || {};
+      if (r.status && !d.history[r.status]) { d.history[r.status] = Date.now(); changed = true; }
+      if (r.status && d.status !== r.status) { d.status = r.status; changed = true; }
+      if (r.courier && JSON.stringify(r.courier) !== JSON.stringify(d.courier)) { d.courier = { name: r.courier.name, vehicle: r.courier.vehicle, phone: r.courier.phone, photo: r.courier.photo, rating: r.courier.rating }; changed = true; }
+      if (r.trackingUrl && r.trackingUrl !== d.trackingUrl) { d.trackingUrl = r.trackingUrl; changed = true; }
+      var eta = r.dropoffEta ? Date.parse(r.dropoffEta) : null; if (eta && eta !== d.dropoffEta) { d.dropoffEta = eta; changed = true; }
+      if (d.note) { d.note = ''; changed = true; }
       if (r.status === 'delivered') s.orders.forEach(function (o) { if (o.no === d.orderNo) o.status = 'done'; });
-      changed = true;
     });
     if (changed) P.save(s);
   }
   function poll() {
     if (document.hidden) return;
-    list(P.load()).filter(function (d) { return ENDED.indexOf(d.status) < 0; }).forEach(function (d) {
+    (P.load().deliveries || []).filter(function (d) { return !d.sample && ENDED.indexOf(d.status) < 0; }).forEach(function (d) {
       api('/api/delivery?id=' + encodeURIComponent(d.id)).then(function (r) { apply(d.id, r); }).catch(function () {});
     });
   }
 
+  /* ---------- phone delivery, or turning a pickup ticket into a delivery ---------- */
+  var convert = null;
+  function openNew(o) {
+    convert = o ? o.no : null;
+    $('#dlNew').hidden = false;
+    $('#dlNewT').textContent = o ? 'Deliver ticket #' + o.no : 'Phone delivery';
+    $('#nName').value = o && !o.sample ? o.name : ''; $('#nPhone').value = o ? o.phone : '';
+    ['nStreet', 'nUnit', 'nZip', 'nNote', 'nBag', 'nTotal'].forEach(function (id) { $('#' + id).value = ''; });
+    $('#nBagRow').hidden = !!o; $('#nMsg').textContent = '';
+    $('#dlNew').scrollIntoView({ block: 'start', behavior: 'smooth' });
+    setTimeout(function () { (o && o.name ? $('#nStreet') : $('#nName')).focus(); }, 300);
+  }
+  $('#dlNewX').addEventListener('click', function () { $('#dlNew').hidden = true; });
+  $('#dlNew').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var name = $('#nName').value.trim(), phone = $('#nPhone').value.trim(), street = $('#nStreet').value.trim(), zip = $('#nZip').value.trim();
+    var bad = !name ? 'Add the customer name.' : digits(phone).length < 10 ? 'Add a 10 digit phone number. Uber texts the customer.' : !street ? 'Add the street address.' : !/^\d{5}$/.test(zip) ? 'Add the 5 digit ZIP.' : '';
+    if (bad) { $('#nMsg').textContent = bad; $('#nMsg').className = 'msg bad'; return; }
+    var s = P.load(), address = { street: street, unit: $('#nUnit').value.trim(), city: 'Lincoln', state: 'NE', zip: zip };
+    if (convert != null) {
+      s.orders.forEach(function (o) { if (o.no === convert) { o.type = 'delivery'; o.address = address; o.notes = $('#nNote').value.trim(); o.name = name; o.phone = phone; o.slot = 'Delivery, ASAP'; } });
+    } else {
+      s.seq += 1;
+      var total = Math.max(0, parseFloat($('#nTotal').value) || 0);
+      s.orders.unshift({ no: s.seq, source: 'phone', type: 'delivery', name: name, phone: phone, address: address, notes: $('#nNote').value.trim(), slot: 'Delivery, ASAP', items: [{ id: 'PHONE', name: $('#nBag').value.trim() || 'Phone order', qty: 1, price: total }], total: total, status: 'making', startedAt: Date.now(), at: Date.now() });
+    }
+    P.save(s); $('#dlNew').hidden = true; toast('On the board. Getting a price from Uber.');
+  });
+  $('#pinSave').addEventListener('click', function () { pin = $('#dlPin').value.trim(); try { sessionStorage.setItem('pbm.pin', pin); } catch (x) {} $('#pinRow').hidden = true; toast('PIN saved for this visit'); });
+
   function openTab() { document.querySelector('.side [data-tab="delivery"]').click(); }
   document.addEventListener('click', function (e) {
-    var t;
-    if ((t = e.target.closest('[data-deliver]'))) {
-      fillTickets(); $('#dlTicket').value = t.getAttribute('data-deliver'); useTicket(); openTab(); $('#dlStreet').focus(); return;
+    var t = e.target.closest('button,a'); if (!t) return;
+    if (t.id === 'dlAdd' || t.id === 'dlAdd2') { openNew(null); return; }
+    if (t.hasAttribute('data-send')) { send(+t.getAttribute('data-send')); return; }
+    if (t.hasAttribute('data-requote')) { var no = +t.getAttribute('data-requote'), o = P.load().orders.filter(function (x) { return x.no === no; })[0]; jobMsg[no] = ''; if (o) price(o, true); return; }
+    if (t.hasAttribute('data-deliver')) {
+      var n = +t.getAttribute('data-deliver'), ord = P.load().orders.filter(function (x) { return x.no === n; })[0];
+      openTab();
+      if (ord && ord.type === 'delivery') { var card = document.getElementById('job-' + n); if (card) { card.scrollIntoView({ block: 'center', behavior: 'smooth' }); card.classList.add('flash'); setTimeout(function () { card.classList.remove('flash'); }, 1600); } }
+      else openNew(ord);
+      return;
     }
-    if ((t = e.target.closest('[data-cancel]'))) {
+    if (t.hasAttribute('data-cancel')) {
       var id = t.getAttribute('data-cancel');
-      if (armed !== id) { armed = id; renderList(); setTimeout(function () { if (armed === id) { armed = null; renderList(); } }, 4000); return; }
+      if (armed !== id) { armed = id; paint(); setTimeout(function () { if (armed === id) { armed = null; paint(); } }, 4000); return; }
       armed = null;
-      api('/api/delivery', { id: id, action: 'cancel' }, val('dlPin')).then(function (r) { apply(id, r); }).catch(function (err) {
-        var s = P.load(); list(s).forEach(function (d) { if (d.id === id) d.note = 'Not cancelled. ' + err.message + (err.status === 401 ? ' Type the PIN in the Staff PIN box.' : ''); }); P.save(s);
+      api('/api/delivery', { id: id, action: 'cancel' }).then(function (r) { apply(id, r); toast('Driver cancelled'); }).catch(function (err) {
+        if (err.status === 401) $('#pinRow').hidden = false;
+        var s = P.load(); (s.deliveries || []).forEach(function (d) { if (d.id === id) d.note = 'Not cancelled. ' + err.message; }); P.save(s);
       });
     }
   });
 
-  function render() { fillTickets(); renderList(); }
-  window.addEventListener('pbm:change', render);
-  render();
-  if (location.hash === '#delivery') openTab();
+  window.addEventListener('pbm:change', paint);
+  paint();
   setInterval(poll, 8000);
+  setInterval(function () { if (!document.hidden) paint(); }, 20000);
   poll();
 })();

@@ -11,7 +11,7 @@ const shape = r => ({
   feeCents: r.fee,
   pickupEta: r.pickup_eta,
   dropoffEta: r.dropoff_eta,
-  courier: r.courier ? { name: r.courier.name, vehicle: r.courier.vehicle_type, location: r.courier.location } : null,
+  courier: r.courier ? { name: r.courier.name, vehicle: [r.courier.vehicle_color, r.courier.vehicle_make, r.courier.vehicle_model].filter(Boolean).join(' ') || r.courier.vehicle_type, phone: r.courier.phone_number, photo: r.courier.img_href, rating: r.courier.rating, location: r.courier.location } : null,
 });
 
 module.exports = route(['GET', 'POST'], async (req, res) => {

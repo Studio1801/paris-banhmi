@@ -63,44 +63,45 @@
       <details class="donebox"><summary>Picked up today</summary><div id="doneList"></div></details>
     </section>
 
-    <!-- DELIVERY -->
+    <!-- DELIVERY: a dispatch board fed by website orders -->
     <section class="panel" id="p-delivery" hidden>
-      <div class="stats" id="dStats"></div>
-      <div class="two">
-        <form class="card pad dl-form" id="dlForm" novalidate>
-          <h3>Send a driver</h3>
-          <label class="f"><span>Start from a ticket</span><select id="dlTicket"></select></label>
-          <div class="f2">
-            <label class="f"><span>Customer name</span><input id="dlName" autocomplete="off"></label>
-            <label class="f"><span>Customer phone</span><input id="dlPhone" type="tel" inputmode="tel" autocomplete="off"></label>
-          </div>
-          <div class="f2 f2-unit">
-            <label class="f"><span>Street address</span><input id="dlStreet" autocomplete="off"></label>
-            <label class="f"><span>Apt or suite</span><input id="dlUnit" autocomplete="off"></label>
-          </div>
-          <div class="f3">
-            <label class="f"><span>City</span><input id="dlCity" value="Lincoln" autocomplete="off"></label>
-            <label class="f"><span>State</span><input id="dlState" value="NE" maxlength="2" autocomplete="off"></label>
-            <label class="f"><span>ZIP</span><input id="dlZip" inputmode="numeric" maxlength="10" autocomplete="off"></label>
-          </div>
-          <label class="f"><span>What is in the bag</span><input id="dlBag" autocomplete="off" placeholder="2 grilled pork, 1 taro milk tea"></label>
-          <label class="f"><span>Note for the driver</span><input id="dlNotes" maxlength="200" autocomplete="off" placeholder="Gate code, which door"></label>
-          <label class="f"><span>Staff PIN, if your store has one</span><input id="dlPin" type="password" inputmode="numeric" autocomplete="off"></label>
-          <button class="b b-red wide" id="dlQuoteBtn" type="submit">Check price</button>
-          <p class="msg" id="dlMsg" role="status"></p>
-          <div class="dl-quote" id="dlQuote" hidden>
-            <p class="big" id="dlFee"></p>
-            <p id="dlEta"></p>
-            <p class="mode" id="dlMode"></p>
-            <button class="b b-red wide" id="dlSend" type="button">Send driver</button>
-            <p class="msg" id="dlSendMsg" role="status"></p>
-          </div>
-        </form>
+      <div class="stats five" id="dStats"></div>
+      <div class="pinrow card" id="pinRow" hidden><b>This store asks for a staff PIN to send drivers.</b><input id="dlPin" type="password" inputmode="numeric" autocomplete="off" aria-label="Staff PIN" placeholder="PIN"><button class="b b-ink" type="button" id="pinSave">Use PIN</button></div>
+
+      <form class="card pad dl-new" id="dlNew" hidden novalidate>
+        <div class="dl-new-h"><h3 id="dlNewT">Phone delivery</h3><button class="mini" type="button" id="dlNewX">Close</button></div>
+        <div class="f2">
+          <label class="f"><span>Customer name</span><input id="nName" autocomplete="off"></label>
+          <label class="f"><span>Customer phone</span><input id="nPhone" type="tel" inputmode="tel" autocomplete="off"></label>
+        </div>
+        <div class="f3">
+          <label class="f"><span>Street address</span><input id="nStreet" autocomplete="off"></label>
+          <label class="f"><span>Apt or suite</span><input id="nUnit" autocomplete="off"></label>
+          <label class="f"><span>ZIP</span><input id="nZip" inputmode="numeric" maxlength="5" autocomplete="off"></label>
+        </div>
+        <div class="f2" id="nBagRow">
+          <label class="f"><span>What is in the bag</span><input id="nBag" autocomplete="off" placeholder="2 grilled pork, 1 taro milk tea"></label>
+          <label class="f"><span>Order total</span><input id="nTotal" inputmode="decimal" autocomplete="off" placeholder="0.00"></label>
+        </div>
+        <label class="f"><span>Note for the driver</span><input id="nNote" maxlength="160" autocomplete="off" placeholder="Gate code, which door"></label>
+        <button class="b b-red" type="submit" id="nSave">Put it on the board</button>
+        <p class="msg" id="nMsg" role="status"></p>
+      </form>
+
+      <div class="disp">
         <div>
-          <div class="sec-h top0"><h3>Drivers today</h3><span class="cnt" id="dlCount">0</span></div>
-          <div id="dlList"></div>
+          <div class="sec-h top0"><h3>Needs a driver</h3><span class="cnt red" id="qN">0</span><span class="sync" id="syncLine">Synced from your website</span></div>
+          <div id="queue"></div>
+        </div>
+        <div>
+          <div class="sec-h top0"><h3>On the road</h3><span class="cnt" id="rN">0</span></div>
+          <div id="road"></div>
         </div>
       </div>
+
+      <div class="sec-h"><h3>Delivered today</h3><span class="cnt" id="doneN">0</span></div>
+      <div class="card list" id="doneDl"></div>
+      <p class="fine" id="modeNote">Prices come live from Uber Direct. Uber charges the store only when a driver is sent.</p>
     </section>
 
     <!-- OFFICE TRAYS -->

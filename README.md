@@ -44,3 +44,4 @@ Serverless functions in `api/` call Uber Direct. `delivery-test.html` is a staff
 `owner.html` follows the Don Jose owner panel layout (sidebar, big title, stat cards, order lanes) in the homepage colours.
 Online orders, Delivery, Office trays, Menu (prices and sold out, with a live preview of the site), Stock, Hours, Customers, Reports, App fees, and a locked Head office view.
 Sample orders and tray requests are labelled as samples; "Reset demo" puts them back.
+Delivery: customers can pick Delivery at checkout on the website (live Uber fee shown). Those orders land on the owner panel's Delivery board with name, phone and address filled in, get a live Uber price, and are sent and tracked from there. Phone orders and pickup tickets can be added to the board by hand.
