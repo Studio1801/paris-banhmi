@@ -135,8 +135,8 @@
     layout(dir);
     live.textContent = plain(PANELS[active].title);
   }
-  function next() { go(active + 1, 1); }
-  function prev() { go(active - 1, -1); }
+  function next() { if (active < n - 1) scrollToIdx(active + 1); }
+  function prev() { if (active > 0) scrollToIdx(active - 1); }
 
   function reveal() {
     if (open) return;
@@ -175,11 +175,11 @@
       return;
     }
     var g = t.closest('.go');
-    if (g) { touched = true; var i = els.indexOf(g.parentNode); go(i, els[i]._off > 0 ? 1 : -1); }
+    if (g) { touched = true; scrollToIdx(els.indexOf(g.parentNode)); }
   });
   dots.addEventListener('click', function (e) {
     var i = dotEls.indexOf(e.target); if (i < 0) return;
-    touched = true; go(i, i > active ? 1 : -1);
+    touched = true; scrollToIdx(i);
   });
   stage.addEventListener('keydown', function (e) {
     if (e.key === 'ArrowRight') { touched = true; next(); }
@@ -207,40 +207,32 @@
     sx = null;
   });
 
-  // gentle auto-advance until someone interacts
-  function stop() { clearInterval(timer); timer = null; }
-  function start() {
-    if (reduce || timer) return;
-    timer = setInterval(function () {
-      if (touched || open || document.hidden || stage.matches(':hover')) return;
-      next();
-    }, 6500);
+  function stop() {}
+
+  /* ---------- scroll drives the panels ----------
+     the section is pinned; each slice of scrolling moves one panel across */
+  var pin = document.getElementById('showPin'), lastIdx = 0, hint = document.getElementById('sbHint');
+  function pinMetrics() { var r = pin.getBoundingClientRect(); return { top: r.top + window.scrollY, len: pin.offsetHeight - window.innerHeight }; }
+  function onScroll() {
+    if (!pin) return;
+    var m = pinMetrics(), p = (window.scrollY - m.top) / m.len;
+    if (p < -0.05 || p > 1.05) { if (open && (p < -0.3 || p > 1.3)) close(); return; }
+    p = Math.max(0, Math.min(.999, p));
+    var idx = Math.floor(p * n);
+    if (hint) hint.classList.toggle('last', idx === n - 1);
+    if (idx !== lastIdx) { if (open) close(); var dir = idx > lastIdx ? 1 : -1; lastIdx = idx; go(idx, dir); }
   }
+  var ticking = false;
+  window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(function () { ticking = false; onScroll(); }); } }, { passive: true });
+  // clicks, keys and swipes scroll the page to the matching slice so the two stay in step
+  function scrollToIdx(i) {
+    if (!pin) return;
+    var m = pinMetrics();
+    window.scrollTo({ top: m.top + (i + .5) / n * m.len, behavior: reduce ? 'auto' : 'smooth' });
+  }
+  window.PBM_SHOW = { scrollToIdx: scrollToIdx };
 
   window.addEventListener('resize', sizePins);
   sizePins(); layout(0);
-
-  /* ---------- opening act ----------
-     wordmark rises and a baguette draws itself, then the card opens from the
-     centre and the dishes drop in one after another */
-  var show = stage.closest('.show'), intro = document.getElementById('intro'), ended = false, tids = [];
-  function finish() {
-    if (ended) return; ended = true;
-    tids.forEach(clearTimeout);
-    show.classList.remove('is-intro', 'intro-a', 'intro-b');
-    show.classList.add('intro-done');
-    if (intro) intro.setAttribute('hidden', '');
-    els[active].classList.add('fresh');
-    start();
-  }
-  if (!intro || reduce) { finish(); return; }
-  intro.querySelector('.intro-wm').innerHTML = letters('Paris Bánh Mì');
-  intro.querySelector('.intro-bread').innerHTML = window.PBM_ART.outline;
-  els.forEach(function (el, i) { el.style.setProperty('--k', (els[i]._off + 1)); });
-  requestAnimationFrame(function () { requestAnimationFrame(function () { show.classList.add('intro-a'); }); });
-  tids.push(setTimeout(function () { show.classList.add('intro-b'); }, 1450));
-  tids.push(setTimeout(function () { els[active].classList.add('fresh'); }, 2150));
-  tids.push(setTimeout(finish, 3300));
-  intro.addEventListener('click', finish);
-  document.addEventListener('keydown', function once() { document.removeEventListener('keydown', once); if (!ended) finish(); });
+  els[0].classList.add('fresh');
 })();

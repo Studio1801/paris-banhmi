@@ -158,6 +158,7 @@
     'bulgogi': function () { return sandwich('bg', 'beef'); },
     'milk-tea': drinks,
     'tray': function () { return tray('tr'); },
+    sandwich: sandwich,
     // outline baguette for the opening act
     outline: '<svg viewBox="0 0 640 200" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" transform="rotate(-6 320 100)">' +
       '<path pathLength="1" d="M44 110C40 58 120 30 320 28C520 26 602 56 598 106C596 122 560 128 320 128C80 128 46 124 44 110Z"/>' +
