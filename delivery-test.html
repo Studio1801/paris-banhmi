@@ -93,7 +93,7 @@ async function api(path, opts) {
   return j;
 }
 function setMode(m) {
-  $('mode').textContent = m === 'live' ? 'LIVE: a real driver will be sent and charged' : 'Test mode: no real driver, no charge';
+  $('mode').textContent = m === 'live' ? 'LIVE: a real driver will be sent and charged' : 'Safe mode: asks Uber for a fake driver and refuses to send a real one';
 }
 
 $('quoteBtn').onclick = async () => {

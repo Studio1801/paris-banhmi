@@ -33,7 +33,15 @@ module.exports = route(['POST'], async (req, res) => {
   // Test mode: Uber's Robo Courier plays the driver. No real driver, no charge.
   if (!isLive()) body.test_specifications = { robo_courier_specification: { mode: 'auto' } };
 
-  const r = await uber('/deliveries', { method: 'POST', body });
+  let r;
+  try {
+    r = await uber('/deliveries', { method: 'POST', body });
+  } catch (e) {
+    if (!isLive() && /test_specifications/.test(JSON.stringify(e.detail || ''))) {
+      throw httpError(409, 'Uber treats these keys as production, so a fake test driver is not available. Nothing was sent or charged. Set UBER_LIVE=1 only when you really want a paid driver.');
+    }
+    throw e;
+  }
   send(res, 200, {
     mode: isLive() ? 'live' : 'test',
     deliveryId: r.id,
