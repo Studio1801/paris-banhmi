@@ -28,7 +28,7 @@ function httpError(status, message, detail) {
 }
 
 function setting(name) {
-  const v = process.env[name];
+  const v = (process.env[name] || '').trim().replace(/^["']|["']$/g, '');
   if (!v) throw httpError(500, 'Server setting missing: ' + name);
   return v;
 }
@@ -44,7 +44,7 @@ async function getToken() {
   });
   const r = await fetch(AUTH_URL, { method: 'POST', body });
   const j = await r.json().catch(() => ({}));
-  if (!r.ok || !j.access_token) throw httpError(502, 'Uber sign-in failed', j.error || r.status);
+  if (!r.ok || !j.access_token) throw httpError(502, 'Uber sign-in failed', { status: r.status, error: j.error, message: j.error_description || j.message, clientIdLength: String(process.env.UBER_CLIENT_ID || '').length, secretLength: String(process.env.UBER_CLIENT_SECRET || '').length });
   cached = { token: j.access_token, exp: Date.now() + (j.expires_in || 3600) * 1000 };
   return cached.token;
 }

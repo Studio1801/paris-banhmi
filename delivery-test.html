@@ -89,7 +89,7 @@ function addr() {
 async function api(path, opts) {
   const r = await fetch(path, opts);
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(j.error || ('Request failed (' + r.status + ')'));
+  if (!r.ok) throw new Error((j.error || ('Request failed (' + r.status + ')')) + (j.detail ? ' ' + JSON.stringify(j.detail) : ''));
   return j;
 }
 function setMode(m) {
