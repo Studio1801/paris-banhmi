@@ -87,7 +87,7 @@
   }
   var ACT = {
     orders: '<button class="b b-ink" type="button" id="testOrder">' + 'Send a test order</button>',
-    delivery: '<button class="b b-red" type="button" id="dlAdd">Add a phone delivery</button>',
+    delivery: '<button class="b b-soft" type="button" id="dlTest" style="min-height:46px">Send a test website order</button><button class="b b-red" type="button" id="dlAdd">Add a phone delivery</button>',
     trays: '<button class="b b-red" type="button" id="addTray">Add a phone request</button>',
     reports: '<button class="b b-red" type="button" id="csv">Download orders</button>'
   };

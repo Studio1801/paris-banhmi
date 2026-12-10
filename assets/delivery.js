@@ -97,7 +97,7 @@
     else quoteBox = '<div class="qbox loading"><span class="spin"></span>Getting a live price from Uber</div>';
     var sendLabel = !q.quoteId ? 'Send driver' : q.mode === 'live' ? 'Send driver, ' + money(q.fee) : 'Send test driver';
     return '<article class="card job' + (seenJob[o.no] ? '' : ' fresh') + '" id="job-' + o.no + '">' +
-      '<div class="job-top"><span class="tk-no">#' + o.no + '</span><div class="job-chips">' + k.chip + '<span class="chip s">' + (o.source === 'phone' ? 'Phone order' : o.sample ? 'Sample' : 'From website') + '</span></div></div>' +
+      '<div class="job-top"><span class="tk-no">#' + o.no + '</span><div class="job-chips">' + k.chip + '<span class="chip s">' + (o.source === 'phone' ? 'Phone order' : o.sample ? 'Sample' : o.test ? 'Test, from website' : 'From website') + '</span></div></div>' +
       '<div class="job-who"><b>' + esc(o.name) + '</b>' + (tel ? '<a href="tel:' + tel + '">' + esc(o.phone) + '</a>' : '<span class="s">No phone</span>') + '</div>' +
       '<div class="job-addr">' + ICON.pin + '<div><b>' + esc(addrLine(a)) + '</b><span>' + esc(a.city) + ', ' + esc(a.state) + ' ' + esc(a.zip) + '</span></div></div>' +
       (o.notes ? '<p class="job-note"><b>Note for driver:</b> ' + esc(o.notes) + '</p>' : '') +
@@ -232,8 +232,38 @@
 
   /* ---------- phone delivery, or turning a pickup ticket into a delivery ---------- */
   var convert = null;
+  function fillFrom() {
+    var s = P.load(), sel = $('#nFrom');
+    sel.innerHTML = '<option value="">None, new phone order</option>' + s.orders.filter(function (o) { return o.type !== 'delivery' && ['new', 'making', 'ready'].indexOf(o.status) > -1; }).map(function (o) {
+      return '<option value="' + o.no + '">#' + o.no + '  ' + esc(o.name) + ', ' + esc(bag(o)) + '</option>';
+    }).join('');
+    sel.value = convert != null ? String(convert) : '';
+  }
+  $('#nFrom').addEventListener('change', function () {
+    var no = +this.value, o = P.load().orders.filter(function (x) { return x.no === no; })[0];
+    convert = o ? o.no : null;
+    $('#dlNewT').textContent = o ? 'Deliver online order #' + o.no : 'Phone delivery';
+    $('#nName').value = o ? o.name : ''; $('#nPhone').value = o ? o.phone : '';
+    $('#nBagRow').hidden = !!o;
+    if (o) $('#nStreet').focus();
+  });
+
+  /* a pretend customer checking out with Delivery on the website, to show the sync */
+  var TEST = [['Jordan M.', '402-555-0151', '1445 K St', '68508'], ['Priya S.', '402-555-0152', '136 S 14th St', '68508'], ['Chris W.', '402-555-0153', '400 Pinnacle Arena Dr', '68508']];
+  function testWebOrder() {
+    var s = P.load(), pick = P.ITEMS.filter(function (it) { return P.available(s, it) > 0; });
+    if (!pick.length) { toast('Everything is sold out'); return; }
+    var c = TEST[(s.seq || 0) % TEST.length], lines = [], used = {};
+    for (var i = 0; i < 3; i++) { var it = pick[Math.floor(Math.random() * pick.length)]; if (used[it.id]) continue; used[it.id] = 1; lines.push({ id: it.id, name: it.name, qty: 1 + Math.floor(Math.random() * 2), price: it.price }); }
+    lines.forEach(function (l) { var k = P.item(l.id).stock; s.stock[k] = Math.max(0, (s.stock[k] || 0) - l.qty); });
+    s.seq += 1;
+    s.orders.unshift({ no: s.seq, test: true, type: 'delivery', name: c[0], phone: c[1], slot: 'Delivery, ASAP', address: { street: c[2], unit: '', city: 'Lincoln', state: 'NE', zip: c[3] }, items: lines, total: Math.round(lines.reduce(function (t, l) { return t + l.qty * l.price; }, 0) * 100) / 100, status: 'new', at: Date.now() });
+    P.save(s); toast('Test order #' + s.seq + ' from ' + c[0] + ' arrived from the website');
+  }
+
   function openNew(o) {
     convert = o ? o.no : null;
+    fillFrom();
     $('#dlNew').hidden = false;
     $('#dlNewT').textContent = o ? 'Deliver ticket #' + o.no : 'Phone delivery';
     $('#nName').value = o && !o.sample ? o.name : ''; $('#nPhone').value = o ? o.phone : '';
@@ -264,6 +294,7 @@
   document.addEventListener('click', function (e) {
     var t = e.target.closest('button,a'); if (!t) return;
     if (t.id === 'dlAdd' || t.id === 'dlAdd2') { openNew(null); return; }
+    if (t.id === 'dlTest') { testWebOrder(); return; }
     if (t.hasAttribute('data-send')) { send(+t.getAttribute('data-send')); return; }
     if (t.hasAttribute('data-requote')) { var no = +t.getAttribute('data-requote'), o = P.load().orders.filter(function (x) { return x.no === no; })[0]; jobMsg[no] = ''; if (o) price(o, true); return; }
     if (t.hasAttribute('data-deliver')) {
