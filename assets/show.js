@@ -45,16 +45,35 @@
     }
     return d + 'Z';
   }
+  function openLine() {
+    var n0 = P.nowParts(), h = P.HOURS[n0.day], on = n0.min >= h[0] * 60 && n0.min < h[1] * 60;
+    if (on) return { on: true, txt: 'Open now · until ' + P.fmt(h[1] * 60).replace(':00', '') };
+    var nd = n0.min >= h[1] * 60 ? (n0.day + 1) % 7 : n0.day;
+    return { on: false, txt: 'Closed · opens ' + (nd === n0.day ? '' : 'tomorrow ') + P.fmt(P.HOURS[nd][0] * 60).replace(':00', '') };
+  }
+  function lineMask(text) {
+    return text.split('|').map(function (l, i) { return '<span class="hl" style="--l:' + i + '"><span class="hli">' + l + '</span></span>'; }).join('');
+  }
   function heroHTML(p, idx) {
+    var o = openLine();
+    var ticker = ['Grilled pork bánh mì', 'Korean beef bulgogi', 'Phở đặc biệt', 'Taro milk tea', 'Crème brûlée matcha', 'Bún thịt nướng', 'Office trays, buy five get one', 'Paris by Night'];
+    var tk = ticker.map(function (t) { return '<span>' + t + '</span><i>✦</i>'; }).join('');
     return '<article class="pnl pnl-hero" id="pnl-hero" style="--bg:' + p.bg + ';--ink2:' + p.ink + '" aria-roledescription="slide" aria-label="' + (idx + 1) + ' of ' + n + ': Paris Bánh Mì Lincoln">' +
       '<div class="pin">' +
-        '<p class="kick">Bánh mì · Boba · Coffee · Bakery &nbsp;—&nbsp; Lincoln, Nebraska</p>' +
-        '<h1 class="ttl hero-ttl">' + letters(p.title) + '</h1>' +
-        '<div class="hero-acts"><a class="hx hx-dark" href="#menu">Explore the menu</a><a class="hx hx-light" href="#menu">Order pickup</a></div>' +
-        '<div class="hero-badge" aria-hidden="true"><svg viewBox="0 0 200 200"><defs><path id="hbRing" d="M100,100 m-64,0 a64,64 0 1,1 128,0 a64,64 0 1,1 -128,0"/></defs>' +
-          '<path class="hb-sc" d="' + scallop() + '"/><g class="hb-rg"><text class="hb-ring"><textPath href="#hbRing" textLength="398" lengthAdjust="spacing">1701 Pine Lake Rd · Lincoln NE ·</textPath></text></g>' +
-          '<text class="hb-amp" x="100" y="127" text-anchor="middle">&amp;</text></svg></div>' +
-        '<p class="hero-next" aria-hidden="true">Scroll to meet the signatures <i>→</i></p>' +
+        '<div class="hz-glow" aria-hidden="true"></div>' +
+        '<p class="hz-water" aria-hidden="true">1701</p>' +
+        '<div class="hz-frame" aria-hidden="true"><i class="t"></i><i class="r"></i><i class="b"></i><i class="l"></i><b class="c1"></b><b class="c2"></b><b class="c3"></b><b class="c4"></b></div>' +
+        '<p class="hz-no">N° 01 <span>— The house</span></p>' +
+        '<p class="hz-open' + (o.on ? ' is-open' : '') + '"><i></i>' + o.txt + '</p>' +
+        '<p class="kick hz-kick"><em>Boba, coffee &amp; bakery</em><span>16th &amp; Pine Lake · Lincoln</span></p>' +
+        '<h1 class="ttl hero-ttl">' + lineMask(p.title) + '</h1>' +
+        '<p class="hz-lede"><em>Crackly baguette, char-grilled pork, pickles with a snap</em> — made to order at the counter.</p>' +
+        '<div class="hero-acts"><a class="hx hx-dark" href="#menu"><span>Explore the menu</span><svg viewBox="0 0 20 10" aria-hidden="true"><path d="M0 5h18M14 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></a><a class="hx hx-light" href="#menu"><span>Order pickup</span></a></div>' +
+        '<div class="hero-badge" aria-hidden="true"><svg viewBox="0 0 200 200"><defs><path id="hbRing" d="M100,100 m-66,0 a66,66 0 1,1 132,0 a66,66 0 1,1 -132,0"/></defs>' +
+          '<path class="hb-sc" d="' + scallop() + '"/><circle cx="100" cy="100" r="50" class="hb-in"/><g class="hb-rg"><text class="hb-ring"><textPath href="#hbRing" textLength="410" lengthAdjust="spacing">Paris Bánh Mì · Lincoln NE · Bánh mì · Boba · Coffee ·</textPath></text></g>' +
+          '<g class="hb-eif"><path d="M100 66l4 22 3 14 9 34h-9l-7-16-7 16h-9l9-34 3-14z"/><path d="M90 102h20M86 118h28" stroke-width="3"/></g></svg></div>' +
+        '<p class="hz-scroll" aria-hidden="true"><i></i><span>Scroll to taste</span></p>' +
+        '<div class="hz-tick" aria-hidden="true"><div class="hz-tick-in">' + tk + tk + '</div></div>' +
       '</div>' +
       '<button class="go" type="button" tabindex="-1" aria-label="Back to the start"></button>' +
     '</article>';
@@ -284,8 +303,7 @@
   lock(true);
   requestAnimationFrame(function () { requestAnimationFrame(function () { root.classList.add('intro-a'); }); });
   tids.push(setTimeout(function () { root.classList.add('intro-b'); }, 1700));
-  tids.push(setTimeout(function () { show.classList.remove('is-intro'); }, 1850));
-  tids.push(setTimeout(function () { els[active].classList.add('fresh'); }, 2500));
+  tids.push(setTimeout(function () { els[active].classList.add('fresh'); show.classList.remove('is-intro'); }, 1850));
   tids.push(setTimeout(function () { ended = true; lock(false); if (intro) intro.setAttribute('hidden', ''); }, 3000));
   intro.addEventListener('click', finish);
   document.addEventListener('keydown', function once() { document.removeEventListener('keydown', once); if (!ended) finish(); });
