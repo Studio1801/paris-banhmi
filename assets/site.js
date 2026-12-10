@@ -18,21 +18,28 @@
     var s = P.load(), cats = $('#cats'), box = $('#items');
     cats.innerHTML = P.MENU.map(function (c) {
       var n = P.ITEMS.filter(function (i) { return i.cat === c.cat; }).length;
-      return '<a href="#c-' + c.cat + '">' + esc(c.name) + '<span>' + n + '</span></a>';
+      return '<a href="#c-' + c.cat + '">' + esc(c.name) + '</a>';
     }).join('');
     box.innerHTML = P.MENU.map(function (c) {
       var rows = P.ITEMS.filter(function (i) { return i.cat === c.cat; }).map(function (it) {
         var left = P.available(s, it), out = left <= 0;
         var codeIsReal = /^(B|K|D|M|S)\d/.test(it.id);
-        return '<div class="row' + (out ? ' out' : '') + '" data-id="' + it.id + '">' +
-          (codeIsReal ? '<span class="code" aria-hidden="true">' + it.id + '</span>' : '<span class="code" aria-hidden="true"></span>') +
-          '<div><span class="nm">' + esc(it.name) + (out ? '<span class="flag">Sold out today</span>' : '') + '</span><span class="vi">' + esc(it.vi) + '</span>' + (it.desc ? '<span class="ds">' + esc(it.desc) + '</span>' : '') + '</div>' +
+        return '<div class="row' + (out ? ' out' : '') + (cart[it.id] ? ' in-cart' : '') + '" data-id="' + it.id + '">' +
+          '<span class="code" aria-hidden="true">' + (codeIsReal ? it.id : '') + '</span>' +
+          '<div class="txt"><span class="nm">' + esc(it.name) + (it.star ? '<span class="tag">Most liked</span>' : '') + (out ? '<span class="flag">Sold out today</span>' : '') + '</span>' +
+            '<span class="vi">' + esc(it.vi) + '</span>' + (it.desc ? '<span class="ds">' + esc(it.desc.replace(/ Number one most liked on the store’s DoorDash page\./, '')) + '</span>' : '') + '</div>' +
           '<span class="pr">' + P.money(it.price) + '</span>' +
-          '<button class="pill add" type="button" data-add="' + it.id + '" ' + (out ? 'disabled aria-disabled="true"' : '') + ' aria-label="Add ' + esc(it.name) + ' to ticket"><span>Add</span><i aria-hidden="true"></i></button>' +
+          '<div class="ctl">' +
+            '<button class="add" type="button" data-add="' + it.id + '" ' + (out ? 'disabled aria-disabled="true"' : '') + ' aria-label="Add ' + esc(it.name) + ' to your order"><span>Add</span><i aria-hidden="true"></i></button>' +
+            '<span class="step" role="group" aria-label="' + esc(it.name) + ' quantity"><button type="button" data-q="' + it.id + '" data-d="-1" aria-label="One less">−</button><b>' + (cart[it.id] || 0) + '</b><button type="button" data-q="' + it.id + '" data-d="1" aria-label="One more">+</button></span>' +
+          '</div>' +
           '</div>';
       }).join('');
+      var i = P.MENU.indexOf(c) + 1;
       return '<section class="cat-block" id="c-' + c.cat + '" aria-label="' + esc(c.name) + '">' +
-        '<div class="cat-head"><h3 class="cat-name">' + esc(c.name) + '</h3>' + (c.note ? '<p>' + esc(c.note) + '</p>' : '') + '</div>' + rows + '</section>';
+        '<header class="cat-side"><span class="cat-no">' + (i < 10 ? '0' : '') + i + '</span><h3 class="cat-name">' + esc(c.name) + '</h3>' + (c.note ? '<p>' + esc(c.note) + '</p>' : '') +
+        '<figure class="cat-ph" aria-hidden="true"><img src="assets/img/cat-' + c.cat + '.webp" alt="" loading="lazy" decoding="async"></figure></header>' +
+        '<div class="cat-rows">' + rows + '</div></section>';
     }).join('');
     spy();
   }
@@ -44,6 +51,7 @@
     if (q) { add(q.getAttribute('data-q'), parseInt(q.getAttribute('data-d'), 10)); }
   });
 
+  var wrap = $('#ticketWrap');
   function add(id, d) {
     var s = P.load(), it = P.item(id), have = cart[id] || 0, left = P.available(s, it);
     var same = 0; Object.keys(cart).forEach(function (k) { if (k !== id && P.item(k).stock === it.stock) same += cart[k]; });
@@ -52,9 +60,10 @@
     if (next === 0) delete cart[id]; else cart[id] = next;
     lastAdded = d > 0 && have === 0 ? id : null;
     keepCart(); renderTicket();
+    if (d > 0) { wrap.classList.remove('bump'); void wrap.offsetWidth; wrap.classList.add('bump'); }
   }
 
-  function flash(msg) { var el = $('#empty'); var keep = el.hidden; el.hidden = false; el.textContent = msg; setTimeout(function () { el.textContent = 'Nothing on the ticket yet. Tap Add on anything from the board.'; el.hidden = keep && Object.keys(cart).length > 0; }, 2400); }
+  function flash(msg) { var el = $('#empty'); var keep = el.hidden; el.hidden = false; el.textContent = msg; setTimeout(function () { el.textContent = 'Nothing here yet. Add anything from the menu.'; el.hidden = keep && Object.keys(cart).length > 0; }, 2400); }
 
   function total() { return Object.keys(cart).reduce(function (t, id) { return t + P.item(id).price * cart[id]; }, 0); }
   function count() { return Object.keys(cart).reduce(function (t, id) { return t + cart[id]; }, 0); }
@@ -64,16 +73,21 @@
     $('#done').hidden = true;
     lines.innerHTML = ids.map(function (id) {
       var it = P.item(id);
-      return '<li class="' + (id === lastAdded ? 'new' : '') + '"><span>' + (/^(B|K|D|M|S)\d/.test(id) ? id : '') + '</span><span>' + esc(it.name) + '</span>' +
-        '<span class="qty"><button type="button" data-q="' + id + '" data-d="-1" aria-label="One less ' + esc(it.name) + '">−</button>' + cart[id] +
-        '<button type="button" data-q="' + id + '" data-d="1" aria-label="One more ' + esc(it.name) + '">+</button></span></li>';
+      return '<li class="' + (id === lastAdded ? 'new' : '') + '">' +
+        '<span class="qty"><button type="button" data-q="' + id + '" data-d="-1" aria-label="One less ' + esc(it.name) + '">−</button><b>' + cart[id] + '</b>' +
+        '<button type="button" data-q="' + id + '" data-d="1" aria-label="One more ' + esc(it.name) + '">+</button></span>' +
+        '<span class="ln-n">' + esc(it.name) + '<small>' + esc(it.vi) + '</small></span><span class="ln-p">' + P.money(it.price * cart[id]) + '</span></li>';
     }).join('');
     var n = count();
     $('#empty').hidden = n > 0;
     $('#sum').hidden = n === 0;
     $('#subtotal').textContent = P.money(total());
-    $('#barCount').textContent = n ? 'Your ticket, ' + n + (n === 1 ? ' item' : ' items') : 'Ticket is empty';
-    $('#barTotal').textContent = n ? P.money(total()) + '  View' : '';
+    $('#barCount').textContent = n;
+    $('#barTotal').textContent = n ? P.money(total()) : '';
+    wrap.classList.toggle('has', n > 0 || !$('#done').hidden);
+    Array.prototype.forEach.call(document.querySelectorAll('#items .row'), function (r) {
+      var q = cart[r.getAttribute('data-id')] || 0; r.classList.toggle('in-cart', q > 0); var b = r.querySelector('.step b'); if (b) b.textContent = q;
+    });
   }
 
   function fillSlots() {
@@ -95,16 +109,22 @@
     s.orders.unshift(order); P.save(s);
     cart = {}; keepCart(); renderTicket();
     $('#empty').hidden = true; $('#sum').hidden = true;
-    var d = $('#done'); d.hidden = false;
+    var d = $('#done'); d.hidden = false; wrap.classList.add('has');
     d.innerHTML = '<p class="label">Sent to the counter</p><p class="tn">No. ' + order.no + '</p><p>Thanks, ' + esc(order.name) + '. Pickup ' + esc(order.slot) + '. We text you when it is ready.</p>' +
       '<p><a class="textlink" href="owner.html" target="_blank" rel="noopener">See it arrive on the owner screen</a></p>';
     renderMenu();
   });
 
-  /* mobile ticket sheet */
-  var wrap = $('#ticketWrap');
-  $('#ticketBar').addEventListener('click', function () { wrap.classList.add('open'); this.setAttribute('aria-expanded', 'true'); });
-  $('#ticketClose').addEventListener('click', function () { wrap.classList.remove('open'); $('#ticketBar').setAttribute('aria-expanded', 'false'); });
+  /* the order: a bar that appears once something is added, opening into a drawer */
+  function openTicket() { wrap.classList.add('open'); document.documentElement.classList.add('ticket-lock'); $('#ticketBar').setAttribute('aria-expanded', 'true'); setTimeout(function () { $('#ticketClose').focus(); }, 50); }
+  function closeTicket() {
+    wrap.classList.remove('open'); document.documentElement.classList.remove('ticket-lock'); $('#ticketBar').setAttribute('aria-expanded', 'false');
+    if (!$('#done').hidden && !count()) { $('#done').hidden = true; renderTicket(); }
+  }
+  $('#ticketBar').addEventListener('click', openTicket);
+  $('#ticketClose').addEventListener('click', closeTicket);
+  $('#ticketScrim').addEventListener('click', closeTicket);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && wrap.classList.contains('open')) closeTicket(); });
 
   /* category highlight while scrolling */
   var io;

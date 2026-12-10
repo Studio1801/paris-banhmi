@@ -49,7 +49,8 @@
   <!-- MENU BOARD: three panel, categories / items / ticket -->
   <section class="board" id="menu" aria-labelledby="menu-h">
     <div class="board-head">
-      <h2 id="menu-h" data-split>The menu board</h2>
+      <p class="label menu-k"><span>The menu</span></p>
+      <h2 id="menu-h" class="menu-lede"><a href="#c-banhmi"><span class="w"><span>Bánh</span></span> <span class="w"><span>mì<sup>5</sup></span></span></a>, <a href="#c-pho"><span class="w"><span>phở<sup>4</sup></span></span></a>, <a href="#c-bun"><span class="w"><span>bún<sup>1</sup></span></span></a> <span class="w"><span>and</span></span> <a href="#c-corndog"><span class="w"><span>corn</span></span> <span class="w"><span>dogs<sup>3</sup></span></span></a>, <span class="w"><span>with</span></span> <a href="#c-drinks"><span class="w"><span>milk</span></span> <span class="w"><span>tea</span></span> <span class="w"><span>and</span></span> <span class="w"><span>fruit</span></span> <span class="w"><span>drinks<sup>6</sup></span></span></a> <span class="w"><span>and</span></span> <a href="#c-side"><span class="w"><span>egg</span></span> <span class="w"><span>rolls</span></span> <span class="w"><span>on</span></span> <span class="w"><span>the</span></span> <span class="w"><span>side.<sup>1</sup></span></span></a></h2>
       <p class="price-note">Prices shown are from this store's current DoorDash listing. Counter prices are loaded before launch.</p>
     </div>
     <div class="board-grid">
@@ -59,14 +60,15 @@
       </div>
       <aside class="ticket-wrap" id="ticketWrap" aria-label="Your order ticket">
         <button class="ticket-bar" id="ticketBar" type="button" aria-expanded="false" aria-controls="ticket">
-          <span id="barCount">Ticket is empty</span><span id="barTotal" class="mono"></span>
+          <b id="barCount">0</b><span class="tb-l">Your order</span><span id="barTotal"></span><span class="tb-go">Review<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></span>
         </button>
-        <div class="ticket" id="ticket">
-          <div class="ticket-top"><span class="ticket-h">Your order</span><span class="ticket-sub">Pickup at the counter</span><button class="ticket-close" id="ticketClose" type="button" aria-label="Close ticket">Close</button></div>
+        <div class="ticket-scrim" id="ticketScrim" aria-hidden="true"></div>
+        <div class="ticket" id="ticket" role="dialog" aria-modal="true" aria-labelledby="ticketH">
+          <div class="ticket-top"><span class="ticket-h" id="ticketH">Your order</span><span class="ticket-sub">Pickup at 1701 Pine Lake Rd</span><button class="ticket-close" id="ticketClose" type="button" aria-label="Close your order"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button></div>
           <ol class="lines" id="lines"></ol>
-          <p class="empty" id="empty">Nothing on the ticket yet. Tap Add on anything from the board.</p>
+          <p class="empty" id="empty">Nothing here yet. Add anything from the menu.</p>
           <div class="sum" id="sum" hidden>
-            <div class="row mono"><span>Subtotal</span><span id="subtotal"></span></div>
+            <div class="row sub-row"><span>Subtotal</span><span id="subtotal"></span></div>
             <label class="f"><span>Pickup time</span><select id="slot"></select></label>
             <label class="f"><span>Name for the ticket</span><input id="cname" autocomplete="given-name" required></label>
             <label class="f"><span>Mobile, for a text when it is ready</span><input id="cphone" type="tel" autocomplete="tel" inputmode="tel" required></label>
@@ -87,10 +89,11 @@
       <h2 id="trays-h" data-split>Lunch for|the whole floor.</h2>
       <p class="lede">Buy five bánh mì, the sixth is on the house. Tell us the headcount and the time, and the counter confirms by phone.</p>
       <form class="tray-form" id="trayForm" novalidate>
-        <label class="f f-range"><span>How many people</span>
-          <input type="range" id="heads" min="6" max="90" step="1" value="24" aria-describedby="trayEst">
-          <output id="headsOut" class="big">24</output>
-        </label>
+        <div class="f f-range">
+          <label for="heads" class="rg-l"><span>How many people</span></label>
+          <p class="rg-n"><output id="headsOut" for="heads">24</output><span>people</span><span class="rg-t" id="rgTrays">4 trays</span></p>
+          <div class="rg"><div class="rg-ticks" id="rgTicks" aria-hidden="true"></div><input type="range" id="heads" min="6" max="90" step="1" value="24" aria-describedby="trayEst"></div>
+        </div>
         <p class="est" id="trayEst"></p>
         <div class="f2">
           <label class="f"><span>Pickup date</span><input type="date" id="tdate" required></label>
