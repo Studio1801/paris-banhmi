@@ -24,3 +24,12 @@ Vercel: framework preset Other, no build command, no output directory.
 - Get the owner's OK for the logo and photos, and host them in this repo (they are linked from the shop's Squarespace and Menufy pages for now).
 - Paris Bánh Mì is a franchise. Check with the owner whether the franchise agreement controls websites, ordering or branding.
 - Replace localStorage with a shared database, add card payment through the shop's own account, and add text alerts.
+
+## Delivery (Uber Direct, test mode)
+Serverless functions in `api/` call Uber Direct. `delivery-test.html` is a staff/developer page for trying them.
+- `POST /api/quote`: fee and ETA for an address (free).
+- `POST /api/dispatch`: staff only, sends a driver for a quote.
+- `GET /api/delivery?id=`: live status. `POST /api/delivery {id, action:"cancel"}`: staff only.
+- Vercel settings: `UBER_CUSTOMER_ID`, `UBER_CLIENT_ID`, `UBER_CLIENT_SECRET`, `STAFF_PIN`. Add them for Production and Preview.
+- Test mode is the default: Uber's Robo Courier plays the driver, nobody is sent or charged. Real drivers only if `UBER_LIVE=1` and `STAFF_PIN` is set.
+- Pickup address and phone default to the Lincoln store and a placeholder phone. Override with `PICKUP_*` settings once the owner confirms.

@@ -1,0 +1,28 @@
+// GET  /api/delivery?id=...            -> live status, courier, tracking link
+// POST /api/delivery { id, action:"cancel" }  (staff only) -> cancels the delivery
+const { isLive, uber, requireStaff, clean, send, route, httpError } = require('./_uber');
+
+const shape = r => ({
+  mode: isLive() ? 'live' : 'test',
+  deliveryId: r.id,
+  status: r.status,
+  complete: !!r.complete,
+  trackingUrl: r.tracking_url,
+  feeCents: r.fee,
+  pickupEta: r.pickup_eta,
+  dropoffEta: r.dropoff_eta,
+  courier: r.courier ? { name: r.courier.name, vehicle: r.courier.vehicle_type, location: r.courier.location } : null,
+});
+
+module.exports = route(['GET', 'POST'], async (req, res) => {
+  if (req.method === 'GET') {
+    const id = clean(req.query && req.query.id, 100);
+    if (!id) throw httpError(400, 'Missing delivery id');
+    return send(res, 200, shape(await uber('/deliveries/' + encodeURIComponent(id))));
+  }
+  requireStaff(req);
+  const b = req.body || {};
+  const id = clean(b.id, 100);
+  if (!id || b.action !== 'cancel') throw httpError(400, 'Send { id, action: "cancel" }');
+  send(res, 200, shape(await uber('/deliveries/' + encodeURIComponent(id) + '/cancel', { method: 'POST' })));
+});
