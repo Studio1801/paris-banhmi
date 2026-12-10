@@ -16,8 +16,8 @@
   /* menu: favourites up top, then every category as photo cards */
   var FAVS = [
     { id: 'B2', tag: 'Most liked', line: 'Char-grilled pork, cold pickles, a crust that shatters.' },
-    { id: 'D1', tag: 'Signature', line: 'The house iced coffee milk with chewy pearls.' },
-    { id: 'P-DB', tag: 'Cold-day pick', line: 'Rare steak, brisket and meatballs in slow beef broth.' }
+    { id: 'D1', tag: 'The house drink', line: 'The house iced coffee milk with chewy pearls.' },
+    { id: 'P-DB', tag: 'For cold days', line: 'Rare steak, brisket and meatballs in slow beef broth.' }
   ];
   var TAGS = { B2: 'Most liked', D1: 'Signature', D10: 'Signature' };
   var query = '';
@@ -34,7 +34,7 @@
     return '<article class="mi' + (out ? ' out' : '') + (cart[it.id] ? ' in-cart' : '') + '" data-id="' + it.id + '" data-q="' + esc((it.name + ' ' + it.vi + ' ' + desc).toLowerCase()) + '">' +
       '<figure class="mi-ph"><img src="' + img(it.id) + '" alt="' + esc(it.name) + '" loading="lazy" decoding="async"></figure>' +
       '<div class="mi-t">' +
-        '<h4 class="nm">' + esc(it.name) + '</h4>' +
+        '<h4 class="nm">' + (/^(B|K|D|M|S)\d/.test(it.id) ? '<span class="cd">' + it.id + '</span>' : '') + esc(it.name) + '</h4>' +
         '<p class="vi">' + esc(it.vi) + '</p>' +
         (desc ? '<p class="ds">' + esc(desc) + '</p>' : '') +
         '<div class="mi-b"><span class="pr">' + P.money(it.price) + '</span>' + (tag ? '<span class="tag">' + tag + '</span>' : '') + (out ? '<span class="flag">Sold out today</span>' : '') + '</div>' +
@@ -146,7 +146,7 @@
 
   function fillSlots() {
     var sel = $('#slot'), sl = P.slots();
-    var pl = $('#pickupLine'); if (pl && sl.length) pl.textContent = 'Earliest pickup ' + sl[0].label.replace(/^Today /, 'today, ').replace(/^Tomorrow /, 'tomorrow, ');
+    var pl = $('#pickupLine'); if (pl && sl.length) pl.textContent = 'Ready as soon as ' + sl[0].label.replace(/^Today (.*)/, '$1 today').replace(/^Tomorrow (.*)/, '$1 tomorrow');
     sel.innerHTML = sl.map(function (x) { return '<option>' + x.label + '</option>'; }).join('');
   }
 

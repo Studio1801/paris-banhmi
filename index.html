@@ -50,7 +50,7 @@
   <section class="board" id="menu" aria-labelledby="menu-h">
     <div class="board-head">
       <div class="bh-l">
-        <p class="label">Order ahead for pickup</p>
+        <p class="label"><em>Thực đơn</em><span>Order ahead for pickup</span></p>
         <h2 id="menu-h" data-split>The menu</h2>
       </div>
       <div class="bh-r">
@@ -90,15 +90,22 @@
 
   <!-- OFFICE TRAYS: the form on the left, the tray itself on the right -->
   <section class="trays" id="trays" aria-labelledby="trays-h">
-    <figure class="trays-ph" aria-hidden="true"><img src="assets/img/tray-c.webp" alt="" loading="lazy" decoding="async"></figure>
+    <div class="tb" aria-hidden="true">
+      <div class="tb-table" id="tbTable"></div>
+      <div class="tb-read">
+        <p class="tb-total"><span id="tbTotal">$278.00</span><small>before tax</small></p>
+        <p class="tb-line"><b id="tbTrays">4</b> trays<i></i><b id="tbSand">24</b> bánh mì<i></i><b id="tbFree">4</b> on the house</p>
+      </div>
+    </div>
     <div class="trays-in">
       <p class="label">Office trays</p>
       <h2 id="trays-h" data-split>Lunch for|the whole floor.</h2>
       <p class="lede">Buy five bánh mì, the sixth is on the house. Tell us the headcount and the time, and the counter confirms by phone.</p>
       <form class="tray-form" id="trayForm" novalidate>
         <div class="f f-range">
-          <label for="heads" class="rg-l"><span>How many people</span></label>
-          <p class="rg-n"><output id="headsOut" for="heads">24</output><span>people</span><span class="rg-t" id="rgTrays">4 trays</span></p>
+          <div class="rg-top"><label for="heads" class="rg-l"><span>How many people</span></label>
+            <div class="rg-q" role="group" aria-label="Quick headcounts"><button type="button" data-h="12">12</button><button type="button" data-h="30">30</button><button type="button" data-h="60">60</button><button type="button" data-h="90">The whole floor</button></div></div>
+          <p class="rg-n"><output id="headsOut" for="heads">24</output><span>people</span></p>
           <div class="rg"><div class="rg-ticks" id="rgTicks" aria-hidden="true"></div><input type="range" id="heads" min="6" max="90" step="1" value="24" aria-describedby="trayEst"></div>
         </div>
         <p class="est" id="trayEst"></p>
