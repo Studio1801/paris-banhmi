@@ -289,10 +289,10 @@
     var tone = d.status === 'delivered' ? 'ok' : (d.status === 'canceled' || d.status === 'returned') ? 'bad' : d.status === 'pending' ? 'wait' : 'go';
     var facts = [
       ['Sent', clock(d.at)],
-      ['Picked up', pu ? clock(pu) : ended ? 'None' : 'Not yet'],
+      ['Picked up', pu ? clock(pu) : d.status === 'delivered' ? 'Not reported' : ended ? 'None' : 'Not yet'],
       [ended ? 'Delivered' : 'Arrives', dt ? clock(dt) : eta && !ended ? clock(eta) : 'None'],
       ['Door time', dt ? hm(dt - d.at) : ended ? 'None' : hm(Date.now() - d.at) + ' so far'],
-      ['Trip', trip ? (trip.guess ? 'About ' : '') + trip.miles.toFixed(1) + ' mi, ' + Math.round(trip.mins) + ' min drive' : 'None']
+      ['Trip', trip ? (trip.guess ? 'About ' : '') + trip.miles.toFixed(1) + ' mi, ' + Math.round(trip.mins) + ' min' : 'None']
     ];
     var lines = o ? o.items : (d.items || []).map(function (x) { return { name: x, qty: 0 }; });
     return '<div class="pn">' +
