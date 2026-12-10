@@ -60,11 +60,11 @@
 
   /* ---------- tabs ---------- */
   var META = {
-    orders: ['Online orders', 'Pickup orders from the website, from the moment they come in to the moment they are picked up.'],
-    delivery: ['Delivery', 'Price a trip, send an Uber driver, and watch the bag until it reaches the door.'],
-    trays: ['Office trays', 'Every tray request in one place. Call, confirm, and the crew knows how much bread to hold.'],
-    menu: ['Menu', 'Change prices and switch dishes off for the day. Your website updates the moment you do.'],
-    stock: ['Stock', 'What is on the shelf right now. When something hits zero, the website stops selling it.'],
+    orders: ['Online orders', 'Pickup and delivery orders from your website, from arrival to handoff.'],
+    delivery: ['Delivery', 'Delivery orders from your website, priced and dispatched through Uber Direct.'],
+    trays: ['Office trays', 'Catering tray requests. Confirm each one by phone; confirmed trays show on their day.'],
+    menu: ['Menu', 'Edit prices and mark items sold out. Changes appear on your website immediately.'],
+    stock: ['Stock', 'Current counts. Items that reach zero are marked sold out on your website.'],
     hours: ['Hours & info', 'What customers see on the website and on Google.'],
     customers: ['Customers', 'Everyone who ordered online, with their number one tap away.'],
     reports: ['Reports', 'Sales, best sellers and where orders come from.'],
@@ -97,9 +97,8 @@
 
   function greet() {
     var h = +new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', hour: 'numeric', hour12: false }).format(new Date()) % 24;
-    var g = h < 11 ? 'Chào buổi sáng' : h < 18 ? 'Chào buổi chiều' : 'Chào buổi tối';
-    var d = new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'America/Chicago' });
-    $('#hi').textContent = g + '  ·  ' + d + '  ·  Lincoln store';
+        var d = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'America/Chicago' });
+    $('#hi').textContent = d + '  ·  Lincoln store';
   }
 
   function toast(msg) { var t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function () { t.classList.remove('on'); }, 2600); }
@@ -168,7 +167,7 @@
           return orderCard(o, fresh, s.readyMin || 15);
         }).join('') : '<div class="lane-empty">' + (st === 'new' ? ICON.bag : '') + empty + '</div>') + '</div>';
     };
-    $('#lanes').innerHTML = lane('new', 'New', 'new', 'New orders land here with a chime') + lane('making', 'Making', 'making', 'Nothing on the line') + lane('ready', 'Ready for pickup', 'ready', 'Nothing waiting at the counter');
+    $('#lanes').innerHTML = lane('new', 'New', 'new', 'New orders appear here') + lane('making', 'Making', 'making', 'No orders in progress') + lane('ready', 'Ready for pickup', 'ready', 'No orders waiting');
     s.orders.forEach(function (o) { seen[o.no] = 1; });
     if (rang) { chime(); toast('New order just came in'); }
     var done = s.orders.filter(function (o) { return (o.status === 'done' || o.status === 'canceled') && isToday(o.at); });

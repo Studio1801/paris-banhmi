@@ -9,7 +9,7 @@
   var digits = function (s) { return String(s || '').replace(/\D/g, ''); };
   var M = 60000, ENDED = ['delivered', 'canceled', 'returned'];
   var STEPS = [['pending', 'Requested'], ['pickup', 'Driver on the way'], ['pickup_complete', 'Picked up'], ['dropoff', 'Almost there'], ['delivered', 'Delivered']];
-  var LABEL = { pending: 'Finding a driver', pickup: 'Driver heading to the counter', pickup_complete: 'Bag picked up', dropoff: 'Almost at the door', delivered: 'Delivered', canceled: 'Cancelled', returned: 'Returned to the store' };
+  var LABEL = { pending: 'Finding a driver', pickup: 'Driver heading to the counter', pickup_complete: 'Picked up', dropoff: 'Almost at the door', delivered: 'Delivered', canceled: 'Cancelled', returned: 'Returned to the store' };
   var STORE = '1701 Pine Lake Rd';
   var ICON = {
     pin: '<svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
@@ -95,12 +95,12 @@
     else if (q.err) quoteBox = '<div class="qbox bad"><b>Uber could not price this trip.</b><span>' + esc(q.err) + '</span><button class="mini" type="button" data-requote="' + o.no + '">' + ICON.redo + 'Try again</button></div>';
     else if (q.quoteId) quoteBox = '<div class="qbox"><div class="q-fig"><span class="lbl">Uber fee</span><b>' + money(q.fee) + '</b></div><div class="q-fig"><span class="lbl">Driver at counter</span><b>' + (q.pickupMin || '?') + ' min</b></div><div class="q-fig"><span class="lbl">At the door</span><b>' + (q.dropoffEta ? clock(q.dropoffEta) : q.eta + ' min') + '</b></div></div>' + advice(o, s, q);
     else quoteBox = '<div class="qbox loading"><span class="spin"></span>Getting a live price from Uber</div>';
-    var sendLabel = !q.quoteId ? 'Send driver' : q.mode === 'live' ? 'Send driver, ' + money(q.fee) : 'Send practice driver';
+    var sendLabel = !q.quoteId ? 'Send driver' : q.mode === 'live' ? 'Send driver, ' + money(q.fee) : 'Send test driver';
     return '<article class="card job' + (seenJob[o.no] ? '' : ' fresh') + '" id="job-' + o.no + '">' +
       '<div class="job-top"><span class="tk-no">#' + o.no + '</span><div class="job-chips">' + k.chip + '<span class="chip s">' + (o.source === 'phone' ? 'Phone order' : o.sample ? 'Sample' : 'From website') + '</span></div></div>' +
       '<div class="job-who"><b>' + esc(o.name) + '</b>' + (tel ? '<a href="tel:' + tel + '">' + esc(o.phone) + '</a>' : '<span class="s">No phone</span>') + '</div>' +
       '<div class="job-addr">' + ICON.pin + '<div><b>' + esc(addrLine(a)) + '</b><span>' + esc(a.city) + ', ' + esc(a.state) + ' ' + esc(a.zip) + '</span></div></div>' +
-      (o.notes ? '<p class="job-note">' + ICON.note + esc(o.notes) + '</p>' : '') +
+      (o.notes ? '<p class="job-note"><b>Note for driver:</b> ' + esc(o.notes) + '</p>' : '') +
       '<p class="job-bag"><span>' + esc(bag(o)) + '</span><b>' + money(o.total) + '</b></p>' +
       (o.deliveryFee ? '<p class="s paid">Customer was shown a ' + money(o.deliveryFee) + ' delivery fee at checkout.</p>' : '') +
       (lastCancel(s, o.no) ? '<p class="msg bad">The last driver was cancelled. Send a new one when ready.</p>' : '') +
@@ -128,10 +128,10 @@
     var smsBody = 'Hi ' + String(d.name || '').split(' ')[0] + ', your Paris Bánh Mì order is on the way.' + (d.trackingUrl ? ' Track it here: ' + d.trackingUrl : '');
     var eta = d.dropoffEta || d.pickupEta;
     return '<article class="card run">' +
-      '<div class="run-top"><div><div class="job-chips"><span class="chip ' + (d.sample ? 's">Sample run' : d.mode === 'live' ? 'r">Live' : 'a">Practice') + '</span>' + (d.orderNo ? '<span class="chip s">#' + d.orderNo + '</span>' : '') + '</div>' +
+      '<div class="run-top"><div><div class="job-chips"><span class="chip ' + (d.sample ? 's">Sample run' : d.mode === 'live' ? 'r">Live' : 'a">Test') + '</span>' + (d.orderNo ? '<span class="chip s">#' + d.orderNo + '</span>' : '') + '</div>' +
         '<p class="run-st">' + esc(LABEL[d.status] || d.status) + '</p></div>' +
-        (eta ? '<div class="eta"><span class="lbl">At the door</span><b>' + clock(d.dropoffEta || eta) + '</b><span>' + inMin(d.dropoffEta || eta) + '</span></div>' : '') + '</div>' +
-      '<p class="fromto"><span>Paris Bánh Mì, ' + STORE + '</span><i></i><span>' + esc(d.address) + '</span></p>' +
+        (eta ? '<div class="eta"><span class="lbl">Arrives</span><b>' + clock(d.dropoffEta || eta) + '</b><span>' + inMin(d.dropoffEta || eta) + '</span></div>' : '') + '</div>' +
+      '<p class="fromto"><b>To:</b> ' + esc(d.address) + '</p>' +
       routeBar(d) +
       '<div class="people">' +
         '<div class="who-box">' + (c.photo && /^https:\/\//.test(c.photo) ? '<img src="' + esc(c.photo) + '" alt="">' : '<span class="av' + (c.name ? '' : ' empty') + '">' + (c.name ? initials(c.name) : ICON.car) + '</span>') +
@@ -161,7 +161,7 @@
     var st = function (l, v, hot) { return '<div class="card stat' + (hot ? ' hot' : '') + '"><span class="lbl">' + l + '</span><span class="v' + (/^[A-Za-z]/.test(v) ? ' sm' : '') + '">' + v + '</span></div>'; };
     $('#dStats').innerHTML = st('Needs a driver', q.length, q.length > 0) + st('On the road', road.length) + st('Delivered today', done.length) + st('Avg. door time', avg == null ? 'None yet' : avg + ' min') + st('Uber fees today', money(fees));
     $('#qN').textContent = q.length; $('#rN').textContent = road.length; $('#doneN').textContent = done.length;
-    $('#syncLine').textContent = 'Synced from website' + (lastMode ? (lastMode === 'live' ? ', live' : ', practice') : '');
+    $('#syncLine').textContent = 'Synced with website orders' + (lastMode === 'live' ? '' : lastMode ? ', Uber test mode' : '');
 
     if (!(document.activeElement && $('#queue').contains(document.activeElement) && document.activeElement.tagName === 'INPUT')) {
       $('#queue').innerHTML = q.length ? q.map(function (o) { var h = jobCard(o, s); seenJob[o.no] = 1; return h; }).join('') :
@@ -177,7 +177,7 @@
     }).join('') : '<p class="none">Finished deliveries show here with their door time.</p>';
     $('#modeNote').textContent = lastMode === 'live'
       ? 'Live mode: sending a driver books a real Uber courier and charges the store the fee shown.'
-      : 'Prices come live from Uber Direct. In practice mode Uber plays a pretend driver, so nobody comes and nothing is charged.';
+      : 'Prices come live from Uber Direct. In test mode Uber simulates the driver; no courier is sent and nothing is charged.';
     var badge = document.getElementById('nDelivery'); if (badge) badge.textContent = window.PBMDL.badge(s) || '';
     q.forEach(function (o) { price(o); });
   }
@@ -256,7 +256,7 @@
       var total = Math.max(0, parseFloat($('#nTotal').value) || 0);
       s.orders.unshift({ no: s.seq, source: 'phone', type: 'delivery', name: name, phone: phone, address: address, notes: $('#nNote').value.trim(), slot: 'Delivery, ASAP', items: [{ id: 'PHONE', name: $('#nBag').value.trim() || 'Phone order', qty: 1, price: total }], total: total, status: 'making', startedAt: Date.now(), at: Date.now() });
     }
-    P.save(s); $('#dlNew').hidden = true; toast('On the board. Getting a price from Uber.');
+    P.save(s); $('#dlNew').hidden = true; toast('Delivery added. Requesting a price from Uber.');
   });
   $('#pinSave').addEventListener('click', function () { pin = $('#dlPin').value.trim(); try { sessionStorage.setItem('pbm.pin', pin); } catch (x) {} $('#pinRow').hidden = true; toast('PIN saved for this visit'); });
 
