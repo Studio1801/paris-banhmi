@@ -756,3 +756,15 @@ body.dragging,body.dragging *{cursor:grabbing!important}
 .howlist li{padding:4px 0}
 #p-delivery .viewbar .mini{margin-left:auto}
 .q-fig b{white-space:nowrap}
+
+/* problem report, texts */
+#issueBox{position:fixed;inset:0;z-index:300;background:rgba(40,20,26,.45);display:grid;place-items:center;padding:20px;overflow:auto}
+#issueBox[hidden]{display:none!important}
+.modal{width:min(560px,100%)}
+.modal .card{box-shadow:0 20px 60px rgba(40,20,26,.35)}
+.modal .lbl{display:block;margin:10px 0 8px}
+.modal .chips{margin-bottom:6px}
+.chips button[data-istype][aria-pressed=true]{background:var(--red);color:var(--cream)}
+.texts{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px}
+.texts .lbl{width:100%}
+#dSet .two{grid-template-columns:repeat(auto-fit,minmax(380px,1fr))}

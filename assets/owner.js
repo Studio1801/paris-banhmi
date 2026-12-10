@@ -344,7 +344,7 @@
     $('#trayList').innerHTML = s.trays.length ? s.trays.slice().sort(function (a, b) { return a.date < b.date ? -1 : 1; }).map(function (t) {
       var d = trayDate(t);
       return '<div class="row"><div><div class="t">' + DAYS[d.getDay()] + ' ' + MON[d.getMonth()] + ' ' + d.getDate() + ', ' + esc(t.time) + '  ·  ' + esc(t.name) + '</div><div class="s">' + esc(t.co || 'Office order') + ', ' + t.trays + ' trays for ' + t.heads + ', from ' + money(t.est) + (t.sample ? ', sample' : '') + '</div></div>' +
-        '<div class="acts"><span class="chip ' + ({ 'new': 'a">To confirm', confirmed: 'g">Confirmed', declined: 's">Declined' }[t.status] || 's">' + esc(t.status)) + '</span></div></div>';
+        '<div class="acts"><span class="chip ' + ({ 'new': 'a">To confirm', confirmed: 'g">Confirmed', declined: 's">Declined' }[t.status] || 's">' + esc(t.status)) + '</span>' + (t.status === 'confirmed' ? (t.deliveryNo ? '<span class="chip s">Delivery booked, #' + t.deliveryNo + '</span>' : '<button class="mini" type="button" data-traydl="' + s.trays.indexOf(t) + '">Schedule delivery</button>') : '') + '</div></div>';
     }).join('') : '<p class="none">No tray requests yet.</p>';
   }
   function addTrayForm() {
@@ -530,6 +530,7 @@
       if (s.trays[i]) { s.trays[i].status = t.hasAttribute('data-tray-ok') ? 'confirmed' : 'declined'; P.save(s); toast(t.hasAttribute('data-tray-ok') ? 'Tray order confirmed' : 'Request declined'); }
       return;
     }
+    if (t.hasAttribute('data-traydl')) { if (window.PBMDL_fromTray) window.PBMDL_fromTray(+t.getAttribute('data-traydl')); return; }
     if (t.hasAttribute('data-mcat')) { mCat = t.getAttribute('data-mcat'); renderMenu(P.load()); return; }
     if (t.hasAttribute('data-pv')) {
       document.querySelectorAll('[data-pv]').forEach(function (b) { b.setAttribute('aria-pressed', String(b === t)); });

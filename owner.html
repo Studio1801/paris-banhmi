@@ -110,6 +110,7 @@
           <label class="f"><span>What is in the bag</span><input id="nBag" autocomplete="off" placeholder="2 grilled pork, 1 taro milk tea"></label>
           <label class="f"><span>Order total</span><input id="nTotal" inputmode="decimal" autocomplete="off" placeholder="0.00"></label>
         </div>
+        <label class="f"><span>Deliver at (leave empty for as soon as possible)</span><input id="nWhen" type="datetime-local"></label>
         <label class="f"><span>Note for the driver</span><input id="nNote" maxlength="160" autocomplete="off" placeholder="Gate code, which door"></label>
         <button class="b b-red" type="submit" id="nSave">Add delivery</button>
         <p class="msg" id="nMsg" role="status"></p>
@@ -117,6 +118,11 @@
 
       <div class="sec-h top0"><h3>Needs a driver</h3><span class="cnt red" id="qN">0</span><span class="sync" id="syncLine">Synced with website orders</span></div>
       <div class="queue-grid" id="queue"></div>
+
+      <div id="laterBox" hidden>
+        <div class="sec-h"><h3>Scheduled</h3><span class="cnt" id="laterN">0</span></div>
+        <div class="card list" id="later"></div>
+      </div>
 
       <div class="sec-h"><h3>On the road</h3><span class="cnt" id="rN">0</span></div>
       <div class="card live">
@@ -246,6 +252,7 @@
   </main>
 </div>
 
+<div id="issueBox" hidden></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>

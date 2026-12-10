@@ -105,10 +105,35 @@
     return out;
   }
 
+  // Milliseconds for a Lincoln wall-clock time: ymd 'YYYY-MM-DD', minutes after midnight.
+  function lincolnTime(ymd, minutes) {
+    var p = ymd.split('-').map(Number), guess = Date.UTC(p[0], p[1] - 1, p[2], 0, minutes) + 6 * 36e5;
+    for (var i = 0; i < 2; i++) {
+      var f = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', hour12: false }).formatToParts(new Date(guess));
+      var g = {}; f.forEach(function (x) { g[x.type] = +x.value; });
+      var shown = Date.UTC(g.year, g.month - 1, g.day, g.hour % 24, g.minute), want = Date.UTC(p[0], p[1] - 1, p[2], 0, minutes);
+      guess += want - shown;
+    }
+    return guess;
+  }
+  function lincolnYmd(t) { var f = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago', year: 'numeric', month: '2-digit', day: '2-digit' }); return f.format(new Date(t)); }
+  // "Today 12:15 PM" or "Tomorrow 10:00 AM" to milliseconds
+  function slotTime(label) {
+    var m = /^(Today|Tomorrow) (\d{1,2}):(\d{2}) (AM|PM)$/.exec(String(label || '')); if (!m) return null;
+    var h = +m[2] % 12 + (m[4] === 'PM' ? 12 : 0), day = lincolnYmd(Date.now() + (m[1] === 'Tomorrow' ? 864e5 : 0));
+    return lincolnTime(day, h * 60 + +m[3]);
+  }
+  function dset(s) {
+    var d = (s && s.dsettings) || {};
+    return { auto: !!d.auto, tip: typeof d.tip === 'number' ? d.tip : 0, cap: typeof d.cap === 'number' ? d.cap : 15, photo: !!d.photo,
+      freeOver: typeof d.freeOver === 'number' ? d.freeOver : 0, zips: typeof d.zips === 'string' ? d.zips : '', maxFee: typeof d.maxFee === 'number' ? d.maxFee : 15,
+      maxMin: typeof d.maxMin === 'number' ? d.maxMin : 60, texts: d.texts !== false };
+  }
+
   window.PBM = {
     MENU: MENU, ITEMS: ITEMS, STOCK: STOCK, TRAY_PRICE: TRAY_PRICE,
     load: load, save: save, BASE: BASE, item: item, available: available, money: money,
-    slots: slots, fmt: fmt, nowParts: nowParts, HOURS: HOURS,
+    slots: slots, fmt: fmt, lincolnTime: lincolnTime, lincolnYmd: lincolnYmd, slotTime: slotTime, dset: dset, nowParts: nowParts, HOURS: HOURS,
     reset: function () { save(fresh()); },
     KEY: KEY
   };
