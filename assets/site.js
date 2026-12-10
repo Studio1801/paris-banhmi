@@ -28,11 +28,11 @@
           (codeIsReal ? '<span class="code" aria-hidden="true">' + it.id + '</span>' : '<span class="code" aria-hidden="true"></span>') +
           '<div><span class="nm">' + esc(it.name) + (out ? '<span class="flag">Sold out today</span>' : '') + '</span><span class="vi">' + esc(it.vi) + '</span>' + (it.desc ? '<span class="ds">' + esc(it.desc) + '</span>' : '') + '</div>' +
           '<span class="pr">' + P.money(it.price) + '</span>' +
-          '<button class="pill add" type="button" data-add="' + it.id + '" ' + (out ? 'disabled aria-disabled="true"' : '') + ' aria-label="Add ' + esc(it.name) + ' to ticket">Add</button>' +
+          '<button class="pill add" type="button" data-add="' + it.id + '" ' + (out ? 'disabled aria-disabled="true"' : '') + ' aria-label="Add ' + esc(it.name) + ' to ticket"><span>Add</span><i aria-hidden="true"></i></button>' +
           '</div>';
       }).join('');
       return '<section class="cat-block" id="c-' + c.cat + '" aria-label="' + esc(c.name) + '">' +
-        '<div class="cat-head"><div class="plaque" aria-hidden="true"><span class="plaque-small">Rue du</span><span class="plaque-name">' + esc(c.name) + '</span></div>' + (c.note ? '<p>' + esc(c.note) + '</p>' : '') + '</div>' + rows + '</section>';
+        '<div class="cat-head"><h3 class="cat-name">' + esc(c.name) + '</h3>' + (c.note ? '<p>' + esc(c.note) + '</p>' : '') + '</div>' + rows + '</section>';
     }).join('');
     spy();
   }
@@ -96,7 +96,7 @@
     cart = {}; keepCart(); renderTicket();
     $('#empty').hidden = true; $('#sum').hidden = true;
     var d = $('#done'); d.hidden = false;
-    d.innerHTML = '<p class="label">Sent to the counter</p><p class="tn">#' + order.no + '</p><p>Thanks, ' + esc(order.name) + '. Pickup ' + esc(order.slot) + '. We text you when it is ready.</p>' +
+    d.innerHTML = '<p class="label">Sent to the counter</p><p class="tn">No. ' + order.no + '</p><p>Thanks, ' + esc(order.name) + '. Pickup ' + esc(order.slot) + '. We text you when it is ready.</p>' +
       '<p><a class="textlink" href="owner.html" target="_blank" rel="noopener">See it arrive on the owner screen</a></p>';
     renderMenu();
   });
