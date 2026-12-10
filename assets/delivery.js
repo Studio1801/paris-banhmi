@@ -36,7 +36,7 @@
   // status light: red pulse = needs a driver, amber blink = finding a driver or booked, green = driver on the way, still = finished
   function light(x) {
     var c = x.problem && x.stage !== 'need' ? 'red still' : x.stage === 'need' ? 'red' + (Date.now() - x.t > 10 * M ? ' urgent' : '') : x.stage === 'later' ? 'amber slow' : x.stage === 'done' ? 'green still' : x.run && x.run.status === 'pending' ? 'amber' : 'green';
-    return '<span class="beacon ' + c + '" aria-hidden="true"><i></i><b></b></span>';
+    return '<span class="beacon ' + c + '" aria-hidden="true"><i></i><i class="i2"></i><b></b></span>';
   }
   function agoTxt(t) { var m = Math.round((Date.now() - t) / M); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : Math.floor(m / 60) + ' hr ago'; }
   var tips = {}, armedSend = null, dview = 'live', histRange = 'today';
