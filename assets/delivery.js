@@ -460,8 +460,19 @@
     var door = done.filter(function (d) { return d.history && d.history.delivered; });
     var avg = door.length ? Math.round(door.reduce(function (t, d) { return t + (d.history.delivered - d.at); }, 0) / door.length / M) : null;
     var fees = today.reduce(function (t, d) { return t + (d.status === 'canceled' || d.sample ? 0 : (d.feeCents || 0)); }, 0) / 100;
-    var st = function (l, v, hot) { return '<div class="card stat' + (hot ? ' hot' : '') + '"><span class="lbl">' + l + '</span><span class="v' + (/^[A-Za-z]/.test(v) ? ' sm' : '') + '">' + v + '</span></div>'; };
-    $('#dStats').innerHTML = st('Needs a driver', nowQ.length, nowQ.length > 0) + st('On the road', road.length) + st('Delivered today', done.length) + st('Avg. door time', avg == null ? 'None yet' : avg + ' min') + st('Uber fees today', money(fees));
+    var paidToday = today.reduce(function (t, d) { return t + (d.status === 'canceled' || d.sample ? 0 : (d.customerFee || 0)); }, 0);
+    var oldest = nowQ.slice().sort(function (a, b) { return a.at - b.at; })[0];
+    var nextEta = road.map(function (d) { return d.dropoffEta; }).filter(Boolean).sort()[0];
+    var lastDone = door.map(function (d) { return d.history.delivered; }).sort().pop();
+    var fastest = door.length ? Math.min.apply(null, door.map(function (d) { return Math.round((d.history.delivered - d.at) / M); })) : null;
+    var unit = function (n, u) { return n + '<small>' + u + '</small>'; };
+    var st = function (l, v, sub, hot) { return '<div class="stat' + (hot ? ' hot' : '') + '"><span class="lbl">' + (hot ? '<i class="pip"></i>' : '') + l + '</span><span class="v">' + v + '</span><span class="sub">' + sub + '</span></div>'; };
+    $('#dStats').innerHTML =
+      st('Needs a driver', nowQ.length, oldest ? esc(first(oldest.name)) + ' waiting ' + (Date.now() - oldest.at < M ? 'just now' : agoTxt(oldest.at).replace(' ago', '')) : 'Every order is sent', nowQ.length > 0) +
+      st('On the road', road.length, nextEta ? 'Next at the door ' + clock(nextEta) : 'No drivers out') +
+      st('Delivered today', done.length, lastDone ? 'Last one at ' + clock(lastDone) : 'None yet') +
+      st('Average door time', avg == null ? 'None' : unit(avg, 'min'), fastest != null && door.length > 1 ? 'Fastest ' + fastest + ' min' : 'From order to door') +
+      st('Uber fees today', money(fees), 'Customers paid ' + money(paidToday));
     $('#syncLine').textContent = 'Synced with website orders' + (lastMode === 'live' ? '' : lastMode ? ', Uber test mode' : '');
     var items = [], n = 0;
     q.forEach(function (o) {
