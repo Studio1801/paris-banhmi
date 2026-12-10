@@ -13,40 +13,94 @@
     if (img.complete && img.naturalWidth) ok(); else { img.addEventListener('load', ok); img.addEventListener('error', function () { box.classList.add('bad'); }); }
   });
 
-  /* menu board */
+  /* menu: favourites up top, then every category as photo cards */
+  var FAVS = [
+    { id: 'B2', tag: 'Most liked', line: 'Char-grilled pork, cold pickles, a crust that shatters.' },
+    { id: 'D1', tag: 'Signature', line: 'The house iced coffee milk with chewy pearls.' },
+    { id: 'P-DB', tag: 'Cold-day pick', line: 'Rare steak, brisket and meatballs in slow beef broth.' }
+  ];
+  var TAGS = { B2: 'Most liked', D1: 'Signature', D10: 'Signature' };
+  var query = '';
+  function img(id) { return 'assets/img/menu/' + id + '.webp'; }
+  function ctl(it, out) {
+    return '<div class="ctl">' +
+      '<button class="add" type="button" data-add="' + it.id + '" ' + (out ? 'disabled aria-disabled="true"' : '') + ' aria-label="Add ' + esc(it.name) + ' to your order"><i aria-hidden="true"></i></button>' +
+      '<span class="step" role="group" aria-label="' + esc(it.name) + ' quantity"><button type="button" data-q="' + it.id + '" data-d="-1" aria-label="One less ' + esc(it.name) + '">−</button><b>' + (cart[it.id] || 0) + '</b><button type="button" data-q="' + it.id + '" data-d="1" aria-label="One more ' + esc(it.name) + '">+</button></span>' +
+    '</div>';
+  }
+  function card(it, s) {
+    var out = P.available(s, it) <= 0, tag = TAGS[it.id];
+    var desc = (it.desc || '').replace(/ Number one most liked on the store’s DoorDash page\./, '');
+    return '<article class="mi' + (out ? ' out' : '') + (cart[it.id] ? ' in-cart' : '') + '" data-id="' + it.id + '" data-q="' + esc((it.name + ' ' + it.vi + ' ' + desc).toLowerCase()) + '">' +
+      '<figure class="mi-ph"><img src="' + img(it.id) + '" alt="' + esc(it.name) + '" loading="lazy" decoding="async"></figure>' +
+      '<div class="mi-t">' +
+        '<h4 class="nm">' + esc(it.name) + '</h4>' +
+        '<p class="vi">' + esc(it.vi) + '</p>' +
+        (desc ? '<p class="ds">' + esc(desc) + '</p>' : '') +
+        '<div class="mi-b"><span class="pr">' + P.money(it.price) + '</span>' + (tag ? '<span class="tag">' + tag + '</span>' : '') + (out ? '<span class="flag">Sold out today</span>' : '') + '</div>' +
+      '</div>' + ctl(it, out) +
+    '</article>';
+  }
+  function renderFavs(s) {
+    var box = $('#favs'); if (!box) return;
+    box.innerHTML = '<p class="favs-k">Lincoln favourites</p><div class="favs-row">' + FAVS.map(function (f, i) {
+      var it = P.item(f.id), out = P.available(s, it) <= 0;
+      return '<article class="fav' + (cart[it.id] ? ' in-cart' : '') + '" data-id="' + it.id + '" style="--i:' + i + '">' +
+        '<figure class="fav-ph"><img src="' + img(it.id) + '" alt="' + esc(it.name) + '" loading="lazy" decoding="async"><span class="fav-tag">' + f.tag + '</span></figure>' +
+        '<div class="fav-t"><h4>' + esc(it.name) + '</h4><p>' + esc(f.line) + '</p><div class="mi-b"><span class="pr">' + P.money(it.price) + '</span></div></div>' + ctl(it, out) +
+      '</article>';
+    }).join('') + '</div>';
+  }
   function renderMenu() {
     var s = P.load(), cats = $('#cats'), box = $('#items');
+    renderFavs(s);
     cats.innerHTML = P.MENU.map(function (c) {
       var n = P.ITEMS.filter(function (i) { return i.cat === c.cat; }).length;
-      return '<a href="#c-' + c.cat + '">' + esc(c.name) + '</a>';
+      return '<a href="#c-' + c.cat + '">' + esc(c.name) + '<span>' + n + '</span></a>';
     }).join('');
     box.innerHTML = P.MENU.map(function (c) {
-      var rows = P.ITEMS.filter(function (i) { return i.cat === c.cat; }).map(function (it) {
-        var left = P.available(s, it), out = left <= 0;
-        var codeIsReal = /^(B|K|D|M|S)\d/.test(it.id);
-        return '<div class="row' + (out ? ' out' : '') + (cart[it.id] ? ' in-cart' : '') + '" data-id="' + it.id + '">' +
-          '<span class="code" aria-hidden="true">' + (codeIsReal ? it.id : '') + '</span>' +
-          '<div class="txt"><span class="nm">' + esc(it.name) + (it.star ? '<span class="tag">Most liked</span>' : '') + (out ? '<span class="flag">Sold out today</span>' : '') + '</span>' +
-            '<span class="vi">' + esc(it.vi) + '</span>' + (it.desc ? '<span class="ds">' + esc(it.desc.replace(/ Number one most liked on the store’s DoorDash page\./, '')) + '</span>' : '') + '</div>' +
-          '<span class="pr">' + P.money(it.price) + '</span>' +
-          '<div class="ctl">' +
-            '<button class="add" type="button" data-add="' + it.id + '" ' + (out ? 'disabled aria-disabled="true"' : '') + ' aria-label="Add ' + esc(it.name) + ' to your order"><span>Add</span><i aria-hidden="true"></i></button>' +
-            '<span class="step" role="group" aria-label="' + esc(it.name) + ' quantity"><button type="button" data-q="' + it.id + '" data-d="-1" aria-label="One less">−</button><b>' + (cart[it.id] || 0) + '</b><button type="button" data-q="' + it.id + '" data-d="1" aria-label="One more">+</button></span>' +
-          '</div>' +
-          '</div>';
-      }).join('');
-      var i = P.MENU.indexOf(c) + 1;
+      var cards = P.ITEMS.filter(function (i) { return i.cat === c.cat; }).map(function (it) { return card(it, s); }).join('');
       return '<section class="cat-block" id="c-' + c.cat + '" aria-label="' + esc(c.name) + '">' +
-        '<header class="cat-side"><span class="cat-no">' + (i < 10 ? '0' : '') + i + '</span><h3 class="cat-name">' + esc(c.name) + '</h3>' + (c.note ? '<p>' + esc(c.note) + '</p>' : '') +
-        '<figure class="cat-ph" aria-hidden="true"><img src="assets/img/cat-' + c.cat + '.webp" alt="" loading="lazy" decoding="async"></figure></header>' +
-        '<div class="cat-rows">' + rows + '</div></section>';
-    }).join('');
+        '<header class="cat-head"><h3 class="cat-name">' + esc(c.name) + '</h3>' + (c.note ? '<p>' + esc(c.note) + '</p>' : '') + '</header>' +
+        '<div class="mgrid">' + cards + '</div></section>';
+    }).join('') + '<p class="nomatch" id="nomatch" hidden>Nothing matches that. Try “pork”, “tea” or “phở”.</p>';
+    filter();
     spy();
+  }
+  function fold(t) { return t.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd'); }
+  function filter() {
+    var q = fold(query.trim().toLowerCase()), any = false;
+    document.querySelectorAll('#items .cat-block').forEach(function (b) {
+      var shown = 0;
+      b.querySelectorAll('.mi').forEach(function (m) { var hit = !q || fold(m.getAttribute('data-q')).indexOf(q) > -1; m.hidden = !hit; if (hit) shown++; });
+      b.hidden = !shown; if (shown) any = true;
+    });
+    var nm = $('#nomatch'); if (nm) nm.hidden = any;
+    var fv = $('#favs'); if (fv) fv.hidden = !!q;
+  }
+  var ms = $('#msearch');
+  if (ms) ms.addEventListener('input', function () { query = ms.value; filter(); });
+
+  /* the photo flies to the order bar when something is added */
+  function fly(from) {
+    var bar = $('#ticketBar'); if (!from || !bar || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var r = from.getBoundingClientRect(), t = bar.getBoundingClientRect();
+    var g = document.createElement('img'); g.src = from.currentSrc || from.src; g.className = 'flyer';
+    var sz = Math.min(r.width, 120);
+    g.style.cssText = 'left:' + (r.left + r.width / 2 - sz / 2) + 'px;top:' + (r.top + r.height / 2 - sz / 2) + 'px;width:' + sz + 'px;height:' + sz + 'px';
+    document.body.appendChild(g);
+    var tx = (t.left + 30) - (r.left + r.width / 2), ty = (t.top + t.height / 2) - (r.top + r.height / 2);
+    var an = g.animate([
+      { transform: 'translate(0,0) scale(1)', opacity: 1 },
+      { transform: 'translate(' + tx * .5 + 'px,' + (ty * .5 - 120) + 'px) scale(.6)', opacity: 1, offset: .5 },
+      { transform: 'translate(' + tx + 'px,' + ty + 'px) scale(.18)', opacity: .2 }
+    ], { duration: 720, easing: 'cubic-bezier(.5,0,.2,1)' });
+    an.onfinish = function () { g.remove(); };
   }
 
   document.addEventListener('click', function (e) {
     var a = e.target.closest('[data-add]');
-    if (a) { add(a.getAttribute('data-add'), 1); return; }
+    if (a) { var had = count(); add(a.getAttribute('data-add'), 1); var c = a.closest('.mi,.fav'); if (c && count() > had) setTimeout(function () { fly(c.querySelector('img')); }, had ? 0 : 380); return; }
     var q = e.target.closest('[data-q]');
     if (q) { add(q.getAttribute('data-q'), parseInt(q.getAttribute('data-d'), 10)); }
   });
@@ -85,13 +139,14 @@
     $('#barCount').textContent = n;
     $('#barTotal').textContent = n ? P.money(total()) : '';
     wrap.classList.toggle('has', n > 0 || !$('#done').hidden);
-    Array.prototype.forEach.call(document.querySelectorAll('#items .row'), function (r) {
+    Array.prototype.forEach.call(document.querySelectorAll('.mi,.fav'), function (r) {
       var q = cart[r.getAttribute('data-id')] || 0; r.classList.toggle('in-cart', q > 0); var b = r.querySelector('.step b'); if (b) b.textContent = q;
     });
   }
 
   function fillSlots() {
     var sel = $('#slot'), sl = P.slots();
+    var pl = $('#pickupLine'); if (pl && sl.length) pl.textContent = 'Earliest pickup ' + sl[0].label.replace(/^Today /, 'today, ').replace(/^Tomorrow /, 'tomorrow, ');
     sel.innerHTML = sl.map(function (x) { return '<option>' + x.label + '</option>'; }).join('');
   }
 
@@ -134,7 +189,10 @@
     io = new IntersectionObserver(function (es) {
       es.forEach(function (en) {
         if (en.isIntersecting) {
-          document.querySelectorAll('.cats a').forEach(function (a) { a.classList.toggle('on', a.getAttribute('href') === '#' + en.target.id); });
+          document.querySelectorAll('.cats a').forEach(function (a) {
+            var on = a.getAttribute('href') === '#' + en.target.id; a.classList.toggle('on', on);
+            if (on) { var c = a.parentNode; c.scrollTo({ left: a.offsetLeft - c.clientWidth / 2 + a.offsetWidth / 2, behavior: 'smooth' }); }
+          });
         }
       });
     }, { rootMargin: '-30% 0px -60% 0px' });
