@@ -11,41 +11,37 @@
 <meta property="og:image" content="https://images.squarespace-cdn.com/content/v1/6aadbc1f047f6c06495e6b21/97d5b9b3-c791-48b4-ba5d-2bca6cd94b03/ParisBanhMiRestaurant_image.jpg?format=1500w">
 <link rel="icon" href="https://images.squarespace-cdn.com/content/v1/6aadbc1f047f6c06495e6b21/494f2d9a-bf83-4a7b-ba03-4f45711fdffc/44250_Logo.png?format=100w">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400&family=Azeret+Mono:wght@400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Be+Vietnam+Pro:wght@300;400&family=Azeret+Mono:wght@400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/show.css">
+<link rel="preload" as="image" href="assets/img/grilled-pork.webp">
 </head>
 <body>
 <a class="skip" href="#menu">Skip to the menu</a>
 
-<header class="top">
-  <a class="mark" href="#top" aria-label="Paris Bánh Mì Lincoln, top of page">
-    <img src="https://images.squarespace-cdn.com/content/v1/6aadbc1f047f6c06495e6b21/494f2d9a-bf83-4a7b-ba03-4f45711fdffc/44250_Logo.png?format=300w" alt="" width="40" height="40">
-    <span>Paris Bánh Mì <i>Lincoln</i></span>
-  </a>
-  <nav class="links" aria-label="Main">
-    <a href="#menu">Menu</a><a href="#trays">Office trays</a><a href="#visit">Visit</a>
-  </nav>
-  <a class="pill pill-order" href="#menu">Order pickup</a>
-</header>
-
 <main id="top">
-  <!-- HERO: edge to edge type, plaque pinned top right -->
-  <section class="hero">
-    <div class="plaque hero-plaque" aria-hidden="true">
-      <span class="plaque-num">1701</span>
-      <span class="plaque-small">Rue</span>
-      <span class="plaque-name">Pine Lake</span>
-      <span class="plaque-small">Lincoln, Nebraska</span>
+  <!-- SHOWCASE: colour panels that slide; Reveal opens the dish up -->
+  <section class="show" aria-label="Signature dishes">
+    <div class="show-bar">
+      <a class="mk" href="#top" aria-label="Paris Bánh Mì Lincoln, top of page">
+        <img src="https://images.squarespace-cdn.com/content/v1/6aadbc1f047f6c06495e6b21/494f2d9a-bf83-4a7b-ba03-4f45711fdffc/44250_Logo.png?format=300w" alt="" width="30" height="30">
+        <span>Paris Bánh Mì · Lincoln</span>
+      </a>
+      <nav aria-label="Main"><a href="#menu">Menu</a><a href="#trays">Office trays</a><a href="#visit">Visit</a></nav>
+      <a class="go-order" href="#menu">Order pickup</a>
     </div>
-    <h1 class="hero-type"><span class="ht-1">Bánh mì</span><span class="ht-2">at 16th and Pine Lake.</span></h1>
-    <div class="hero-foot">
-      <p>Crackly baguette, bright pickles, a cold milk tea. Order ahead, pick a time, and it is waiting at the counter when you walk in.</p>
-      <div class="hero-act"><a class="pill pill-order" href="#menu">Start a pickup order</a><a class="textlink" href="#trays">Feeding the office?</a></div>
+    <div class="stage" id="stage" tabindex="0" aria-roledescription="carousel" aria-label="Signature dishes. Use the left and right arrow keys to browse.">
+      <button class="chip chip-x" id="showX" type="button" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+      <div class="dots" id="dots"></div>
+      <p class="wm" aria-hidden="true">Paris Bánh Mì</p>
+      <div class="chips">
+        <a class="chip" href="tel:+15313506021" aria-label="Call (531) 350-6021"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.5l2.5 3-1.3 1.6a8 8 0 004.7 4.7l1.6-1.3 3 2.5-1.6 2.3C7.6 14 2 8.4 1.7 3.1z" fill="currentColor"/></svg></a>
+        <a class="chip" href="https://www.google.com/maps/search/?api=1&amp;query=Paris+Banh+Mi+1701+Pine+Lake+Rd+Suite+7+Lincoln+NE+68512" target="_blank" rel="noopener" aria-label="Directions"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1a5 5 0 015 5c0 3.6-5 9-5 9S3 9.6 3 6a5 5 0 015-5zm0 3a2 2 0 100 4 2 2 0 000-4z" fill="currentColor"/></svg></a>
+        <a class="chip" href="https://www.facebook.com/parisbanhmi.lincoln/" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.3 15V8.6h2.1l.3-2.5H9.3V4.6c0-.7.2-1.2 1.2-1.2h1.3V1.2A17 17 0 009.9 1C8 1 6.7 2.2 6.7 4.3v1.8H4.6v2.5h2.1V15z" fill="currentColor"/></svg></a>
+      </div>
+      <a class="chip chip-menu" href="#menu" aria-label="Go to the menu"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4.5h10M3 8h10M3 11.5h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a>
     </div>
-    <figure class="hero-photo sk">
-      <img src="https://images.squarespace-cdn.com/content/v1/6aadbc1f047f6c06495e6b21/97d5b9b3-c791-48b4-ba5d-2bca6cd94b03/ParisBanhMiRestaurant_image.jpg?format=2500w" alt="A Paris Bánh Mì sandwich with an iced drink on a wooden tray" fetchpriority="high">
-      <figcaption class="stub"><b>B2</b><span>Grilled pork</span><span>No. 1 most liked</span></figcaption>
-    </figure>
+    <p class="sr" id="showLive" aria-live="polite" style="position:absolute;left:-9999px"></p>
   </section>
 
   <!-- MENU BOARD: three panel, categories / items / ticket -->
@@ -158,6 +154,7 @@
 
 <script src="assets/store.js"></script>
 <script src="assets/site.js"></script>
+<script src="assets/show.js"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Restaurant","name":"Paris Bánh Mì Lincoln","servesCuisine":["Vietnamese","Bakery"],"telephone":"+1-531-350-6021","address":{"@type":"PostalAddress","streetAddress":"1701 Pine Lake Rd, Suite 7","addressLocality":"Lincoln","addressRegion":"NE","postalCode":"68512","addressCountry":"US"},"openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],"opens":"10:00","closes":"20:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":"Sunday","opens":"10:00","closes":"18:00"}],"sameAs":["https://www.facebook.com/parisbanhmi.lincoln/"]}</script>
 </body>
 </html>
