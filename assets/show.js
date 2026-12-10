@@ -1,101 +1,96 @@
-/* Homepage showcase. Panels slide left and right; "Reveal" floods the active
-   panel, splits the dish open and drops in a receipt with the real menu price. */
+/* Homepage showcase. Panels slide left and right as you scroll; opening a dish
+   takes over the stage, springs it apart layer by layer and labels each part. */
 (function () {
   var P = window.PBM, stage = document.getElementById('stage');
   if (!stage || !P) return;
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  var SANDWICH = ['Crackly baguette', 'Pickled daikon & carrot', 'Cucumber', 'Cilantro', 'Jalapeño', 'Mayo'];
   var PANELS = [
     { key: 'hero', hero: true, title: 'Paris bread.|Saigon filling.', bg: '#EF4124', ink: '#FFF4E6' },
-    { key: 'grilled-pork', ar: 1.462, item: 'B2', title: 'Grilled pork|bánh mì', bg: '#F6E7D2', ink: '#28141A', 
-      stamp: 'Most liked in Lincoln · ', head: 'The build', lines: ['Char-grilled pork'].concat(SANDWICH),
+    { key: 'grilled-pork', ar: 1.462, item: 'B2', title: 'Grilled pork|bánh mì', bg: '#F6E7D2', ink: '#28141A',
       say: 'Char-grilled pork, cold pickles and a crust that shatters. The one Lincoln orders most.' },
-    { key: 'bulgogi', ar: 1.461, item: 'B10', title: 'Korean beef|bulgogi', bg: '#E9A552', ink: '#28141A', 
-      stamp: 'Seoul by way of Saigon · ', head: 'The build', lines: ['Sweet soy beef'].concat(SANDWICH),
+    { key: 'bulgogi', ar: 1.461, item: 'B10', title: 'Korean beef|bulgogi', bg: '#E9A552', ink: '#28141A',
       say: 'Sweet soy beef, bright pickles, fresh herbs. Seoul by way of Saigon.' },
-    { key: 'milk-tea', ar: .898, item: 'M1', title: 'Milk tea|& boba', bg: '#D7B394', ink: '#28141A', 
-      stamp: 'Shaken at the counter · ', head: 'The drinks', drinks: ['M1', 'M4', 'D1', 'D10', 'S5', 'S6'],
+    { key: 'milk-tea', ar: .898, item: 'M1', title: 'Milk tea|& boba', bg: '#D7B394', ink: '#28141A',
+      drinks: ['M1', 'M4', 'D1', 'D10', 'S5', 'S6'],
       say: 'Milk tea, taro, matcha and fruit teas, made at the counter. Add a bánh mì and lunch is done.',
       sub: { href: '#c-drinks', text: 'See every drink' }, act: 'Add a milk tea' },
-    { key: 'tray', ar: 1.553, title: 'Office|trays', bg: '#C8976A', ink: '#28141A', 
-      stamp: 'Buy five get one free · ', head: 'The tray', lines: ['Six bánh mì per tray', 'Buy five, the sixth is free', 'Mix the fillings', 'The counter confirms by phone'],
+    { key: 'tray', ar: 1.553, title: 'Office|trays', bg: '#C8976A', ink: '#28141A',
       price: 'From ' + P.money(P.TRAY_PRICE), say: 'Lunch for the whole floor. Tell us the headcount and the time.',
       link: { href: '#trays', text: 'Plan a tray' } }
   ];
   // Layers cut from each 'opened up' photo, bottom to top. dx/dy (% of the dish box) and r/s/o
   // describe where each layer sits when the dish is closed; on Reveal they spring apart to 0.
   var LAYERS = {"grilled-pork":[{"dx":2.9,"dy":25.09,"r":-5,"d":80,"f":"grilled-pork-Ltop.webp"},{"dx":1.1,"dy":13.69,"r":-2,"d":170,"f":"grilled-pork-Lherb.webp"},{"dx":0.72,"dy":3.53,"r":2,"d":230,"f":"grilled-pork-Lpick.webp"},{"dx":-0.78,"dy":-5.46,"r":-1.5,"d":280,"f":"grilled-pork-Lmeat.webp"},{"dx":-1.83,"dy":-13.74,"r":1.5,"d":300,"f":"grilled-pork-Lcuc.webp"},{"dx":-2.11,"dy":-23.1,"r":3,"d":120,"f":"grilled-pork-Lbot.webp"}],"bulgogi":[{"dx":3.65,"dy":24.28,"r":-5,"d":80,"f":"bulgogi-Ltop.webp"},{"dx":1.24,"dy":13.35,"r":-2,"d":170,"f":"bulgogi-Lherb.webp"},{"dx":0.34,"dy":4.03,"r":2,"d":230,"f":"bulgogi-Lpick.webp"},{"dx":-0.45,"dy":-5.25,"r":-1.5,"d":280,"f":"bulgogi-Lmeat.webp"},{"dx":-1.96,"dy":-13.9,"r":1.5,"d":300,"f":"bulgogi-Lcuc.webp"},{"dx":-2.83,"dy":-22.51,"r":3,"d":120,"f":"bulgogi-Lbot.webp"}],"milk-tea":[{"dx":0,"dy":0,"r":0,"d":0,"f":"milk-tea-Lcup.webp"},{"dx":-0.61,"dy":13.0,"r":0,"d":200,"s":0.35,"o":0,"f":"milk-tea-Lfloat.webp"},{"dx":-0.04,"dy":34.13,"r":6,"d":140,"f":"milk-tea-Lstraw.webp"},{"dx":-0.19,"dy":38.38,"r":0,"d":60,"f":"milk-tea-Llid.webp"}],"tray":[{"dx":0,"dy":0,"r":0,"d":0,"f":"tray-Ltray.webp"},{"dx":22.6,"dy":30.87,"r":15.0,"d":80,"s":0.8,"o":0,"f":"tray-Ls0.webp"},{"dx":13.42,"dy":38.6,"r":9.0,"d":140,"s":0.8,"o":0,"f":"tray-Ls1.webp"},{"dx":4.89,"dy":47.18,"r":3.0,"d":200,"s":0.8,"o":0,"f":"tray-Ls2.webp"},{"dx":-6.55,"dy":44.93,"r":-3.0,"d":260,"s":0.8,"o":0,"f":"tray-Ls3.webp"},{"dx":-15.45,"dy":39.57,"r":-9.0,"d":320,"s":0.8,"o":0,"f":"tray-Ls4.webp"},{"dx":-24.04,"dy":31.4,"r":-15.0,"d":380,"s":0.8,"o":0,"f":"tray-Ls5.webp"}]};
+  // Exploded-view callouts: where each layer sits once it has sprung open (% of the dish box)
+  var CALLOUTS = {"grilled-pork": [{"f": "Ltop", "s": "l", "x": 23.4, "y": 14.2, "t": "Crackly baguette"}, {"f": "Lherb", "s": "r", "x": 64.7, "y": 30.3, "t": "Cilantro & jalapeño"}, {"f": "Lpick", "s": "l", "x": 33.0, "y": 44.3, "t": "Pickled daikon & carrot"}, {"f": "Lmeat", "s": "r", "x": 66.8, "y": 57.0, "t": "Char-grilled pork"}, {"f": "Lcuc", "s": "l", "x": 38.2, "y": 68.3, "t": "Cool cucumber"}, {"f": "Lbot", "s": "r", "x": 71.1, "y": 81.7, "t": "Mayo on the base"}], "bulgogi": [{"f": "Ltop", "s": "l", "x": 25.0, "y": 15.6, "t": "Crackly baguette"}, {"f": "Lherb", "s": "r", "x": 62.4, "y": 31.0, "t": "Cilantro & jalapeño"}, {"f": "Lpick", "s": "l", "x": 37.0, "y": 44.0, "t": "Pickled daikon & carrot"}, {"f": "Lmeat", "s": "r", "x": 61.7, "y": 57.0, "t": "Sweet soy beef"}, {"f": "Lcuc", "s": "l", "x": 42.7, "y": 69.2, "t": "Cool cucumber"}, {"f": "Lbot", "s": "r", "x": 65.7, "y": 81.4, "t": "Mayo on the base"}], "milk-tea": [{"f": "Llid", "s": "l", "x": 33.2, "y": 10.0, "t": "Domed lid"}, {"f": "Lstraw", "s": "r", "x": 45.8, "y": 29.5, "t": "Wide straw, for the pearls"}, {"f": "Lfloat", "s": "l", "x": 33.0, "y": 39.3, "t": "Tapioca pearls & ice"}, {"f": "Lcup", "s": "r", "x": 53.2, "y": 71.6, "t": "Milk tea, made at the counter"}], "tray": [{"f": "Ls0", "s": "l", "x": 6.0, "y": 41.7, "t": "Six bánh mì to a tray"}, {"f": "Ls5", "s": "r", "x": 90.3, "y": 41.3, "t": "Mix any fillings"}, {"f": "Ltray", "s": "r", "x": 76.1, "y": 71.2, "t": "Buy five, the sixth is free"}]};
   var n = PANELS.length, active = 0, open = false, timer = null, touched = false;
-  var today = new Date(), d2 = function (x) { return (x < 10 ? '0' : '') + x; };
-  var dateStr = d2(today.getMonth() + 1) + '/' + d2(today.getDate()) + '/' + today.getFullYear();
+  var d2 = function (x) { return (x < 10 ? '0' : '') + x; };
 
   function letters(text, from) {
     var i = from || 0;
     return text.split('|').map(function (line) {
       return line.split(' ').map(function (w) {
-        return '<span class="w">' + Array.from(w).map(function (ch) { return '<span class="c" style="--i:' + (i++) + '">' + ch + '</span>'; }).join('') + '</span>';
+        return '<span class="w">' + Array.from(w.normalize('NFC')).map(function (ch) { return '<span class="c" style="--i:' + (i++) + '">' + ch + '</span>'; }).join('') + '</span>';
       }).join(' ');
     }).join('<br>');
   }
   function plain(t) { return t.replace('|', ' '); }
 
-  function scallop() {
-    var d = '', i, steps = 240;
-    for (i = 0; i <= steps; i++) {
-      var t = i / steps * Math.PI * 2, r = 86 + 6 * Math.sin(t * 11);
-      d += (i ? 'L' : 'M') + (100 + r * Math.cos(t)).toFixed(1) + ' ' + (100 + r * Math.sin(t)).toFixed(1);
-    }
-    return d + 'Z';
+  function openLine() {
+    if (!P.nowParts) return '';
+    var t = P.nowParts(), h = P.HOURS[t.day], f = function (m) { return P.fmt(m).replace(':00', ''); };
+    if (t.min >= h[0] * 60 && t.min < h[1] * 60) return '<i class="on"></i>Open now, until ' + f(h[1] * 60);
+    return '<i></i>Closed now, opens ' + f(P.HOURS[t.min >= h[1] * 60 ? (t.day + 1) % 7 : t.day][0] * 60);
   }
   function heroHTML(p, idx) {
     return '<article class="pnl pnl-hero" id="pnl-hero" style="--bg:' + p.bg + ';--ink2:' + p.ink + '" aria-roledescription="slide" aria-label="' + (idx + 1) + ' of ' + n + ': Paris Bánh Mì Lincoln">' +
       '<div class="pin">' +
-        '<p class="kick">Bánh mì · Boba · Coffee · Bakery &nbsp;—&nbsp; Lincoln, Nebraska</p>' +
+        '<p class="hero-kick"><span>Bánh mì, boba, coffee &amp; bakery</span></p>' +
         '<h1 class="ttl hero-ttl">' + letters(p.title) + '</h1>' +
-        '<div class="hero-acts"><a class="hx hx-dark" href="#menu">Explore the menu</a><a class="hx hx-light" href="#menu">Order pickup</a></div>' +
-        '<div class="hero-badge" aria-hidden="true"><svg viewBox="0 0 200 200"><defs><path id="hbRing" d="M100,100 m-64,0 a64,64 0 1,1 128,0 a64,64 0 1,1 -128,0"/></defs>' +
-          '<path class="hb-sc" d="' + scallop() + '"/><g class="hb-rg"><text class="hb-ring"><textPath href="#hbRing" textLength="398" lengthAdjust="spacing">1701 Pine Lake Rd · Lincoln NE ·</textPath></text></g>' +
-          '<text class="hb-amp" x="100" y="127" text-anchor="middle">&amp;</text></svg></div>' +
-        '<p class="hero-next" aria-hidden="true">Scroll to meet the signatures <i>→</i></p>' +
+        '<div class="hero-acts"><a class="btn btn-solid" href="#menu"><span>Order pickup</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></a><a class="btn-line" href="#menu">See the menu</a></div>' +
+        '<p class="hero-foot"><span>1701 Pine Lake Rd, Lincoln</span><span class="hero-open">' + openLine() + '</span></p>' +
       '</div>' +
       '<button class="go" type="button" tabindex="-1" aria-label="Back to the start"></button>' +
     '</article>';
   }
 
+  function calloutsHTML(key) {
+    var ly = {}; (LAYERS[key] || []).forEach(function (l) { ly[l.f.replace(key + '-', '').replace('.webp', '')] = l.d; });
+    return '<div class="cos" aria-hidden="true">' + (CALLOUTS[key] || []).map(function (c, i) {
+      var lbl = '<span class="co-t"><span><b>' + d2(i + 1) + '</b>' + c.t + '</span></span>';
+      return '<span class="co co-' + c.s + '" style="--x:' + c.x + '%;--y:' + c.y + '%;--cd:' + ((ly[c.f] || 0) + 820) + 'ms">' +
+        (c.s === 'l' ? lbl + '<i class="co-ln"></i><i class="co-dot"></i>' : '<i class="co-dot"></i><i class="co-ln"></i>' + lbl) + '</span>';
+    }).join('') + '</div>';
+  }
+
   function panelHTML(p, idx) {
     if (p.hero) return heroHTML(p, idx);
     var it = p.item ? P.item(p.item) : null;
-    var rows = p.drinks
-      ? p.drinks.map(function (id) { var d = P.item(id); return '<li><span>' + d.name + '</span><span>' + P.money(d.price) + '</span></li>'; }).join('')
-      : p.lines.map(function (l) { return '<li><span>' + l + '</span></li>'; }).join('');
     var price = p.price || (it ? P.money(it.price) : '');
+    if (p.drinks) price = 'From ' + P.money(8.04);
     var action = p.link
-      ? '<a class="act" href="' + p.link.href + '" data-close>' + p.link.text + '</a>'
-      : '<button class="act" type="button" data-add="' + p.item + '" data-added>' + (p.act || 'Add to ticket') + '</button>';
-    var stampTxt = p.stamp;
-    return '<article class="pnl" id="pnl-' + p.key + '" style="--bg:' + p.bg + ';--ink2:' + p.ink + '' + (p.hi ? ';--hi:' + p.hi : '') + '" aria-roledescription="slide" aria-label="' + (idx + 1) + ' of ' + n + ': ' + plain(p.title) + '">' +
+      ? '<a class="btn btn-solid act" href="' + p.link.href + '" data-close><span>' + p.link.text + '</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></a>'
+      : '<button class="btn btn-solid act" type="button" data-add="' + p.item + '" data-added><span>' + (p.act || 'Add to order') + '</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M2 8h12"/></svg></button>';
+    var verb = p.drinks ? 'Open the cup' : p.key === 'tray' ? 'Unpack the tray' : 'See inside';
+    var meta = p.drinks ? 'Milk tea &amp; boba, from ' + P.money(8.04) : p.key === 'tray' ? 'Six to a tray, from ' + P.money(P.TRAY_PRICE) : 'No. ' + it.id + '<span class="sep"></span>' + P.money(it.price);
+    return '<article class="pnl" id="pnl-' + p.key + '" style="--bg:' + p.bg + ';--ink2:' + p.ink + '" aria-roledescription="slide" aria-label="' + (idx + 1) + ' of ' + n + ': ' + plain(p.title) + '">' +
       '<div class="pin">' +
         '<h2 class="ttl">' + letters(p.title) + '</h2>' +
-        '<p class="kick">' + (it && !p.drinks ? it.id + ' &nbsp;·&nbsp; ' + P.money(it.price) : p.drinks ? 'From ' + P.money(8.04) : 'Buy five, get one') + '</p>' +
-        '<div class="dish" style="--ar:' + p.ar + '"><div class="drop"><div class="bob">' +
+        '<p class="kick">' + meta + '</p>' +
+        '<div class="dish" data-dish style="--ar:' + p.ar + '"><div class="drop"><div class="bob">' +
           '<img class="ph ph-w" src="assets/img/' + p.key + '-w.webp" alt="' + plain(p.title) + '" decoding="async"' + (idx ? ' loading="lazy"' : '') + '>' +
           '<div class="lys" aria-hidden="true">' + (LAYERS[p.key] || []).map(function (l) {
             return '<img class="ly" src="assets/img/' + l.f + '" alt="" decoding="async" loading="lazy" style="--dx:' + l.dx + '%;--dy:' + l.dy + '%;--r:' + l.r + 'deg;--d:' + l.d + 'ms;--s:' + (l.s || 1) + ';--o:' + (l.o === 0 ? 0 : 1) + '">';
           }).join('') + '</div>' +
-        '</div></div><span class="shd"></span></div>' +
-        '<button class="rv-btn" type="button" data-reveal>Reveal the ' + (p.drinks ? 'drinks' : p.key === 'tray' ? 'tray' : 'filling') + '</button>' +
+        '</div></div><span class="shd"></span>' + calloutsHTML(p.key) + '</div>' +
+        '<button class="rv-btn" type="button" data-reveal><i aria-hidden="true"></i><span>' + verb + '</span></button>' +
         '<div class="rv" aria-hidden="true">' +
-          '<p class="big" aria-hidden="true">' + letters(p.title) + '</p>' +
-          '<div class="rv-in">' +
-            '<div class="rcpt"><h3>' + p.head + '</h3><div class="meta"><span>' + dateStr + '</span><span>' + (p.item && !p.drinks ? 'No. ' + p.item : 'Lincoln NE') + '</span></div>' +
-              '<ul>' + rows + '</ul>' +
-              '<div class="tot"><span>' + (p.drinks ? 'From' : 'Total') + '</span><span>' + (p.drinks ? P.money(8.04) : price.replace('From ', '')) + '</span></div>' +
-              '<p class="fine">Pickup at 1701 Pine Lake Rd, Suite 7</p></div>' +
-            '<div class="side">' +
-              '<svg class="stamp" viewBox="0 0 100 100" aria-hidden="true"><defs><path id="sp-' + p.key + '" d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0"/></defs><circle cx="50" cy="50" r="28" fill="currentColor"/><text><textPath href="#sp-' + p.key + '" textLength="236" lengthAdjust="spacing">' + stampTxt + '</textPath></text><g transform="rotate(-24 50 50)" fill="none" stroke="var(--chip)" stroke-width="2.4" stroke-linecap="round"><rect x="34" y="44" width="32" height="12" rx="6"/><path d="M42 47l3 6M50 47l3 6M58 47l3 6"/></g></svg>' +
-              '<p>' + p.say + '</p><p class="px">' + price + '</p>' + action +
-              (p.sub ? '<a class="sub" href="' + p.sub.href + '" data-close>' + p.sub.text + '</a>' : '<a class="sub" href="#menu" data-close>See the whole menu</a>') +
+          '<div class="rfoot">' +
+            '<p class="say">' + p.say + '</p>' +
+            '<ol class="parts">' + (CALLOUTS[p.key] || []).map(function (c) { return '<li>' + c.t + '</li>'; }).join('') + '</ol>' +
+            '<div class="buy"><p class="px">' + price + '</p>' + action +
+              (p.sub ? '<a class="sub" href="' + p.sub.href + '" data-close>' + p.sub.text + '</a>' : '<a class="sub" href="#menu" data-close>Full menu</a>') +
             '</div>' +
           '</div>' +
         '</div>' +
@@ -107,12 +102,10 @@
   stage.insertAdjacentHTML('afterbegin', PANELS.map(panelHTML).join(''));
   var els = Array.prototype.slice.call(stage.querySelectorAll('.pnl'));
   var dots = document.getElementById('dots'), live = document.getElementById('showLive');
-  dots.innerHTML = PANELS.map(function (p, i) { return '<button type="button" aria-label="Show ' + plain(p.title) + '"></button>'; }).join('');
+  dots.innerHTML = PANELS.map(function (p, i) { return '<button type="button" aria-label="Show ' + plain(p.title) + '"><i></i></button>'; }).join('');
   var dotEls = Array.prototype.slice.call(dots.children);
-
-  // panel counter, 01 / 04
-  var count = document.getElementById('showCount');
-  function setCount() { if (count) count.innerHTML = '<b>' + d2(active + 1) + '</b> / ' + d2(n); }
+  // progress: one hairline per panel, filled by the scroll itself rather than by a click
+  function setProg(q) { dotEls.forEach(function (d, i) { d.style.setProperty('--f', Math.max(0, Math.min(1, q - i + 1)).toFixed(3)); }); }
 
   /* geometry: offset 0 is the wide centre panel, -1 and +1 are slivers, the rest wait off screen */
   function sideW() { return parseFloat(getComputedStyle(stage.parentNode).getPropertyValue('--side')) || 21; }
@@ -159,7 +152,6 @@
     });
     dotEls.forEach(function (d, i) { d.setAttribute('aria-current', i === active ? 'true' : 'false'); });
     stage.classList.toggle('at-hero', !!PANELS[active].hero);
-    setCount();
   }
   function go(to, dir) {
     if (open || to === active) return;
@@ -196,6 +188,7 @@
   stage.addEventListener('click', function (e) {
     var t = e.target;
     if (t.closest('[data-reveal]')) { touched = true; reveal(); return; }
+    if (t.closest('.pnl.is-on [data-dish]')) { open ? close() : reveal(); return; }
     if (t.closest('#showX')) { close(); return; }
     if (t.closest('[data-close]')) { close(); return; }
     var add = t.closest('[data-added]');
@@ -212,7 +205,7 @@
     if (g) { touched = true; scrollToIdx(els.indexOf(g.parentNode)); }
   });
   dots.addEventListener('click', function (e) {
-    var i = dotEls.indexOf(e.target); if (i < 0) return;
+    var i = dotEls.indexOf(e.target.closest('button')); if (i < 0) return;
     touched = true; scrollToIdx(i);
   });
   stage.addEventListener('keydown', function (e) {
@@ -252,6 +245,7 @@
     var m = pinMetrics(), p = (window.scrollY - m.top) / m.len;
     if (p < -0.05 || p > 1.05) { if (open && (p < -0.3 || p > 1.3)) close(); return; }
     p = Math.max(0, Math.min(.999, p));
+    setProg(Math.max(0, p * n - .5));
     var idx = Math.floor(p * n);
     if (hint) hint.classList.toggle('last', idx === n - 1);
     if (idx !== lastIdx) { if (open) close(); var dir = idx > lastIdx ? 1 : -1; lastIdx = idx; go(idx, dir); }
@@ -278,7 +272,40 @@
   placeSnaps(); window.addEventListener('resize', placeSnaps);
 
   window.addEventListener('resize', function () { sizePins(); els.forEach(function (el) { setPos(el, el._off, true); }); });
-  sizePins(); layout(0);
+  sizePins(); layout(0); setProg(0);
+
+  /* ---------- cursor label ----------
+     on a mouse, a small disc follows the pointer and says what a click will do */
+  var cur = document.getElementById('cur');
+  if (cur && matchMedia('(hover:hover) and (pointer:fine)').matches && !reduce) {
+    var cx = 0, cy = 0, tx = 0, ty = 0, raf = 0, label = '';
+    var tick = function () {
+      cx += (tx - cx) * .2; cy += (ty - cy) * .2;
+      cur.style.transform = 'translate3d(' + cx.toFixed(1) + 'px,' + cy.toFixed(1) + 'px,0)';
+      raf = Math.abs(tx - cx) + Math.abs(ty - cy) > .3 ? requestAnimationFrame(tick) : 0;
+    };
+    var say = function (t) {
+      if (t === label) return; label = t;
+      stage.classList.toggle('has-cur', !!t);
+      cur.classList.toggle('on', !!t);
+      if (t) cur.firstChild.textContent = t;
+    };
+    stage.addEventListener('pointermove', function (e) {
+      var r = stage.getBoundingClientRect(), first = !cur.classList.contains('on');
+      tx = e.clientX - r.left; ty = e.clientY - r.top;
+      if (first) { cx = tx; cy = ty; }
+      var g = e.target.closest('.go'), d = e.target.closest('.pnl.is-on [data-dish]');
+      if (e.target.closest('a,button:not(.go)')) say('');
+      else if (g && !open) say(g.parentNode._off > 0 ? 'Next' : 'Back');
+      else if (d) say(open ? 'Close' : 'Open');
+      else say('');
+      if (!raf) raf = requestAnimationFrame(tick);
+    });
+    stage.addEventListener('pointerleave', function () { say(''); });
+    stage.addEventListener('click', function (e) {
+      setTimeout(function () { label = '#'; say(e.target.closest('[data-dish]') ? (open ? 'Close' : 'Open') : ''); }, 0);
+    });
+  }
 
   /* ---------- opening act ----------
      a curtain: the wordmark rises, a baguette draws itself, then the curtain
