@@ -147,7 +147,7 @@
       '<div class="job-act"><button class="b b-red" type="button" data-send="' + o.no + '"' + (q.quoteId && !busy['s' + o.no] ? '' : ' disabled') + '>' + (busy['s' + o.no] ? 'Sending' : sendLabel) + '</button>' +
         (tel ? '<a class="mini" href="tel:' + tel + '">' + ICON.call + 'Call</a>' : '') +
         '<button class="mini" type="button" data-requote="' + o.no + '">' + ICON.redo + 'New price</button></div>' +
-      '<p class="msg bad" id="jobMsg-' + o.no + '">' + esc(jobMsg[o.no] || '') + '</p></article>';
+      '<p class="msg bad" id="jobMsg-' + o.no + '">' + esc(jobMsg[o.no] || '') + '</p>' + notesBox(o.no, o, s) + '</article>';
   }
   var jobMsg = {}, seenJob = {};
 
@@ -279,6 +279,11 @@
     ev.sort(function (a, b) { return a.t - b.t; });
     return '<ul class="log">' + ev.map(function (e) { return '<li' + (e.bad ? ' class="bad"' : '') + '><time>' + clock(e.t) + '</time><span>' + esc(e.x) + '</span></li>'; }).join('') + '</ul>';
   }
+  function notesBox(no, o, s) {
+    var n = (s.dnotes || {})[no] || {};
+    return '<div class="notes"><div><h4>From the customer</h4><p class="' + (o && o.notes ? '' : 'none') + '">' + (o && o.notes ? esc(o.notes) : 'No note left at checkout.') + '</p></div>' +
+      '<div><h4>Team notes' + (n.at ? '<span>Saved ' + clock(n.at) + '</span>' : '') + '</h4><textarea rows="2" data-dnote="' + no + '" placeholder="Add a note for your team. For example: called the customer, gate code 1234.">' + esc(n.text || '') + '</textarea></div></div>';
+  }
   function runPanel(d, s, n) {
     var o = s.orders.filter(function (x) { return x.no === d.orderNo; })[0];
     var tel = digits(d.phone || (o && o.phone)), c = d.courier || {}, eta = d.dropoffEta || d.pickupEta, ended = ENDED.indexOf(d.status) > -1;
@@ -292,7 +297,7 @@
       ['Picked up', pu ? clock(pu) : d.status === 'delivered' ? 'Not reported' : ended ? 'None' : 'Not yet'],
       [ended ? 'Delivered' : 'Arrives', dt ? clock(dt) : eta && !ended ? clock(eta) : 'None'],
       ['Door time', dt ? hm(dt - d.at) : ended ? 'None' : hm(Date.now() - d.at) + ' so far'],
-      ['Trip', trip ? (trip.guess ? 'About ' : '') + trip.miles.toFixed(1) + ' mi, ' + Math.round(trip.mins) + ' min' : 'None']
+      ['Trip', trip ? trip.miles.toFixed(1) + ' mi, ' + Math.round(trip.mins) + ' min' : 'None']
     ];
     var lines = o ? o.items : (d.items || []).map(function (x) { return { name: x, qty: 0 }; });
     return '<div class="pn">' +
@@ -303,19 +308,20 @@
       '</header>' +
       stepper(d) +
       '<dl class="facts">' + facts.map(function (f) { return '<div><dt>' + f[0] + '</dt><dd>' + f[1] + '</dd></div>'; }).join('') + '</dl>' +
-      '<div class="pn-grid">' +
-        '<section><h4>Driver</h4><div class="person">' + (c.photo && /^https:\/\//.test(c.photo) ? '<img src="' + esc(c.photo) + '" alt="">' : '<span class="ph">' + (c.name ? initials(c.name) : ICON.car) + '</span>') +
-            '<div><b>' + esc(c.name || (d.status === 'pending' ? 'Matching a driver' : 'Not shared')) + '</b><span>' + esc(c.vehicle || (d.status === 'pending' ? 'Usually a minute or two' : '')) + '</span>' + (c.rating ? '<span>' + esc(c.rating) + ' rating</span>' : '') + '</div>' +
+      '<div class="sheet">' +
+        '<section class="sh-col"><h4>Driver</h4><div class="drv">' + (c.photo && /^https:\/\//.test(c.photo) ? '<img src="' + esc(c.photo) + '" alt="">' : '<span class="ph">' + (c.name ? initials(c.name) : ICON.car) + '</span>') +
+            '<div><b>' + esc(c.name || (d.status === 'pending' ? 'Matching a driver' : 'Not shared yet')) + (c.rating ? '<em>★ ' + esc(c.rating) + '</em>' : '') + '</b><span>' + esc(c.vehicle || (d.status === 'pending' ? 'Uber usually finds one in a minute or two' : '')) + '</span></div>' +
             (c.phone && !ended ? '<a class="call" href="tel:' + digits(c.phone) + '" aria-label="Call the driver">' + ICON.call + '</a>' : '') + '</div>' +
-          '<h4>Customer</h4><div class="kvs"><div><span>Name</span><b>' + esc(d.name) + '</b></div>' + (tel ? '<div><span>Phone</span><a href="tel:' + tel + '">' + esc(d.phone || (o && o.phone)) + '</a></div>' : '') + '<div><span>Address</span><b>' + esc(d.address) + '</b></div>' + (o && o.notes ? '<div><span>Driver note</span><b>' + esc(o.notes) + '</b></div>' : '') + '</div></section>' +
-        '<section><h4>Order</h4><ul class="items">' + lines.map(function (l) { return '<li><span class="q">' + (l.qty ? l.qty + '×' : '') + '</span><span>' + esc(l.name) + '</span><b>' + (l.price ? money(l.price * l.qty) : '') + '</b></li>'; }).join('') + '</ul>' +
+          '<h4 class="h-gap">Customer</h4><dl class="fields"><div><dt>Name</dt><dd>' + esc(d.name) + '</dd></div>' + (tel ? '<div><dt>Phone</dt><dd><a href="tel:' + tel + '">' + esc(d.phone || (o && o.phone)) + '</a></dd></div>' : '') + '<div class="wide"><dt>Drop-off</dt><dd>' + esc(d.address) + '</dd></div></dl></section>' +
+        '<section class="sh-col"><h4>Order<span>' + lines.reduce(function (t, l) { return t + (l.qty || 1); }, 0) + ' items</span></h4><ul class="items">' + lines.map(function (l) { return '<li><span class="q">' + (l.qty || '') + '</span><span class="nm">' + esc(l.name) + '</span><b>' + (l.price ? money(l.price * l.qty) : '') + '</b></li>'; }).join('') + '</ul>' +
           (o ? '<div class="items-tot"><span>Food total</span><b>' + money(o.total) + '</b></div>' : '') + '</section>' +
-        '<section><h4>Delivery money</h4><dl class="rcpt">' +
-          '<div><dt>Uber charged</dt><dd>' + (fee ? money(fee) : 'None') + '</dd></div>' +
-          '<div><dt>Customer paid</dt><dd>' + (paid ? money(paid) : 'Free') + '</dd></div>' +
-          '<div><dt>Driver tip</dt><dd>' + (tip ? money(tip) + ', from customer' : 'None') + '</dd></div>' +
-          '<div class="tot"><dt>You paid</dt><dd>' + money(mine) + '</dd></div></dl></section>' +
+        '<section class="sh-col"><h4>Delivery money</h4><dl class="rcpt">' +
+          '<div><dt>Uber charged you</dt><dd>' + (fee ? money(fee) : 'None') + '</dd></div>' +
+          '<div><dt>Customer paid for delivery</dt><dd>' + (paid ? '−' + money(paid) : '$0.00') + '</dd></div>' +
+          '<div class="tot"><dt>Your delivery cost</dt><dd>' + money(mine) + '</dd></div></dl>' +
+          '<p class="sh-fine">' + (tip ? 'The customer also tipped the driver ' + money(tip) + '. It goes straight to the driver.' : 'No driver tip on this order.') + (paid ? '' : ' Delivery was free for the customer, so you covered the fee.') + '</p></section>' +
       '</div>' +
+      notesBox(d.orderNo, o, s) +
       (['pending', 'pickup'].indexOf(d.status) > -1 && d.items ? '<div class="bagcheck"><span class="lbl">Bag check before the driver arrives</span>' + d.items.map(function (it, k) { var ok = (d.packed || []).indexOf(k) > -1; return '<label><input type="checkbox" data-pack="' + esc(d.id) + ':' + k + '"' + (ok ? ' checked' : '') + '>' + esc(it) + '</label>'; }).join('') + '</div>' : '') +
       '<div class="pn-log"><h4>Activity</h4>' + activity(d) + textsLine(d) + '</div>' +
       (d.note ? '<p class="msg bad">' + esc(d.note) + '</p>' : '') +
@@ -334,7 +340,8 @@
     // pending summary: orders with no driver yet, and drivers Uber is still matching
     var wait = queue(s).filter(function (o) { return !isLater(o) && !o.sample; }).sort(function (a, b) { return a.at - b.at; });
     var finding = all.filter(function (d) { return d.status === 'pending' && !d.sample; });
-    if (wait.length || finding.length) {
+    var dp = document.getElementById('p-delivery'), onDl = dp && !dp.hidden;
+    if ((wait.length || finding.length) && !onDl) {
       var o0 = wait[0], parts = [];
       if (wait.length) parts.push('<b>' + wait.length + (wait.length === 1 ? ' delivery needs' : ' deliveries need') + ' a driver.</b> ' + esc(o0.name) + (Date.now() - o0.at < M ? ' just ordered.' : ' has waited ' + agoTxt(o0.at).replace(' ago', '') + '.'));
       if (finding.length) parts.push((wait.length ? '' : '<b>') + 'Uber is finding ' + (finding.length === 1 ? 'a driver' : finding.length + ' drivers') + ' for ' + finding.map(function (d) { return esc(first(d.name)); }).join(', ') + '.' + (wait.length ? '' : '</b>'));
@@ -466,7 +473,7 @@
     var lastDone = door.map(function (d) { return d.history.delivered; }).sort().pop();
     var fastest = door.length ? Math.min.apply(null, door.map(function (d) { return Math.round((d.history.delivered - d.at) / M); })) : null;
     var unit = function (n, u) { return n + '<small>' + u + '</small>'; };
-    var st = function (l, v, sub, hot) { return '<div class="stat' + (hot ? ' hot' : '') + '"><span class="lbl">' + (hot ? '<i class="pip"></i>' : '') + l + '</span><span class="v">' + v + '</span><span class="sub">' + sub + '</span></div>'; };
+    var st = function (l, v, sub, hot) { return '<div class="stat' + (hot ? ' hot' : '') + '"><span class="lbl">' + (hot ? '<i class="pip"></i>' : '') + l + '</span><span class="v">' + v + '</span><span class="sub">' + sub + '</span>' + (hot ? '<button class="band-go" type="button" data-pendgo="need">Send the driver</button>' : '') + '</div>'; };
     $('#dStats').innerHTML =
       st('Needs a driver', nowQ.length, oldest ? esc(first(oldest.name)) + ' waiting ' + (Date.now() - oldest.at < M ? 'just now' : agoTxt(oldest.at).replace(' ago', '')) : 'Every order is sent', nowQ.length > 0) +
       st('On the road', road.length, nextEta ? 'Next at the door ' + clock(nextEta) : 'No drivers out') +
@@ -505,7 +512,7 @@
     var GT = { need: 'Needs a driver', road: 'On the road', later: 'Scheduled', done: 'Done today' };
     $('#cmdRows').innerHTML = shown.length ? shown.map(function (x) {
       var g = filter === 'all' && x.stage !== group ? '<p class="cr-g">' + GT[x.stage] + '</p>' : ''; group = x.stage;
-      return g + '<button type="button" class="cr st-' + x.stage + (x.key === selKey ? ' on' : '') + (x.problem ? ' prob' : '') + '" data-key="' + esc(x.key) + '">' +
+      return g + '<button type="button" class="cr st-' + x.stage + (x.stage === 'need' ? (Date.now() - x.t > 10 * M ? ' beat hard' : ' beat') : '') + (x.key === selKey ? ' on' : '') + (x.problem ? ' prob' : '') + '" data-key="' + esc(x.key) + '">' +
         light(x) +
         '<span class="cr-m"><span class="cr-top"><b>' + esc(x.name) + '</b><span class="cr-time' + (x.late ? ' late' : '') + '">' + esc(x.right) + '</span></span>' +
         '<span class="cr-sub">#' + x.no + '  ·  ' + esc(x.street) + (x.sample ? '  ·  sample' : '') + '</span>' +
@@ -515,7 +522,7 @@
     var cur = items.filter(function (x) { return x.key === selKey; })[0];
     sel = cur && cur.run && cur.stage === 'road' ? cur.run.id : null;
     var box = $('#cmdDetail');
-    if (!(box.contains(document.activeElement) && document.activeElement.tagName === 'INPUT')) {
+    if (!(box.contains(document.activeElement) && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName))) {
       if (!cur) box.innerHTML = '<div class="pn-empty">' + ICON.car + '<b>No deliveries yet today</b><span>When a customer picks Delivery on your website, the order shows up here with a live Uber price. Phone orders can be added by hand.</span><button class="b b-ink" type="button" id="dlAdd2">Add a phone delivery</button></div>';
       else if (cur.run) box.innerHTML = runPanel(cur.run, s, cur.n);
       else { var o = s.orders.filter(function (x) { return 'o' + x.no === cur.key; })[0]; box.innerHTML = o ? jobCard(o, s) : ''; }
@@ -691,9 +698,11 @@
     trayFrom = null;
     P.save(s); $('#dlNew').hidden = true; toast(when ? 'Delivery booked for ' + clock(when) + '.' : 'Delivery added. Requesting a price from Uber.');
   });
+  document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.side [data-tab]')) setTimeout(function () { try { paint(); } catch (x) {} }, 0); });
   document.addEventListener('change', function (e) {
     var t = e.target, s = P.load();
     if (t.hasAttribute('data-isitem') && issue) { var ik = +t.getAttribute('data-isitem'), ii = issue.items.indexOf(ik); if (t.checked && ii < 0) issue.items.push(ik); if (!t.checked && ii > -1) issue.items.splice(ii, 1); issueAmount(); return; }
+    if (t.hasAttribute('data-dnote')) { s.dnotes = s.dnotes || {}; var v = t.value.trim(), no = t.getAttribute('data-dnote'); if (v) s.dnotes[no] = { text: v, at: Date.now() }; else delete s.dnotes[no]; P.save(s); toast(v ? 'Note saved' : 'Note cleared'); return; }
     if (t.hasAttribute('data-pack')) { var pk = t.getAttribute('data-pack').split(':'), k = +pk[pk.length - 1], id = pk.slice(0, -1).join(':'); (s.deliveries || []).forEach(function (d) { if (d.id !== id) return; d.packed = d.packed || []; var i = d.packed.indexOf(k); if (t.checked && i < 0) d.packed.push(k); if (!t.checked && i > -1) d.packed.splice(i, 1); }); P.save(s); return; }
     if (!(t.hasAttribute('data-ds') || t.hasAttribute('data-dssel') || t.hasAttribute('data-dsnum') || t.hasAttribute('data-dstext'))) return;
     s.dsettings = ds(s);
