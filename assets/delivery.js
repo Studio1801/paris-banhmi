@@ -163,20 +163,32 @@
     return { store: store, drop: drop, car: car };
   }
   var map = null, layer = null, sel = null, lastFit = '';
+  function visible(el) { return el && el.offsetWidth > 40 && el.offsetHeight > 40; }
   function initMap() {
-    if (map || !window.L) { if (!window.L) $('#mapOff').hidden = false; return; }
-    map = L.map('liveMap', { zoomControl: true, attributionControl: true, scrollWheelZoom: false });
+    if (map) return;
+    if (!window.L) { $('#mapOff').hidden = false; return; }
+    var el = document.getElementById('liveMap');
+    if (!visible(el)) return; // drawing into a hidden or zero-size box is what showed the whole world in one corner
+    map = L.map(el, { zoomControl: true, attributionControl: true, scrollWheelZoom: false, minZoom: 9, maxBounds: [[40.45, -97.15], [41.10, -96.30]], maxBoundsViscosity: 0.8 });
+    // keep the map filling its box whenever the page layout changes
+    if (window.ResizeObserver) new ResizeObserver(function () { if (visible(el)) { map.invalidateSize(false); lastFit = ''; refit(); } }).observe(el);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }).addTo(map);
     layer = L.layerGroup().addTo(map);
     map.setView(STORE_LL, 12);
     map.on('click', function () { $('#liveMap').focus && 0; map.scrollWheelZoom.enable(); });
   }
+  var fitPts = null, fitStore = null;
+  function refit() {
+    if (!map || !fitStore || !visible(document.getElementById('liveMap'))) return;
+    if (fitPts && fitPts.length > 1) map.fitBounds(L.latLngBounds(fitPts).pad(0.2), { maxZoom: 15, animate: false });
+    else map.setView(fitStore, 12, { animate: false });
+  }
   var icon = function (cls, html) { return L.divIcon({ className: '', html: '<div class="' + cls + '">' + html + '</div>', iconSize: [34, 34], iconAnchor: [17, 17] }); };
   function drawMap(road, s, focus) {
     if (focus && road.indexOf(focus) < 0) road = road.concat([focus]);
     initMap(); if (!map) return;
-    var tabOpen = !document.getElementById('p-delivery').hidden;
-    if (tabOpen) map.invalidateSize();
+    var tabOpen = visible(document.getElementById('liveMap'));
+    if (tabOpen) map.invalidateSize(false);
     layer.clearLayers();
     var store = storeLL(s), pts = [store];
     L.marker(store, { icon: icon('mk-store', ICON.bag), zIndexOffset: 500, title: 'Paris Bánh Mì' }).addTo(layer).bindTooltip('Paris Bánh Mì, ' + STORE, { direction: 'top', offset: [0, -16] });
@@ -193,7 +205,8 @@
     });
     if (focus && !sel) sel = focus.id;
     var key = sel + '|' + road.length + '|' + tabOpen;
-    if (tabOpen && key !== lastFit) { lastFit = key; if (pts.length > 1) map.fitBounds(L.latLngBounds(pts).pad(0.25), { maxZoom: 15 }); else map.setView(store, 13); }
+    fitPts = pts; fitStore = store;
+    if (tabOpen && key !== lastFit) { lastFit = key; refit(); }
   }
 
   function steps(d) {
