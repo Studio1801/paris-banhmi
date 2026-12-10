@@ -279,6 +279,19 @@
     ev.sort(function (a, b) { return a.t - b.t; });
     return '<ul class="log">' + ev.map(function (e) { return '<li' + (e.bad ? ' class="bad"' : '') + '><time>' + clock(e.t) + '</time><span>' + esc(e.x) + '</span></li>'; }).join('') + '</ul>';
   }
+  function rowInfo(o, d, s) {
+    var bits = [], n = 0, items = o && o.items ? o.items : null;
+    if (items) items.forEach(function (l) { n += l.qty || 1; }); else if (d && d.items) n = d.items.length;
+    if (n) bits.push(n + (n === 1 ? ' item' : ' items') + (o && o.total ? ', ' + money(o.total) : ''));
+    if (d && d.courier && d.courier.name) bits.push('Driver ' + d.courier.name);
+    else if (d && d.status === 'pending') bits.push('Finding a driver');
+    if (d && d.feeCents) bits.push('Uber ' + money(d.feeCents / 100));
+    else if (!d && quotes[o.no] && quotes[o.no].fee) bits.push('Uber ' + money(quotes[o.no].fee));
+    var tip = d ? (d.tipCents || 0) / 100 : (o && o.tip) || 0;
+    if (tip) bits.push(money(tip) + ' tip');
+    var no = o ? o.no : d && d.orderNo, team = ((s.dnotes || {})[no] || {}).text;
+    return { bits: bits, cust: o && o.notes ? o.notes : '', team: team || '' };
+  }
   function notesBox(no, o, s) {
     var n = (s.dnotes || {})[no] || {};
     return '<div class="notes"><div><h4>From the customer</h4><p class="' + (o && o.notes ? '' : 'none') + '">' + (o && o.notes ? esc(o.notes) : 'No note left at checkout.') + '</p></div>' +
@@ -486,7 +499,7 @@
       var later = isLater(o), qq = quotes[o.no] || {};
       items.push({ key: 'o' + o.no, stage: later ? 'later' : 'need', t: later ? o.scheduledFor : o.at, name: o.name, no: o.no, street: addrLine(o.address),
         right: later ? 'For ' + clock(o.scheduledFor) : qq.quoteId ? money(qq.fee + (o.tip || 0)) : '',
-        status: later ? 'Scheduled, driver goes about ' + clock(sendAt(o)) : (o.scheduledFor ? 'Send now for ' + clock(o.scheduledFor) : 'Needs a driver'), wait: later ? 0 : Math.max(0, Math.round((Date.now() - o.at) / M)), problem: false });
+        status: later ? 'Scheduled, driver goes about ' + clock(sendAt(o)) : (o.scheduledFor ? 'Send now for ' + clock(o.scheduledFor) : 'Needs a driver'), wait: later ? 0 : Math.max(0, Math.round((Date.now() - o.at) / M)), problem: false , info: rowInfo(o, null, s) });
     });
     var nums = {};
     road.forEach(function (d) { nums[d.id] = ++n; });
@@ -495,7 +508,7 @@
       var prob = (d.issues && d.issues.length > 0) || ((d.status === 'canceled' || d.status === 'returned') && !d.cancelledByUs);
       items.push({ key: 'r' + d.id, run: d, stage: ended ? 'done' : 'road', t: d.at, name: d.name, no: d.orderNo, street: String(d.address || '').split(',')[0], n: nums[d.id],
         right: ended ? (dt ? clock(dt) : '') : eta ? clock(eta) : '', late: late(d),
-        status: ended ? (d.status === 'delivered' ? 'Delivered' + (dt ? ', ' + Math.round((dt - d.at) / M) + ' min' : '') : LABEL[d.status]) + (d.issues && d.issues.length ? ', ' + d.issues[d.issues.length - 1].type.toLowerCase() : '') : LABEL[d.status] + (eta ? ', ' + inMin(eta) : ''), problem: prob, sample: d.sample });
+        status: ended ? (d.status === 'delivered' ? 'Delivered' + (dt ? ', ' + Math.round((dt - d.at) / M) + ' min' : '') : LABEL[d.status]) + (d.issues && d.issues.length ? ', ' + d.issues[d.issues.length - 1].type.toLowerCase() : '') : LABEL[d.status] + (eta ? ', ' + inMin(eta) : ''), problem: prob, sample: d.sample, info: rowInfo(s.orders.filter(function (o) { return o.no === d.orderNo; })[0], d, s) });
     });
     var order = { need: 0, road: 1, later: 2, done: 3 };
     items.sort(function (a, b) { return order[a.stage] - order[b.stage] || (a.stage === 'done' ? b.t - a.t : a.t - b.t); });
@@ -516,7 +529,10 @@
         light(x) +
         '<span class="cr-m"><span class="cr-top"><b>' + esc(x.name) + '</b><span class="cr-time' + (x.late ? ' late' : '') + '">' + esc(x.right) + '</span></span>' +
         '<span class="cr-sub">#' + x.no + '  ·  ' + esc(x.street) + (x.sample ? '  ·  sample' : '') + '</span>' +
-        '<span class="cr-st">' + esc(x.status) + (x.stage === 'need' ? '<span class="wait' + (x.wait >= 10 ? ' long' : '') + '">' + (x.wait < 1 ? 'Just now' : x.wait + ' min waiting') + '</span>' : '') + '</span></span></button>';
+        '<span class="cr-st">' + esc(x.status) + (x.stage === 'need' ? '<span class="wait' + (x.wait >= 10 ? ' long' : '') + '">' + (x.wait < 1 ? 'Just now' : x.wait + ' min waiting') + '</span>' : '') + '</span>' +
+        (x.info && x.info.bits.length ? '<span class="cr-info">' + x.info.bits.map(esc).join('<i>·</i>') + '</span>' : '') +
+        (x.info && (x.info.cust || x.info.team) ? '<span class="cr-notes">' + (x.info.cust ? '<span><b>Customer:</b> ' + esc(x.info.cust) + '</span>' : '') + (x.info.team ? '<span><b>Team:</b> ' + esc(x.info.team) + '</span>' : '') + '</span>' : '') +
+        '</span></button>';
     }).join('') : '<p class="none">' + (find ? 'Nothing matches that.' : filter === 'need' ? 'No deliveries waiting. Website delivery orders appear here on their own.' : 'Nothing here right now.') + '</p>';
 
     var cur = items.filter(function (x) { return x.key === selKey; })[0];

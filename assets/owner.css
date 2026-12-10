@@ -1188,3 +1188,11 @@ body.dragging,body.dragging *{cursor:grabbing!important}
 .cr.st-need .cr-st{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--red2)}
 .cr .wait{display:inline-flex;align-items:center;padding:2px 8px;border-radius:99px;background:rgba(40,20,26,.06);color:var(--mute);font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums}
 .cr .wait.long{background:#E5412A;color:#fff}
+
+/* ---------- row details for scanning ---------- */
+.cr-info{display:flex;flex-wrap:wrap;align-items:center;gap:0 2px;margin-top:6px;font-size:12.5px;color:var(--mute);font-variant-numeric:tabular-nums}
+.cr-info i{font-style:normal;margin:0 6px;opacity:.5}
+.cr-notes{display:flex;flex-direction:column;gap:3px;margin-top:7px;padding:7px 10px;border-radius:7px;background:rgba(40,20,26,.045);font-size:12.5px;line-height:1.35;color:var(--esp)}
+.cr-notes span{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.cr-notes b{font-weight:600;color:var(--mute)}
+.cr.st-need .cr-notes{background:rgba(255,255,255,.55)}
