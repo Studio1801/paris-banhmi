@@ -373,20 +373,26 @@
     var changed = Object.keys(s.prices || {}).length;
     $('#mStats').innerHTML = stat('Items on the menu', P.ITEMS.length) + stat('Sold out right now', out, out ? 'hot' : '') + stat('Prices changed', changed) + stat('Last change', s.lastChange ? esc(s.lastChange) : 'No changes yet');
     if (document.activeElement && $('#mItems').contains(document.activeElement)) return;
-    $('#mCats').innerHTML = '<button type="button" data-mcat="all" aria-pressed="' + (mCat === 'all') + '">All<span>' + P.ITEMS.length + '</span></button>' + P.MENU.map(function (c) {
+    $('#mCats').innerHTML = '<button type="button" data-mcat="all" aria-pressed="' + (mCat === 'all') + '">Everything<span>' + P.ITEMS.length + '</span></button>' + P.MENU.map(function (c) {
       return '<button type="button" data-mcat="' + c.cat + '" aria-pressed="' + (mCat === c.cat) + '">' + esc(c.name) + '<span>' + P.ITEMS.filter(function (i) { return i.cat === c.cat; }).length + '</span></button>';
     }).join('');
     var q = $('#mFind').value.trim().toLowerCase();
     $('#mItems').innerHTML = P.MENU.filter(function (c) { return mCat === 'all' || c.cat === mCat; }).map(function (c) {
-      var rows = P.ITEMS.filter(function (it) { return it.cat === c.cat && (!q || (it.name + ' ' + it.vi).toLowerCase().indexOf(q) > -1); });
+      var rows = P.ITEMS.filter(function (it) { return it.cat === c.cat && (!q || (it.name + ' ' + it.vi + ' ' + it.id).toLowerCase().indexOf(q) > -1); });
       if (!rows.length) return '';
-      return '<div class="m-cat"><h3>' + esc(c.name) + '</h3><span>' + rows.length + (rows.length === 1 ? ' item' : ' items') + '</span></div>' + rows.map(function (it) {
+      var outN = rows.filter(function (it) { return P.available(s, it) <= 0; }).length;
+      return '<section class="mgroup"><header class="mg-h"><h3>' + esc(c.name) + '</h3><span>' + rows.length + (rows.length === 1 ? ' dish' : ' dishes') + (outN ? ', ' + outN + ' sold out' : '') + '</span></header><div class="mg-list">' + rows.map(function (it) {
         var off = s.soldout.indexOf(it.id) > -1, gone = P.available(s, it) <= 0, mine = s.prices && typeof s.prices[it.id] === 'number';
-        return '<div class="card mi' + (gone ? ' out' : '') + '"><span class="code">' + (/^(B|K|D|M|S)\d/.test(it.id) ? it.id : '') + '</span>' +
-          '<div class="nm"><b>' + esc(it.name) + '</b><small>' + esc(it.vi) + (gone && !off ? ', out of stock' : '') + '</small></div>' +
-          '<label class="price' + (mine ? ' changed' : '') + '"><span>$</span><input inputmode="decimal" data-price="' + it.id + '" value="' + it.price.toFixed(2) + '" aria-label="' + esc(it.name) + ' price"></label>' +
-          '<label class="tg"><input type="checkbox" data-sold="' + it.id + '"' + (off ? ' checked' : '') + ' aria-label="' + esc(it.name) + ' sold out">Sold out</label></div>';
-      }).join('');
+        var code = /^(B|K|D|M|S)\d/.test(it.id) ? 'No. ' + it.id : '';
+        return '<div class="mrow' + (gone ? ' gone' : '') + '">' +
+          '<img class="mph" src="assets/img/menu/' + esc(it.id) + '.webp" alt="" loading="lazy" decoding="async" onerror="this.style.visibility=\'hidden\'">' +
+          '<div class="mnm"><b>' + esc(it.name) + '</b><span>' + esc(it.vi) + (code ? '<i>' + code + '</i>' : '') + '</span>' +
+            (gone && !off ? '<em class="mwhy">Out of ' + esc(((P.STOCK.filter(function (k) { return k.key === it.stock; })[0]) || {}).name || 'stock').toLowerCase() + '</em>' : '') + '</div>' +
+          '<div class="mpr' + (mine ? ' changed' : '') + '"><label><span>$</span><input inputmode="decimal" data-price="' + it.id + '" value="' + it.price.toFixed(2) + '" aria-label="' + esc(it.name) + ' price"></label>' +
+            (mine ? '<button type="button" class="mwas" data-mreset="' + it.id + '" title="Back to ' + money(P.BASE[it.id]) + '">was ' + money(P.BASE[it.id]) + '</button>' : '') + '</div>' +
+          '<label class="mav"><input type="checkbox" data-avail="' + it.id + '"' + (off ? '' : ' checked') + ' aria-label="' + esc(it.name) + ' available"><span class="sw"></span><span class="on">Available</span><span class="off">Sold out</span></label>' +
+        '</div>';
+      }).join('') + '</div></section>';
     }).join('') || '<p class="none">No dish matches that.</p>';
   }
   function stamp(s, what) { s.lastChange = what + ', ' + clock(Date.now()); }
@@ -394,15 +400,19 @@
   /* ---------- stock ---------- */
   function renderStock(s) {
     var low = 0, out = 0;
-    $('#stock').innerHTML = P.STOCK.map(function (k) {
-      var n = s.stock[k.key] || 0, st = n <= 0 ? 'out' : n < k.par ? 'low' : 'ok';
-      if (st === 'low') low++; if (st === 'out') out++;
+    var X = window.PBMSTOCK, worth = 0;
+    $('#stock').innerHTML = '<div class="sk-h"><span>Item</span><span>Uses a day</span><span>Lasts</span><span>On hand</span><span>Status</span></div>' + P.STOCK.map(function (k) {
+      var n = s.stock[k.key] || 0, st = n <= 0 ? 'out' : n < k.par ? 'low' : 'ok', f = X ? X.facts(k, n) : null;
+      if (st === 'low') low++; if (st === 'out') out++; if (f) worth += f.value;
       var uses = P.ITEMS.filter(function (it) { return it.stock === k.key; }).length;
-      return '<div class="st ' + st + '"><div><b>' + esc(k.name) + '</b><small>Keep ' + k.par + ' ' + k.unit + ' on hand. Used by ' + uses + (uses === 1 ? ' dish' : ' dishes') + '.</small><div class="meter"><i style="width:' + Math.min(100, n / Math.max(k.start, k.par * 1.4) * 100) + '%"></i></div></div>' +
+      return '<div class="st sk ' + st + '"><div class="sk-n"><b>' + esc(k.name) + '</b><small>' + (f && f.sup ? esc(f.sup) + ', next ' + esc(f.next.replace(/^Tomorrow/, 'tomorrow').replace(/^Prep/, 'prep')) : 'Par ' + k.par + ' ' + k.unit) + '</small>' +
+          '<div class="meter"><i style="width:' + Math.min(100, n / Math.max(k.start, k.par * 1.4) * 100) + '%"></i><em style="left:' + Math.min(100, k.par / Math.max(k.start, k.par * 1.4) * 100) + '%" title="Par ' + k.par + '"></em></div><small class="sk-u">Par ' + k.par + ' ' + k.unit + ', used by ' + uses + (uses === 1 ? ' dish' : ' dishes') + '</small></div>' +
+        '<span class="sk-c">' + (f ? f.use + ' ' + k.unit : '') + '</span>' +
+        '<span class="sk-c' + (f && f.short ? ' warn' : '') + '">' + (f ? f.lasts : '') + '</span>' +
         '<span class="num"><button type="button" data-s="' + k.key + '" data-d="-1" aria-label="One less">−</button><input inputmode="numeric" value="' + n + '" data-set="' + k.key + '" aria-label="' + esc(k.name) + ' on hand"><button type="button" data-s="' + k.key + '" data-d="1" aria-label="One more">+</button></span>' +
-        '<span class="chip ' + (st === 'out' ? 'r">Out, off the website' : st === 'low' ? 'a">Running low' : 'g">Good') + '</span></div>';
+        '<span class="chip ' + (st === 'out' ? 'r">Out, off the website' : st === 'low' ? 'a">Below par' : 'g">Good') + '</span></div>';
     }).join('');
-    $('#sStats').innerHTML = stat('Items tracked', P.STOCK.length) + stat('Running low', low, low ? 'hot' : '') + stat('Out', out) + stat('Baguettes left', s.stock.baguette || 0);
+    $('#sStats').innerHTML = stat('Items tracked', P.STOCK.length) + stat('Below par', low, low ? 'hot' : '') + stat('Out', out) + stat('Stock on hand', money(worth)) + stat('Next delivery', X ? X.facts(P.STOCK[0], 1).next.replace(':00 ', ' ').replace(', ', ' ') : 'None');
     return low + out;
   }
 
@@ -531,6 +541,7 @@
       return;
     }
     if (t.hasAttribute('data-traydl')) { if (window.PBMDL_fromTray) window.PBMDL_fromTray(+t.getAttribute('data-traydl')); return; }
+    if (t.hasAttribute('data-mreset')) { var ms = P.load(), mid = t.getAttribute('data-mreset'); if (ms.prices) delete ms.prices[mid]; stamp(ms, P.item(mid).name + ' back to ' + money(P.BASE[mid])); P.save(ms); toast('Price reset'); return; }
     if (t.hasAttribute('data-mcat')) { mCat = t.getAttribute('data-mcat'); renderMenu(P.load()); return; }
     if (t.hasAttribute('data-pv')) {
       document.querySelectorAll('[data-pv]').forEach(function (b) { b.setAttribute('aria-pressed', String(b === t)); });
@@ -549,6 +560,12 @@
   document.addEventListener('change', function (e) {
     var t = e.target, s;
     if (t.hasAttribute('data-set')) { s = P.load(); s.stock[t.getAttribute('data-set')] = Math.max(0, parseInt(t.value, 10) || 0); P.save(s); }
+    if (t.hasAttribute('data-avail')) {
+      s = P.load(); var aid = t.getAttribute('data-avail'), ai = s.soldout.indexOf(aid);
+      if (!t.checked && ai < 0) s.soldout.push(aid);
+      if (t.checked && ai > -1) s.soldout.splice(ai, 1);
+      stamp(s, P.item(aid).name + (t.checked ? ' back on' : ' sold out')); t.blur(); P.save(s); toast(t.checked ? P.item(aid).name + ' is back on the website' : P.item(aid).name + ' shows as sold out');
+    }
     if (t.hasAttribute('data-sold')) {
       s = P.load(); var id = t.getAttribute('data-sold'), i = s.soldout.indexOf(id);
       if (t.checked && i < 0) s.soldout.push(id);

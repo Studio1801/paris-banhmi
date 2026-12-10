@@ -14,6 +14,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Be+Vietnam+Pro:wght@300;400;500;600&family=Azeret+Mono:wght@400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/site.css">
 <link rel="stylesheet" href="assets/show.css">
+<link rel="stylesheet" href="assets/home.css">
 </head>
 <body>
 <a class="skip" href="#menu">Skip to the menu</a>
@@ -48,25 +49,33 @@
   <!-- MENU BOARD: three panel, categories / items / ticket -->
   <section class="board" id="menu" aria-labelledby="menu-h">
     <div class="board-head">
-      <h2 id="menu-h">The menu board</h2>
-      <p class="price-note">Prices shown are from this store's current DoorDash listing. Counter prices are loaded before launch.</p>
+      <div class="bh-l">
+        <p class="label"><em>Thực đơn</em><span>Order ahead for pickup</span></p>
+        <h2 id="menu-h" data-split>The menu</h2>
+      </div>
+      <div class="bh-r">
+        <label class="msearch"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l4 4"/></svg><input id="msearch" type="search" placeholder="Search the menu" aria-label="Search the menu" autocomplete="off"></label>
+        <p class="pickup"><i aria-hidden="true"></i><span id="pickupLine">Pickup at 1701 Pine Lake Rd</span></p>
+      </div>
     </div>
+    <div class="favs" id="favs" aria-label="Lincoln favourites"></div>
     <div class="board-grid">
       <nav class="cats" aria-label="Menu sections" id="cats"></nav>
       <div class="items" id="items" aria-live="polite">
-        <div class="sk-row"></div><div class="sk-row"></div><div class="sk-row"></div><div class="sk-row"></div><div class="sk-row"></div>
+        <div class="sk-row"></div><div class="sk-row"></div><div class="sk-row"></div><div class="sk-row"></div>
       </div>
+      <p class="price-note">Prices match the shop's current DoorDash listing; counter prices are loaded before launch.</p>
       <aside class="ticket-wrap" id="ticketWrap" aria-label="Your order ticket">
-        <span class="ticket-label" aria-hidden="true">Your ticket</span>
         <button class="ticket-bar" id="ticketBar" type="button" aria-expanded="false" aria-controls="ticket">
-          <span id="barCount">Ticket is empty</span><span id="barTotal" class="mono"></span>
+          <b id="barCount">0</b><span class="tb-l">Your order</span><span id="barTotal"></span><span class="tb-go">Review<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></span>
         </button>
-        <div class="ticket" id="ticket">
-          <div class="ticket-top"><span class="mono">PARIS BÁNH MÌ</span><span class="mono">LINCOLN NE</span><button class="ticket-close" id="ticketClose" type="button" aria-label="Close ticket">Close</button></div>
+        <div class="ticket-scrim" id="ticketScrim" aria-hidden="true"></div>
+        <div class="ticket" id="ticket" role="dialog" aria-modal="true" aria-labelledby="ticketH">
+          <div class="ticket-top"><span class="ticket-h" id="ticketH">Your order</span><span class="ticket-sub">Pickup at 1701 Pine Lake Rd</span><button class="ticket-close" id="ticketClose" type="button" aria-label="Close your order"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button></div>
           <ol class="lines" id="lines"></ol>
-          <p class="empty" id="empty">Nothing on the ticket yet. Tap Add on anything from the board.</p>
+          <p class="empty" id="empty">Nothing here yet. Add anything from the menu.</p>
           <div class="sum" id="sum" hidden>
-            <div class="row mono"><span>Subtotal</span><span id="subtotal"></span></div>
+            <div class="row sub-row"><span>Subtotal</span><span id="subtotal"></span></div>
             <div class="howget" role="radiogroup" aria-label="Pickup or delivery">
               <button type="button" role="radio" aria-checked="true" data-how="pickup">Pickup</button>
               <button type="button" role="radio" aria-checked="false" data-how="delivery">Delivery</button>
@@ -97,18 +106,26 @@
     </div>
   </section>
 
-  <!-- OFFICE TRAYS: anchored left, giant numeral cropped off the right edge -->
+  <!-- OFFICE TRAYS: the form on the left, the tray itself on the right -->
   <section class="trays" id="trays" aria-labelledby="trays-h">
-    <span class="trays-x" aria-hidden="true">×6</span>
+    <div class="tb" aria-hidden="true">
+      <div class="tb-table" id="tbTable"></div>
+      <div class="tb-read">
+        <p class="tb-total"><span id="tbTotal">$278.00</span><small>before tax</small></p>
+        <p class="tb-line"><b id="tbTrays">4</b> trays<i></i><b id="tbSand">24</b> bánh mì<i></i><b id="tbFree">4</b> on the house</p>
+      </div>
+    </div>
     <div class="trays-in">
       <p class="label">Office trays</p>
-      <h2 id="trays-h">Lunch for the whole floor.</h2>
+      <h2 id="trays-h" data-split>Lunch for|the whole floor.</h2>
       <p class="lede">Buy five bánh mì, the sixth is on the house. Tell us the headcount and the time, and the counter confirms by phone.</p>
       <form class="tray-form" id="trayForm" novalidate>
-        <label class="f f-range"><span>How many people</span>
-          <input type="range" id="heads" min="6" max="90" step="1" value="24" aria-describedby="trayEst">
-          <output id="headsOut" class="big">24</output>
-        </label>
+        <div class="f f-range">
+          <div class="rg-top"><label for="heads" class="rg-l"><span>How many people</span></label>
+            <div class="rg-q" role="group" aria-label="Quick headcounts"><button type="button" data-h="12">12</button><button type="button" data-h="30">30</button><button type="button" data-h="60">60</button><button type="button" data-h="90">The whole floor</button></div></div>
+          <p class="rg-n"><output id="headsOut" for="heads">24</output><span>people</span></p>
+          <div class="rg"><div class="rg-ticks" id="rgTicks" aria-hidden="true"></div><input type="range" id="heads" min="6" max="90" step="1" value="24" aria-describedby="trayEst"></div>
+        </div>
         <p class="est" id="trayEst"></p>
         <div class="f2">
           <label class="f"><span>Pickup date</span><input type="date" id="tdate" required></label>
@@ -127,25 +144,26 @@
 
   <!-- STORY: centred stack, photographs scattered round it -->
   <section class="story" aria-labelledby="story-h">
-    <figure class="sc sc-1 sk"><img loading="lazy" src="https://menufyproduction.imgix.net/638924265486288456%2B1836805.png?auto=compress%2Cformat&fit=crop&w=900&h=1100" alt="Bánh mì sandwiches"></figure>
-    <figure class="sc sc-2 sk"><img loading="lazy" src="https://menufyproduction.imgix.net/638924265491021912%2B1836808.png?auto=compress%2Cformat&fit=crop&w=900&h=1100" alt="Milk tea and boba drinks"></figure>
-    <figure class="sc sc-3 sk"><img loading="lazy" src="https://menufyproduction.imgix.net/638924265487829463%2B1836806.png?auto=compress%2Cformat&fit=crop&w=900&h=900" alt="A croissant sandwich"></figure>
     <div class="story-in">
-      <h2 id="story-h">Paris bread. Saigon filling. Lincoln lunch.</h2>
+      <h2 id="story-h" data-split>Paris bread.|Saigon filling.|Lincoln lunch.</h2>
       <p>Bánh mì started when the French baguette met Vietnamese cooking. The crust shatters, the pickles snap, the herbs do the rest. Pair it with a phở on a cold day or a taro milk tea on any day.</p>
+    </div>
+    <div class="story-ph">
+      <figure class="sc sc-1 sk"><img loading="lazy" src="https://menufyproduction.imgix.net/638924265486288456%2B1836805.png?auto=compress%2Cformat&fit=crop&w=900&h=1100" alt="Bánh mì sandwiches"></figure>
+      <figure class="sc sc-2 sk"><img loading="lazy" src="https://menufyproduction.imgix.net/638924265491021912%2B1836808.png?auto=compress%2Cformat&fit=crop&w=900&h=1100" alt="Milk tea and boba drinks"></figure>
+      <figure class="sc sc-3 sk"><img loading="lazy" src="https://menufyproduction.imgix.net/638924265487829463%2B1836806.png?auto=compress%2Cformat&fit=crop&w=900&h=900" alt="A croissant sandwich"></figure>
     </div>
   </section>
 
   <!-- VISIT: label rotated down the left edge -->
   <section class="visit" id="visit" aria-labelledby="visit-h">
-    <span class="visit-rot" aria-hidden="true">1701 Pine Lake Rd, Suite 7</span>
     <div class="visit-in">
-      <h2 id="visit-h">Come by the counter.</h2>
+      <h2 id="visit-h" data-split>Come by|the counter.</h2>
       <div class="visit-grid">
         <div>
           <p class="label">Address</p>
           <p class="vbig">1701 Pine Lake Rd, Suite 7<br>Lincoln, NE 68512</p>
-          <a class="textlink" href="https://www.google.com/maps/search/?api=1&query=Paris+Banh+Mi+1701+Pine+Lake+Rd+Suite+7+Lincoln+NE+68512" target="_blank" rel="noopener">Directions</a>
+          <a class="textlink dir" href="https://www.google.com/maps/search/?api=1&query=Paris+Banh+Mi+1701+Pine+Lake+Rd+Suite+7+Lincoln+NE+68512" target="_blank" rel="noopener">Directions</a>
         </div>
         <div>
           <p class="label">Hours</p>
@@ -175,6 +193,7 @@
 <script src="assets/site.js"></script>
 <script src="assets/art.js"></script>
 <script src="assets/show.js"></script>
+<script src="assets/home.js"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Restaurant","name":"Paris Bánh Mì Lincoln","servesCuisine":["Vietnamese","Bakery"],"telephone":"+1-531-350-6021","address":{"@type":"PostalAddress","streetAddress":"1701 Pine Lake Rd, Suite 7","addressLocality":"Lincoln","addressRegion":"NE","postalCode":"68512","addressCountry":"US"},"openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],"opens":"10:00","closes":"20:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":"Sunday","opens":"10:00","closes":"18:00"}],"sameAs":["https://www.facebook.com/parisbanhmi.lincoln/"]}</script>
 </body>
 </html>

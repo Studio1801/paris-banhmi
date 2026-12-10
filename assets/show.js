@@ -7,23 +7,27 @@
 
   var PANELS = [
     { key: 'hero', hero: true, title: 'Paris bread.|Saigon filling.', bg: '#EF4124', ink: '#FFF4E6' },
-    { key: 'grilled-pork', ar: 1.462, item: 'B2', title: 'Grilled pork|bánh mì', bg: '#F6E7D2', ink: '#28141A',
+    { key: 'grilled-pork', photo: true, ar: 1.462, item: 'B2', title: 'Grilled pork|bánh mì', bg: '#F6E7D2', ink: '#28141A',
       say: 'Char-grilled pork, cold pickles and a crust that shatters. The one Lincoln orders most.' },
-    { key: 'bulgogi', ar: 1.461, item: 'B10', title: 'Korean beef|bulgogi', bg: '#E9A552', ink: '#28141A',
+    { key: 'pho', photo: true, ar: 1.685, item: 'P-DB', title: 'Beef|phở', bg: '#B9C29A', ink: '#28141A',
+      say: 'Slow beef broth, rare steak and meatballs, herbs and lime on the side. Cold outside, warm in here.' },
+    { key: 'bulgogi', photo: true, ar: 1.461, item: 'B10', title: 'Korean beef|bulgogi', bg: '#E9A552', ink: '#28141A',
       say: 'Sweet soy beef, bright pickles, fresh herbs. Seoul by way of Saigon.' },
-    { key: 'milk-tea', ar: .898, item: 'M1', title: 'Milk tea|& boba', bg: '#D7B394', ink: '#28141A',
-      drinks: ['M1', 'M4', 'D1', 'D10', 'S5', 'S6'],
-      say: 'Milk tea, taro, matcha and fruit teas, made at the counter. Add a bánh mì and lunch is done.',
-      sub: { href: '#c-drinks', text: 'See every drink' }, act: 'Add a milk tea' },
-    { key: 'tray', ar: 1.553, title: 'Office|trays', bg: '#C8976A', ink: '#28141A',
+    { key: 'bun', photo: true, ar: 1.7, item: 'V-TN', title: 'Grilled pork|bún', bg: '#F0BFA3', ink: '#28141A',
+      say: 'Cold vermicelli, char-grilled pork and crispy egg rolls, with nước chấm to pour over.' },
+    { key: 'tray', photo: true, ar: 2.279, title: 'Office|trays', bg: '#C8976A', ink: '#28141A',
       price: 'From ' + P.money(P.TRAY_PRICE), say: 'Lunch for the whole floor. Tell us the headcount and the time.',
       link: { href: '#trays', text: 'Plan a tray' } }
   ];
   // Layers cut from each 'opened up' photo, bottom to top. dx/dy (% of the dish box) and r/s/o
   // describe where each layer sits when the dish is closed; on Reveal they spring apart to 0.
-  var LAYERS = {"grilled-pork":[{"dx":2.9,"dy":25.09,"r":-5,"d":80,"f":"grilled-pork-Ltop.webp"},{"dx":1.1,"dy":13.69,"r":-2,"d":170,"f":"grilled-pork-Lherb.webp"},{"dx":0.72,"dy":3.53,"r":2,"d":230,"f":"grilled-pork-Lpick.webp"},{"dx":-0.78,"dy":-5.46,"r":-1.5,"d":280,"f":"grilled-pork-Lmeat.webp"},{"dx":-1.83,"dy":-13.74,"r":1.5,"d":300,"f":"grilled-pork-Lcuc.webp"},{"dx":-2.11,"dy":-23.1,"r":3,"d":120,"f":"grilled-pork-Lbot.webp"}],"bulgogi":[{"dx":3.65,"dy":24.28,"r":-5,"d":80,"f":"bulgogi-Ltop.webp"},{"dx":1.24,"dy":13.35,"r":-2,"d":170,"f":"bulgogi-Lherb.webp"},{"dx":0.34,"dy":4.03,"r":2,"d":230,"f":"bulgogi-Lpick.webp"},{"dx":-0.45,"dy":-5.25,"r":-1.5,"d":280,"f":"bulgogi-Lmeat.webp"},{"dx":-1.96,"dy":-13.9,"r":1.5,"d":300,"f":"bulgogi-Lcuc.webp"},{"dx":-2.83,"dy":-22.51,"r":3,"d":120,"f":"bulgogi-Lbot.webp"}],"milk-tea":[{"dx":0,"dy":0,"r":0,"d":0,"f":"milk-tea-Lcup.webp"},{"dx":-0.61,"dy":13.0,"r":0,"d":200,"s":0.35,"o":0,"f":"milk-tea-Lfloat.webp"},{"dx":-0.04,"dy":34.13,"r":6,"d":140,"f":"milk-tea-Lstraw.webp"},{"dx":-0.19,"dy":38.38,"r":0,"d":60,"f":"milk-tea-Llid.webp"}],"tray":[{"dx":0,"dy":0,"r":0,"d":0,"f":"tray-Ltray.webp"},{"dx":22.6,"dy":30.87,"r":15.0,"d":80,"s":0.8,"o":0,"f":"tray-Ls0.webp"},{"dx":13.42,"dy":38.6,"r":9.0,"d":140,"s":0.8,"o":0,"f":"tray-Ls1.webp"},{"dx":4.89,"dy":47.18,"r":3.0,"d":200,"s":0.8,"o":0,"f":"tray-Ls2.webp"},{"dx":-6.55,"dy":44.93,"r":-3.0,"d":260,"s":0.8,"o":0,"f":"tray-Ls3.webp"},{"dx":-15.45,"dy":39.57,"r":-9.0,"d":320,"s":0.8,"o":0,"f":"tray-Ls4.webp"},{"dx":-24.04,"dy":31.4,"r":-15.0,"d":380,"s":0.8,"o":0,"f":"tray-Ls5.webp"}]};
+  var LAYERS = {"grilled-pork": [{"dx": 2.9, "dy": 25.09, "r": -5, "d": 80, "f": "grilled-pork-Ltop.webp"}, {"dx": 1.1, "dy": 13.69, "r": -2, "d": 170, "f": "grilled-pork-Lherb.webp"}, {"dx": 0.72, "dy": 3.53, "r": 2, "d": 230, "f": "grilled-pork-Lpick.webp"}, {"dx": -0.78, "dy": -5.46, "r": -1.5, "d": 280, "f": "grilled-pork-Lmeat.webp"}, {"dx": -1.83, "dy": -13.74, "r": 1.5, "d": 300, "f": "grilled-pork-Lcuc.webp"}, {"dx": -2.11, "dy": -23.1, "r": 3, "d": 120, "f": "grilled-pork-Lbot.webp"}], "bulgogi": [{"dx": 3.65, "dy": 24.28, "r": -5, "d": 80, "f": "bulgogi-Ltop.webp"}, {"dx": 1.24, "dy": 13.35, "r": -2, "d": 170, "f": "bulgogi-Lherb.webp"}, {"dx": 0.34, "dy": 4.03, "r": 2, "d": 230, "f": "bulgogi-Lpick.webp"}, {"dx": -0.45, "dy": -5.25, "r": -1.5, "d": 280, "f": "bulgogi-Lmeat.webp"}, {"dx": -1.96, "dy": -13.9, "r": 1.5, "d": 300, "f": "bulgogi-Lcuc.webp"}, {"dx": -2.83, "dy": -22.51, "r": 3, "d": 120, "f": "bulgogi-Lbot.webp"}], "milk-tea": [{"dx": -24.16, "dy": 33.93, "r": -11, "d": 90, "f": "milk-tea-Lstraw.webp"}, {"dx": -24.06, "dy": 33.71, "r": -11, "d": 90, "f": "milk-tea-Lheart.webp"}, {"dx": 1.48, "dy": 32.2, "r": 0, "d": 170, "f": "milk-tea-Lpearls.webp", "s": 0.8, "o": 0}, {"dx": 0.01, "dy": 0.0, "r": 0, "d": 0, "f": "milk-tea-Lcup.webp"}, {"dx": 20.29, "dy": 38.0, "r": 13, "d": 0, "f": "milk-tea-Llid.webp"}], "tray": [{"dx": 0.0, "dy": 0.0, "r": 0, "d": 0, "f": "tray-Ltray.webp"}, {"dx": 12.46, "dy": -40.16, "r": -46, "d": 60, "f": "tray-Ls0.webp", "s": 0.99}, {"dx": 13.43, "dy": -2.48, "r": -53, "d": 130, "f": "tray-Ls1.webp", "s": 0.99}, {"dx": 14.97, "dy": 26.88, "r": -59, "d": 200, "f": "tray-Ls2.webp", "s": 0.99}, {"dx": 16.17, "dy": 54.24, "r": -65, "d": 270, "f": "tray-Ls3.webp", "s": 0.99}, {"dx": 16.69, "dy": 80.9, "r": -71, "d": 340, "f": "tray-Ls4.webp", "s": 0.99}, {"dx": 17.1, "dy": 109.31, "r": -78, "d": 410, "f": "tray-Ls5.webp", "s": 0.99}, {"dx": 0.0, "dy": 0.0, "r": 0, "d": 0, "f": "tray-Lfront.webp"}], "pho": [{"dx": 0.0, "dy": -0.0, "r": 0, "d": 0, "f": "pho-Lbowl.webp"}, {"dx": 12.18, "dy": 22.82, "r": 6, "d": 40, "f": "pho-Lspr.webp", "s": 0.52}, {"dx": 11.53, "dy": 39.77, "r": 3, "d": 110, "f": "pho-Lmeat.webp", "s": 0.5}, {"dx": -1.7, "dy": 30.02, "r": 4, "d": 180, "f": "pho-Lherb.webp", "s": 0.42}, {"dx": -17.46, "dy": 27.69, "r": -6, "d": 120, "f": "pho-Ljal.webp", "s": 0.42}, {"dx": -0.0, "dy": 0.05, "r": 0, "d": 0, "f": "pho-Lfront.webp"}], "bun": [{"dx": 0.0, "dy": 0.01, "r": 0, "d": 0, "f": "bun-Lbowl.webp"}, {"dx": 13.65, "dy": 18.38, "r": 5, "d": 40, "f": "bun-Lpork.webp", "s": 0.62}, {"dx": 1.69, "dy": 27.12, "r": 2, "d": 180, "f": "bun-Lnut.webp", "s": 0.42}, {"dx": -1.5, "dy": 38.82, "r": 1, "d": 110, "f": "bun-Lroll.webp", "s": 0.55}, {"dx": -6.7, "dy": 17.17, "r": -14, "d": 120, "f": "bun-Lpick.webp", "s": 0.5}, {"dx": 0.0, "dy": 0.05, "r": 0, "d": 0, "f": "bun-Lfront.webp"}]};
+  // how the closed stack is scaled and centred so it fills the dish box like a whole photo would
+  var CLOSED = {"grilled-pork": {"cs": 1.384, "ox": 2.69, "oy": 1.74}, "bulgogi": {"cs": 1.45, "ox": 3.23, "oy": 2.02}, "milk-tea": {"cs": 1.1, "ox": -7.32, "oy": -11.76}, "tray": {"cs": 2.197, "ox": 0.05, "oy": -16.26}, "pho": {"cs": 3.1, "ox": -0.03, "oy": -29.84}, "bun": {"cs": 2.45, "ox": 0.63, "oy": -24.73}};
   // Exploded-view callouts: where each layer sits once it has sprung open (% of the dish box)
-  var CALLOUTS = {"grilled-pork": [{"f": "Ltop", "s": "l", "x": 23.4, "y": 14.2, "t": "Crackly baguette"}, {"f": "Lherb", "s": "r", "x": 64.7, "y": 30.3, "t": "Cilantro & jalapeño"}, {"f": "Lpick", "s": "l", "x": 33.0, "y": 44.3, "t": "Pickled daikon & carrot"}, {"f": "Lmeat", "s": "r", "x": 66.8, "y": 57.0, "t": "Char-grilled pork"}, {"f": "Lcuc", "s": "l", "x": 38.2, "y": 68.3, "t": "Cool cucumber"}, {"f": "Lbot", "s": "r", "x": 71.1, "y": 81.7, "t": "Mayo on the base"}], "bulgogi": [{"f": "Ltop", "s": "l", "x": 25.0, "y": 15.6, "t": "Crackly baguette"}, {"f": "Lherb", "s": "r", "x": 62.4, "y": 31.0, "t": "Cilantro & jalapeño"}, {"f": "Lpick", "s": "l", "x": 37.0, "y": 44.0, "t": "Pickled daikon & carrot"}, {"f": "Lmeat", "s": "r", "x": 61.7, "y": 57.0, "t": "Sweet soy beef"}, {"f": "Lcuc", "s": "l", "x": 42.7, "y": 69.2, "t": "Cool cucumber"}, {"f": "Lbot", "s": "r", "x": 65.7, "y": 81.4, "t": "Mayo on the base"}], "milk-tea": [{"f": "Llid", "s": "l", "x": 33.2, "y": 10.0, "t": "Domed lid"}, {"f": "Lstraw", "s": "r", "x": 45.8, "y": 29.5, "t": "Wide straw, for the pearls"}, {"f": "Lfloat", "s": "l", "x": 33.0, "y": 39.3, "t": "Tapioca pearls & ice"}, {"f": "Lcup", "s": "r", "x": 53.2, "y": 71.6, "t": "Milk tea, made at the counter"}], "tray": [{"f": "Ls0", "s": "l", "x": 6.0, "y": 41.7, "t": "Six bánh mì to a tray"}, {"f": "Ls5", "s": "r", "x": 90.3, "y": 41.3, "t": "Mix any fillings"}, {"f": "Ltray", "s": "r", "x": 76.1, "y": 71.2, "t": "Buy five, the sixth is free"}]};
+  var CALLOUTS = {"grilled-pork": [{"f": "Ltop", "s": "l", "x": 23.4, "y": 14.2, "t": "Crackly baguette"}, {"f": "Lherb", "s": "r", "x": 64.7, "y": 30.3, "t": "Cilantro & jalapeño"}, {"f": "Lpick", "s": "l", "x": 33.0, "y": 44.3, "t": "Pickled daikon & carrot"}, {"f": "Lmeat", "s": "r", "x": 66.8, "y": 57.0, "t": "Char-grilled pork"}, {"f": "Lcuc", "s": "l", "x": 38.2, "y": 68.3, "t": "Cool cucumber"}, {"f": "Lbot", "s": "r", "x": 71.1, "y": 81.7, "t": "Mayo on the base"}], "bulgogi": [{"f": "Ltop", "s": "l", "x": 25.0, "y": 15.6, "t": "Crackly baguette"}, {"f": "Lherb", "s": "r", "x": 62.4, "y": 31.0, "t": "Cilantro & jalapeño"}, {"f": "Lpick", "s": "l", "x": 37.0, "y": 44.0, "t": "Pickled daikon & carrot"}, {"f": "Lmeat", "s": "r", "x": 61.7, "y": 57.0, "t": "Sweet soy beef"}, {"f": "Lcuc", "s": "l", "x": 42.7, "y": 69.2, "t": "Cool cucumber"}, {"f": "Lbot", "s": "r", "x": 65.7, "y": 81.4, "t": "Mayo on the base"}], "milk-tea": [{"f": "Llid", "s": "l", "x": 5.2, "y": 15.1, "t": "Sealed lid"}, {"f": "Lheart", "s": "r", "x": 96.8, "y": 3.8, "t": "Wide straw, for the pearls"}, {"f": "Lpearls", "s": "l", "x": 42.8, "y": 36.8, "t": "Tapioca pearls & ice"}, {"f": "Lcup", "s": "r", "x": 75.6, "y": 71.7, "t": "Milk tea, made at the counter"}], "tray": [{"f": "Ls0", "s": "c", "x": 8.3, "y": 49.2, "t": "Special combination"}, {"f": "Ls1", "s": "c", "x": 25.0, "y": 30.6, "t": "Grilled pork"}, {"f": "Ls2", "s": "c", "x": 41.6, "y": 19.6, "t": "Shredded chicken"}, {"f": "Ls3", "s": "c", "x": 58.3, "y": 20.4, "t": "Lemongrass beef"}, {"f": "Ls4", "s": "c", "x": 74.9, "y": 30.5, "t": "Korean bulgogi"}, {"f": "Ls5", "s": "c", "x": 91.6, "y": 48.8, "t": "Vegetarian, and it’s free"}], "pho": [{"f": "Lspr", "s": "l", "x": 4.2, "y": 52.4, "t": "Bean sprouts & onion"}, {"f": "Lmeat", "s": "l", "x": 20.4, "y": 18.5, "t": "Rare steak & meatballs"}, {"f": "Lherb", "s": "r", "x": 83.7, "y": 18.2, "t": "Thai basil & cilantro"}, {"f": "Ljal", "s": "r", "x": 97.3, "y": 52.5, "t": "Jalapeño & green onion"}, {"f": "Lbowl", "s": "r", "x": 64.8, "y": 70.9, "t": "Slow beef broth, rice noodles"}], "bun": [{"f": "Lpork", "s": "l", "x": 2.4, "y": 46.1, "t": "Char-grilled pork"}, {"f": "Lnut", "s": "l", "x": 20.9, "y": 12.4, "t": "Roasted peanuts & mint"}, {"f": "Lroll", "s": "r", "x": 82.4, "y": 13.4, "t": "Egg rolls & chả lụa"}, {"f": "Lpick", "s": "r", "x": 96.7, "y": 46.2, "t": "Pickled daikon & carrot"}, {"f": "Lbowl", "s": "l", "x": 30.3, "y": 64.3, "t": "Vermicelli & lettuce"}]};
+  // full-resolution closed photos, placed where the closed stack sits (% of the dish box)
+  var PHOTO = {"pho": {"l": 33.835, "t": 61.406, "w": 32.468, "h": 36.982}, "bun": {"l": 28.779, "t": 49.785, "w": 41.24, "h": 50.0}, "tray": {"l": 21.058, "t": 34.088, "w": 57.786, "h": 64.35}};
   var n = PANELS.length, active = 0, open = false, timer = null, touched = false;
   var d2 = function (x) { return (x < 10 ? '0' : '') + x; };
 
@@ -59,29 +63,31 @@
     var ly = {}; (LAYERS[key] || []).forEach(function (l) { ly[l.f.replace(key + '-', '').replace('.webp', '')] = l.d; });
     return '<div class="cos" aria-hidden="true">' + (CALLOUTS[key] || []).map(function (c, i) {
       var lbl = '<span class="co-t"><span><b>' + d2(i + 1) + '</b>' + c.t + '</span></span>';
+      if (c.s === 'c' && i === (CALLOUTS[key].length - 1) && key === 'tray') lbl = '<span class="co-t co-free"><span><b>' + d2(i + 1) + '</b>' + c.t + '</span></span>';
       return '<span class="co co-' + c.s + '" style="--x:' + c.x + '%;--y:' + c.y + '%;--cd:' + ((ly[c.f] || 0) + 820) + 'ms">' +
-        (c.s === 'l' ? lbl + '<i class="co-ln"></i><i class="co-dot"></i>' : '<i class="co-dot"></i><i class="co-ln"></i>' + lbl) + '</span>';
+        (c.s === 'c' ? lbl : c.s === 'l' ? lbl + '<i class="co-ln"></i><i class="co-dot"></i>' : '<i class="co-dot"></i><i class="co-ln"></i>' + lbl) + '</span>';
     }).join('') + '</div>';
   }
 
   function panelHTML(p, idx) {
     if (p.hero) return heroHTML(p, idx);
     var it = p.item ? P.item(p.item) : null;
-    var price = p.price || (it ? P.money(it.price) : '');
+    var price = p.price || (it ? '<span data-pid="' + it.id + '">' + P.money(it.price) + '</span>' : '');
     if (p.drinks) price = 'From ' + P.money(8.04);
     var action = p.link
       ? '<a class="btn btn-solid act" href="' + p.link.href + '" data-close><span>' + p.link.text + '</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></a>'
       : '<button class="btn btn-solid act" type="button" data-add="' + p.item + '" data-added><span>' + (p.act || 'Add to order') + '</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M2 8h12"/></svg></button>';
-    var verb = p.drinks ? 'Open the cup' : p.key === 'tray' ? 'Unpack the tray' : 'See inside';
-    var meta = p.drinks ? 'Milk tea &amp; boba, from ' + P.money(8.04) : p.key === 'tray' ? 'Six to a tray, from ' + P.money(P.TRAY_PRICE) : 'No. ' + it.id + '<span class="sep"></span>' + P.money(it.price);
+    var verb = p.drinks ? 'Open the cup' : p.key === 'tray' ? 'Unpack the tray' : (p.key === 'pho' || p.key === 'bun') ? 'Lift the toppings' : 'See inside';
+    var meta = p.drinks ? 'Milk tea &amp; boba, from ' + P.money(8.04) : p.key === 'tray' ? 'Six to a tray, from ' + P.money(P.TRAY_PRICE) :
+      (/^(B|K|D|M|S)\d/.test(it.id) ? 'No. ' + it.id : it.vi) + '<span class="sep"></span><span data-pid="' + it.id + '">' + P.money(it.price) + '</span>';
     return '<article class="pnl" id="pnl-' + p.key + '" style="--bg:' + p.bg + ';--ink2:' + p.ink + '" aria-roledescription="slide" aria-label="' + (idx + 1) + ' of ' + n + ': ' + plain(p.title) + '">' +
       '<div class="pin">' +
         '<h2 class="ttl">' + letters(p.title) + '</h2>' +
         '<p class="kick">' + meta + '</p>' +
-        '<div class="dish" data-dish style="--ar:' + p.ar + '"><div class="drop"><div class="bob">' +
-          '<img class="ph ph-w" src="assets/img/' + p.key + '-w.webp" alt="' + plain(p.title) + '" decoding="async"' + (idx ? ' loading="lazy"' : '') + '>' +
+        '<div class="dish' + (p.photo ? ' has-c' : '') + (p.ar < .8 ? ' tall' : '') + '" data-dish role="img" aria-label="' + plain(p.title) + '" style="--ar:' + p.ar + '"><div class="drop" style="--cs:' + CLOSED[p.key].cs + ';--ox:' + CLOSED[p.key].ox + '%;--oy:' + CLOSED[p.key].oy + '%"><div class="bob">' +
+          (p.photo ? '<img class="ph-c" src="assets/img/' + p.key + '-c.webp" alt="" decoding="async"' + (idx > 1 ? ' loading="lazy"' : '') + (PHOTO[p.key] ? ' style="inset:auto;left:' + PHOTO[p.key].l + '%;top:' + PHOTO[p.key].t + '%;width:' + PHOTO[p.key].w + '%;height:' + PHOTO[p.key].h + '%"' : '') + '>' : '') +
           '<div class="lys" aria-hidden="true">' + (LAYERS[p.key] || []).map(function (l) {
-            return '<img class="ly" src="assets/img/' + l.f + '" alt="" decoding="async" loading="lazy" style="--dx:' + l.dx + '%;--dy:' + l.dy + '%;--r:' + l.r + 'deg;--d:' + l.d + 'ms;--s:' + (l.s || 1) + ';--o:' + (l.o === 0 ? 0 : 1) + '">';
+            return '<img class="ly" src="assets/img/' + l.f + '" alt="" decoding="async"' + (idx > 1 ? ' loading="lazy"' : '') + ' style="--dx:' + l.dx + '%;--dy:' + l.dy + '%;--r:' + l.r + 'deg;--d:' + l.d + 'ms;--s:' + (l.s || 1) + ';--o:' + (l.o === 0 ? 0 : 1) + (l.c ? ';--c:' + l.c + '%' : '') + '">';
           }).join('') + '</div>' +
         '</div></div><span class="shd"></span>' + calloutsHTML(p.key) + '</div>' +
         '<button class="rv-btn" type="button" data-reveal><i aria-hidden="true"></i><span>' + verb + '</span></button>' +
@@ -164,8 +170,19 @@
   function next() { if (active < n - 1) scrollToIdx(active + 1); }
   function prev() { if (active > 0) scrollToIdx(active - 1); }
 
+  function openGeo(el) {
+    var d = el.querySelector('.dish'); if (!d) return;
+    var W = stage.clientWidth, H = stage.clientHeight, t = el.querySelector('.ttl'), f = el.querySelector('.rfoot');
+    if (W <= 760) { d.style.removeProperty('--os'); d.style.removeProperty('--top'); return; }
+    var top = t.offsetTop + t.offsetHeight * .6 + 22, bot = H - (H - f.offsetTop) - 22;
+    var cos = d.querySelector('.cos'), col = W > 1080 && cos ? parseFloat(getComputedStyle(cos).getPropertyValue('--col')) / 100 : .04;
+    var os = Math.min((bot - top) * .98 / d.offsetHeight, (W - 72) / (d.offsetWidth * (1 + 2 * col)));
+    d.style.setProperty('--os', os.toFixed(3));
+    d.style.setProperty('--top', ((top + bot) / 2).toFixed(1) + 'px');
+  }
   function reveal() {
     if (open) return;
+    openGeo(els[active]);
     open = true; stop();
     stage.classList.add('open');
     var el = els[active];
@@ -259,6 +276,7 @@
     window.scrollTo({ top: m.top + (i + .5) / n * m.len, behavior: reduce ? 'auto' : 'smooth' });
   }
   window.PBM_SHOW = { scrollToIdx: scrollToIdx };
+  window.addEventListener('pbm:change', function () { P.load(); Array.prototype.forEach.call(document.querySelectorAll('[data-pid]'), function (el) { var it = P.item(el.getAttribute('data-pid')); if (it) el.textContent = P.money(it.price); }); });
   function placeSnaps() {
     if (!pin) return;
     pin.querySelectorAll('.snap').forEach(function (x) { x.remove(); });
@@ -271,7 +289,7 @@
   }
   placeSnaps(); window.addEventListener('resize', placeSnaps);
 
-  window.addEventListener('resize', function () { sizePins(); els.forEach(function (el) { setPos(el, el._off, true); }); });
+  window.addEventListener('resize', function () { if (open) openGeo(els[active]); sizePins(); els.forEach(function (el) { setPos(el, el._off, true); }); });
   sizePins(); layout(0); setProg(0);
 
   /* ---------- cursor label ----------

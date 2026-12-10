@@ -21,6 +21,7 @@
   var ITEMS = [
     { id: 'B1', cat: 'banhmi', name: 'Special Combination', vi: 'Bánh Mì Đặc Biệt', desc: 'Pork roll, jambon and BBQ pork with pâté. The house classic.', price: 15.05, stock: 'baguette' },
     { id: 'B2', cat: 'banhmi', name: 'Grilled Pork', vi: 'Bánh Mì Thịt Nướng', desc: 'Char-grilled pork. Number one most liked on the store’s DoorDash page.', price: 13.90, stock: 'baguette', star: true },
+    { id: 'B4', cat: 'banhmi', name: 'Shredded Chicken', vi: 'Bánh Mì Gà Xé', desc: 'Tender shredded chicken with the works.', price: 13.90, stock: 'baguette' },
     { id: 'B8', cat: 'banhmi', name: 'Vegetarian', vi: 'Bánh Mì Chay', desc: 'Tofu and vegetables.', price: 13.90, stock: 'baguette' },
     { id: 'B9', cat: 'banhmi', name: 'Lemongrass Grilled Beef', vi: 'Bánh Mì Bò Nướng Sả', desc: 'Beef marinated in lemongrass, then grilled.', price: 15.05, stock: 'baguette' },
     { id: 'B10', cat: 'banhmi', name: 'Korean Beef Bulgogi', vi: 'Bánh Mì Bulgogi', desc: 'Sweet soy beef, Seoul by way of Saigon.', price: 15.05, stock: 'baguette' },
