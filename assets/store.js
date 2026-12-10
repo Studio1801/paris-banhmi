@@ -52,13 +52,20 @@
   var TRAY_PRICE = 69.50; // "Buy 5 Get 1 FREE Bánh Mì Bundle (6 sandwiches)", from $69.50 on DoorDash
 
   function fresh() {
-    var s = { stock: {}, soldout: [], orders: [], trays: [], seq: 141, seeded: false };
+    var s = { stock: {}, soldout: [], orders: [], trays: [], seq: 141, seeded: false, prices: {}, paused: false, readyMin: 15 };
     STOCK.forEach(function (k) { s.stock[k.key] = k.start; });
     return s;
   }
+  // Owner price edits are kept as overrides and applied to the shared menu on every read.
+  var BASE = {}; ITEMS.forEach(function (it) { BASE[it.id] = it.price; });
+  function prices(s) {
+    var o = (s && s.prices) || {};
+    ITEMS.forEach(function (it) { it.price = typeof o[it.id] === 'number' ? o[it.id] : BASE[it.id]; });
+    return s;
+  }
   function load() {
-    try { var raw = localStorage.getItem(KEY); if (raw) return JSON.parse(raw); } catch (e) {}
-    return mem || fresh();
+    try { var raw = localStorage.getItem(KEY); if (raw) return prices(JSON.parse(raw)); } catch (e) {}
+    return prices(mem || fresh());
   }
   function save(s) {
     mem = s;
@@ -100,7 +107,7 @@
 
   window.PBM = {
     MENU: MENU, ITEMS: ITEMS, STOCK: STOCK, TRAY_PRICE: TRAY_PRICE,
-    load: load, save: save, item: item, available: available, money: money,
+    load: load, save: save, BASE: BASE, item: item, available: available, money: money,
     slots: slots, fmt: fmt, nowParts: nowParts, HOURS: HOURS,
     reset: function () { save(fresh()); },
     KEY: KEY

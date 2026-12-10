@@ -3,133 +3,214 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>The Counter | Paris Bánh Mì Lincoln owner screen (preview)</title>
+<title>Owner panel | Paris Bánh Mì Lincoln</title>
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#1B3A8C">
+<meta name="theme-color" content="#28141A">
 <link rel="icon" href="https://images.squarespace-cdn.com/content/v1/6aadbc1f047f6c06495e6b21/494f2d9a-bf83-4a7b-ba03-4f45711fdffc/44250_Logo.png?format=100w">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400&family=Azeret+Mono:wght@400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Be+Vietnam+Pro:wght@400;500;600;700&family=Azeret+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/owner.css">
 </head>
-<body class="owner">
-<header class="o-head">
-  <div class="o-title">
-    <p class="label">Paris Bánh Mì, Lincoln store</p>
-    <h1>The Counter</h1>
+<body>
+<header class="otop">
+  <a class="mk" href="index.html">
+    <img src="https://images.squarespace-cdn.com/content/v1/6aadbc1f047f6c06495e6b21/494f2d9a-bf83-4a7b-ba03-4f45711fdffc/44250_Logo.png?format=100w" alt="" width="34" height="34">
+    <span>Paris Bánh Mì</span>
+  </a>
+  <span class="who">Owner panel</span>
+  <div class="r">
+    <span class="ask" id="resetAsk" hidden>Clear the demo data? <button class="b b-red" id="resetYes" type="button">Yes</button><button class="b b-ghost" id="resetNo" type="button">No</button></span>
+    <button class="b b-ghost" id="resetBtn" type="button">Reset demo</button>
+    <a class="b b-red" href="index.html" target="_blank" rel="noopener">View site</a>
   </div>
-  <dl class="o-stats" id="stats" aria-live="polite">
-    <div><dt>Open tickets</dt><dd class="sk-num">&nbsp;</dd></div>
-    <div><dt>Sales today</dt><dd class="sk-num">&nbsp;</dd></div>
-    <div><dt>Running low</dt><dd class="sk-num">&nbsp;</dd></div>
-  </dl>
-  <p class="o-preview">Preview by Studio 1801. Orders placed on the <a href="index.html" target="_blank" rel="noopener">website</a> in this browser land here live. Only the Delivery tab sends details out, to Uber.</p>
 </header>
 
-<nav class="tabs" role="tablist" aria-label="Owner screen sections">
-  <button role="tab" aria-selected="true" data-tab="tickets" class="pill">Tickets</button>
-  <button role="tab" aria-selected="false" data-tab="delivery" class="pill">Delivery</button>
-  <button role="tab" aria-selected="false" data-tab="stock" class="pill">Stock</button>
-  <button role="tab" aria-selected="false" data-tab="trays" class="pill">Office trays</button>
-  <button role="tab" aria-selected="false" data-tab="hq" class="pill">Head office <span class="lockchip">Locked</span></button>
-  <button role="tab" aria-selected="false" data-tab="fees" class="pill">App fees</button>
-</nav>
+<div class="ogrid">
+  <nav class="side" aria-label="Owner sections">
+    <button type="button" data-tab="orders"><svg viewBox="0 0 24 24"><path d="M6 7h12l-1 13H7zM9 7a3 3 0 0 1 6 0"/></svg>Online orders<span class="n" id="nOrders"></span></button>
+    <button type="button" data-tab="delivery"><svg viewBox="0 0 24 24"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>Delivery<span class="n" id="nDelivery"></span></button>
+    <button type="button" data-tab="trays"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Office trays<span class="n" id="nTrays"></span></button>
+    <button type="button" data-tab="menu"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5zM9 8h6M9 12h6M9 16h4"/></svg>Menu</button>
+    <button type="button" data-tab="stock"><svg viewBox="0 0 24 24"><path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8"/></svg>Stock<span class="n" id="nStock"></span></button>
+    <h4>Store</h4>
+    <button type="button" data-tab="hours"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Hours &amp; info</button>
+    <button type="button" data-tab="customers"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/></svg>Customers</button>
+    <h4>Business</h4>
+    <button type="button" data-tab="reports"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Reports</button>
+    <button type="button" data-tab="fees"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h3"/></svg>App fees</button>
+    <button type="button" data-tab="hq"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Head office<span class="lock">Locked</span></button>
+  </nav>
 
-<main class="o-main">
-  <!-- TICKETS -->
-  <section class="panel" id="p-tickets" role="tabpanel">
-    <div class="p-head"><h2>Tickets</h2><p>New pickup orders print here the second they are sent. Tap through: making, ready (the customer gets a text), picked up.</p></div>
-    <div id="tickets"><div class="sk-row"></div><div class="sk-row"></div><div class="sk-row"></div></div>
-    <details class="donebox"><summary>Picked up today</summary><div id="doneList"></div></details>
-  </section>
-
-  <!-- DELIVERY (Uber Direct) -->
-  <section class="panel" id="p-delivery" role="tabpanel" hidden>
-    <div class="p-head"><h2>Delivery</h2><p>Check the price, send an Uber driver, and watch the bag until it reaches the door.</p></div>
-    <div class="dl-grid">
-      <form class="dl-form" id="dlForm" novalidate>
-        <label class="f"><span>Start from a ticket</span><select id="dlTicket"></select></label>
-        <div class="f2">
-          <label class="f"><span>Customer name</span><input id="dlName" autocomplete="off"></label>
-          <label class="f"><span>Customer phone</span><input id="dlPhone" type="tel" inputmode="tel" autocomplete="off"></label>
-        </div>
-        <div class="f2 dl-street">
-          <label class="f"><span>Street address</span><input id="dlStreet" autocomplete="off"></label>
-          <label class="f"><span>Apt or suite</span><input id="dlUnit" autocomplete="off"></label>
-        </div>
-        <div class="dl-city">
-          <label class="f"><span>City</span><input id="dlCity" value="Lincoln" autocomplete="off"></label>
-          <label class="f"><span>State</span><input id="dlState" value="NE" maxlength="2" autocomplete="off"></label>
-          <label class="f"><span>ZIP</span><input id="dlZip" inputmode="numeric" maxlength="10" autocomplete="off"></label>
-        </div>
-        <label class="f"><span>What is in the bag</span><input id="dlBag" autocomplete="off" placeholder="2 grilled pork, 1 taro milk tea"></label>
-        <label class="f"><span>Note for the driver</span><input id="dlNotes" maxlength="200" autocomplete="off"></label>
-        <label class="f"><span>Staff PIN, to send or cancel a driver</span><input id="dlPin" type="password" inputmode="numeric" autocomplete="off"></label>
-        <button class="pill pill-order" id="dlQuoteBtn" type="submit">Check price</button>
-        <p class="dl-msg" id="dlMsg" role="status"></p>
-        <div class="dl-quote" id="dlQuote" hidden>
-          <p class="huge" id="dlFee"></p>
-          <p id="dlEta"></p>
-          <p class="dl-mode" id="dlMode"></p>
-          <button class="pill pill-order" id="dlSend" type="button">Send driver</button>
-          <p class="dl-msg" id="dlSendMsg" role="status"></p>
-        </div>
-      </form>
+  <main class="stage" id="stage">
+    <div class="phead">
       <div>
-        <h3 class="sub dl-sub">Drivers</h3>
-        <div id="dlList"></div>
+        <p class="hi" id="hi"></p>
+        <h1 id="ptitle"></h1>
+        <p class="psub" id="psub"></p>
       </div>
+      <div class="pact" id="pact"></div>
     </div>
-  </section>
 
-  <!-- STOCK -->
-  <section class="panel" id="p-stock" role="tabpanel" hidden>
-    <div class="p-head"><h2>Stock</h2><p>Every order takes from the count. When baguettes reach zero, every bánh mì on the website switches to Sold out on its own, so nobody orders what you cannot make. Numbers below are samples until you set yours.</p></div>
-    <div class="stock" id="stock"></div>
-    <h3 class="sub">Switch an item off for today</h3>
-    <div class="switches" id="switches"></div>
-  </section>
+    <!-- ONLINE ORDERS -->
+    <section class="panel" id="p-orders" hidden>
+      <div class="ctrl">
+        <div class="card c-row"><span class="dot" id="takingDot"></span><div><b id="takingT">Taking orders</b><small id="takingS">Customers can order now</small></div><button class="b b-soft" type="button" id="pauseBtn">Pause</button></div>
+        <div class="card c-row"><div><b>Ready in</b><small>What customers are told</small></div><span class="step"><button type="button" data-ready="-5" aria-label="Five minutes less">−</button><output id="readyMin">15 min</output><button type="button" data-ready="5" aria-label="Five minutes more">+</button></span></div>
+        <div class="card c-row"><svg class="ic" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0"/></svg><div><b>Sound</b><small id="soundS">Chimes on new orders</small></div><button class="b b-soft" type="button" id="soundBtn">Turn off</button></div>
+      </div>
+      <div class="stats" id="oStats"></div>
+      <div class="lanes" id="lanes"></div>
+      <details class="donebox"><summary>Picked up today</summary><div id="doneList"></div></details>
+    </section>
 
-  <!-- TRAYS -->
-  <section class="panel" id="p-trays" role="tabpanel" hidden>
-    <div class="p-head"><h2>Office trays</h2><p>Requests from the office tray form. Call to confirm, then mark it confirmed so the morning crew knows how many baguettes to hold back.</p></div>
-    <div id="trays"></div>
-  </section>
+    <!-- DELIVERY -->
+    <section class="panel" id="p-delivery" hidden>
+      <div class="stats" id="dStats"></div>
+      <div class="two">
+        <form class="card pad dl-form" id="dlForm" novalidate>
+          <h3>Send a driver</h3>
+          <label class="f"><span>Start from a ticket</span><select id="dlTicket"></select></label>
+          <div class="f2">
+            <label class="f"><span>Customer name</span><input id="dlName" autocomplete="off"></label>
+            <label class="f"><span>Customer phone</span><input id="dlPhone" type="tel" inputmode="tel" autocomplete="off"></label>
+          </div>
+          <div class="f2 f2-unit">
+            <label class="f"><span>Street address</span><input id="dlStreet" autocomplete="off"></label>
+            <label class="f"><span>Apt or suite</span><input id="dlUnit" autocomplete="off"></label>
+          </div>
+          <div class="f3">
+            <label class="f"><span>City</span><input id="dlCity" value="Lincoln" autocomplete="off"></label>
+            <label class="f"><span>State</span><input id="dlState" value="NE" maxlength="2" autocomplete="off"></label>
+            <label class="f"><span>ZIP</span><input id="dlZip" inputmode="numeric" maxlength="10" autocomplete="off"></label>
+          </div>
+          <label class="f"><span>What is in the bag</span><input id="dlBag" autocomplete="off" placeholder="2 grilled pork, 1 taro milk tea"></label>
+          <label class="f"><span>Note for the driver</span><input id="dlNotes" maxlength="200" autocomplete="off" placeholder="Gate code, which door"></label>
+          <label class="f"><span>Staff PIN, if your store has one</span><input id="dlPin" type="password" inputmode="numeric" autocomplete="off"></label>
+          <button class="b b-red wide" id="dlQuoteBtn" type="submit">Check price</button>
+          <p class="msg" id="dlMsg" role="status"></p>
+          <div class="dl-quote" id="dlQuote" hidden>
+            <p class="big" id="dlFee"></p>
+            <p id="dlEta"></p>
+            <p class="mode" id="dlMode"></p>
+            <button class="b b-red wide" id="dlSend" type="button">Send driver</button>
+            <p class="msg" id="dlSendMsg" role="status"></p>
+          </div>
+        </form>
+        <div>
+          <div class="sec-h top0"><h3>Drivers today</h3><span class="cnt" id="dlCount">0</span></div>
+          <div id="dlList"></div>
+        </div>
+      </div>
+    </section>
 
-  <!-- HEAD OFFICE (teased, locked in the preview) -->
-  <section class="panel" id="p-hq" role="tabpanel" hidden>
-    <div class="p-head"><h2>Every store, one screen.</h2><p>Head office switches between stores and sees what each one is doing right now: sales, stock, petty cash and the daily checks. No more calling each store to confirm.</p></div>
-    <div class="hq-stores" id="hqStores" role="group" aria-label="Choose a store"></div>
-    <div class="hq-grid" id="hq"></div>
-    <div class="hq-lock">
-      <p class="label">Locked in this preview</p>
-      <p class="hq-lock-big">The head office view comes with the multi-store plan.</p>
-      <a class="pill pill-light" href="mailto:hello@1801.studio?subject=Paris%20B%C3%A1nh%20M%C3%AC%20head%20office%20view">Ask Studio 1801 to unlock it</a>
-    </div>
-  </section>
+    <!-- OFFICE TRAYS -->
+    <section class="panel" id="p-trays" hidden>
+      <div class="how card">
+        <div><i>1</i><p><b>A request comes in</b>From the tray form on the website, or a call you add yourself.</p></div>
+        <div><i>2</i><p><b>Call and confirm</b>Agree the sandwiches and the price on the phone.</p></div>
+        <div><i>3</i><p><b>Hold the bread</b>Confirmed trays show on their day, so the morning crew holds back baguettes.</p></div>
+      </div>
+      <div class="sec-h"><h3>Needs your answer</h3><span class="cnt red" id="trayNeedN">0</span></div>
+      <div class="needs" id="trayNeed"></div>
+      <div class="sec-h"><h3>Next 7 days</h3></div>
+      <div class="week" id="trayWeek"></div>
+      <div class="sec-h"><h3>Every request</h3></div>
+      <div class="card list" id="trayList"></div>
+    </section>
 
-  <!-- FEES -->
-  <section class="panel" id="p-fees" role="tabpanel" hidden>
-    <div class="p-head"><h2>What the apps keep</h2><p>DoorDash publishes its delivery commission as 15%, 25% or 30% of each order, depending on the plan. Put in your own numbers from your DoorDash merchant portal.</p></div>
-    <form class="fees" id="fees" onsubmit="return false">
-      <label class="f"><span>Delivery app orders per week</span><input type="number" id="fOrders" min="0" value="60" inputmode="numeric"></label>
-      <label class="f"><span>Average order</span><input type="number" id="fAvg" min="0" step="0.5" value="28" inputmode="decimal"></label>
-      <label class="f"><span>Commission plan</span><select id="fRate"><option value="0.15">Basic, 15%</option><option value="0.25" selected>Plus, 25%</option><option value="0.30">Premier, 30%</option></select></label>
-      <label class="f"><span>Share of those customers who order direct instead: <b id="fShareOut">25%</b></span><input type="range" id="fShare" min="0" max="100" step="5" value="25"></label>
-    </form>
-    <div class="fee-out">
-      <div><p class="label">Commission paid per year</p><p class="huge" id="fYear"></p></div>
-      <div><p class="label">Kept by moving some to your own site</p><p class="huge" id="fKeep"></p></div>
-    </div>
-    <p class="fine">Estimate only. Direct orders still carry card processing, counted here at 3%. Delivery by your own drivers is not included.</p>
-  </section>
-</main>
+    <!-- MENU -->
+    <section class="panel" id="p-menu" hidden>
+      <div class="stats" id="mStats"></div>
+      <div class="menu-grid">
+        <div>
+          <div class="chips" id="mCats"></div>
+          <label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="mFind" placeholder="Find a dish" autocomplete="off" aria-label="Find a dish"></label>
+          <div id="mItems"></div>
+        </div>
+        <div class="preview">
+          <div class="pv-h"><span class="pv-live">Live preview</span><span class="seg"><button type="button" data-pv="phone" aria-pressed="true">Phone</button><button type="button" data-pv="desk" aria-pressed="false">Desktop</button></span></div>
+          <div class="pv-frame" id="pvFrame"><iframe id="pv" title="Your website, live"></iframe></div>
+        </div>
+      </div>
+    </section>
 
-<footer class="foot">
-  <a href="index.html">Website</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a>
-  <button class="pill reset" id="reset" type="button">Reset preview data</button>
-  <span class="credit">Studio 1801</span>
-</footer>
+    <!-- STOCK -->
+    <section class="panel" id="p-stock" hidden>
+      <div class="stats" id="sStats"></div>
+      <div class="card list" id="stock"></div>
+      <p class="fine">Every order takes from the count. At zero, every dish that uses it shows Sold out on the website on its own. Numbers are samples until you set yours.</p>
+    </section>
+
+    <!-- HOURS -->
+    <section class="panel" id="p-hours" hidden>
+      <div class="two">
+        <div class="card pad">
+          <h3>Hours</h3>
+          <div class="kv" id="hoursList"></div>
+          <p class="openline" id="openNow"></p>
+        </div>
+        <div class="card pad">
+          <h3>Store info</h3>
+          <div class="kv">
+            <div><span>Address</span><b>1701 Pine Lake Rd, Suite 7<br>Lincoln, NE 68512</b></div>
+            <div><span>Phone</span><b><a href="tel:+15313506021">(531) 350-6021</a></b></div>
+            <div><span>Facebook</span><b><a href="https://www.facebook.com/parisbanhmi.lincoln/" target="_blank" rel="noopener">parisbanhmi.lincoln</a></b></div>
+            <div><span>Pickup slots</span><b>Every 15 minutes, last one 10 minutes before close</b></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CUSTOMERS -->
+    <section class="panel" id="p-customers" hidden>
+      <div class="stats" id="cStats"></div>
+      <div class="card list" id="custList"></div>
+    </section>
+
+    <!-- REPORTS -->
+    <section class="panel" id="p-reports" hidden>
+      <div class="stats" id="rStats"></div>
+      <div class="two">
+        <div class="card pad"><h3>Best sellers</h3><div id="bestList"></div></div>
+        <div class="card pad"><h3>Where orders come from</h3><div class="kv" id="mixList"></div></div>
+      </div>
+    </section>
+
+    <!-- FEES -->
+    <section class="panel" id="p-fees" hidden>
+      <div class="two">
+        <form class="card pad" id="fees" onsubmit="return false">
+          <h3>Your numbers</h3>
+          <label class="f"><span>Delivery app orders per week</span><input type="number" id="fOrders" min="0" value="60" inputmode="numeric"></label>
+          <label class="f"><span>Average order</span><input type="number" id="fAvg" min="0" step="0.5" value="28" inputmode="decimal"></label>
+          <label class="f"><span>DoorDash plan</span><select id="fRate"><option value="0.15">Basic, 15%</option><option value="0.25" selected>Plus, 25%</option><option value="0.30">Premier, 30%</option></select></label>
+          <label class="f"><span>Customers who switch to your own site: <b id="fShareOut">25%</b></span><input type="range" id="fShare" min="0" max="100" step="5" value="25"></label>
+        </form>
+        <div class="fee-out">
+          <div class="card pad dark"><span class="lbl">Commission paid per year</span><p class="huge" id="fYear"></p></div>
+          <div class="card pad red"><span class="lbl">Kept by moving some to your site</span><p class="huge" id="fKeep"></p></div>
+          <p class="fine">DoorDash publishes 15%, 25% or 30% by plan (merchants.doordash.com/pricing). Direct orders still pay card fees, counted here at 3%. Estimate only.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- HEAD OFFICE -->
+    <section class="panel" id="p-hq" hidden>
+      <div class="chips" id="hqStores" role="group" aria-label="Choose a store"></div>
+      <p class="msg" id="hqNote" role="status"></p>
+      <div class="hq-grid" id="hq"></div>
+      <div class="card pad dark hq-lock">
+        <span class="lbl">Locked in this preview</span>
+        <p class="big">Every store, one screen, with the multi-store plan.</p>
+        <a class="b b-red" href="mailto:hello@1801.studio?subject=Paris%20B%C3%A1nh%20M%C3%AC%20head%20office%20view">Ask Studio 1801 to unlock it</a>
+      </div>
+    </section>
+
+    <footer class="ofoot"><span>Preview by Studio 1801. Data stays in this browser, except deliveries, which go to Uber.</span><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a></footer>
+  </main>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
 
 <script src="assets/store.js"></script>
 <script src="assets/owner.js"></script>

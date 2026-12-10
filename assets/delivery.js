@@ -33,7 +33,7 @@
   function ticket() { var no = +$('#dlTicket').value; return P.load().orders.filter(function (o) { return o.no === no; })[0]; }
   function fillTickets() {
     var sel = $('#dlTicket'), keep = sel.value;
-    sel.innerHTML = '<option value="">No ticket, phone order</option>' + P.load().orders.filter(function (o) { return o.status !== 'done'; }).map(function (o) {
+    sel.innerHTML = '<option value="">No ticket, phone order</option>' + P.load().orders.filter(function (o) { return o.status !== 'done' && o.status !== 'canceled'; }).map(function (o) {
       return '<option value="' + o.no + '">#' + o.no + ' ' + esc(o.name) + '</option>';
     }).join('');
     sel.value = keep;
@@ -105,15 +105,16 @@
     var rows = list(P.load());
     $('#dlList').innerHTML = rows.length ? rows.map(function (d) {
       var at = STEPS.indexOf(d.status), open = ENDED.indexOf(d.status) < 0;
-      return '<article class="dl"><p class="dl-status">' + esc(LABEL[d.status] || d.status) + '</p>' +
-        '<p>' + (d.orderNo ? '#' + d.orderNo + ', ' : '') + esc(d.name) + ', ' + esc(d.address) + '</p>' +
-        '<p>' + [d.bag && esc(d.bag), dollars(d.feeCents), d.mode === 'live' ? '' : 'practice run'].filter(Boolean).join(', ') + '</p>' +
+      return '<article class="card dl"><div class="tk-top"><p class="dl-st">' + esc(LABEL[d.status] || d.status) + '</p><span class="chip ' + (d.status === 'delivered' ? 'g' : open ? 'a' : 's') + '">' + (d.mode === 'live' ? 'Live' : 'Practice') + '</span></div>' +
+        '<p><b>' + (d.orderNo ? '#' + d.orderNo + '  ' : '') + esc(d.name) + '</b>, ' + esc(d.address) + '</p>' +
+        '<p class="s">' + [d.bag && esc(d.bag), dollars(d.feeCents), new Date(d.at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })].filter(Boolean).join(', ') + '</p>' +
         (d.courier ? '<p>Driver: ' + esc(d.courier) + '</p>' : '') +
         (at > -1 ? '<div class="dl-bar" aria-hidden="true">' + STEPS.map(function (x, i) { return '<i class="' + (i <= at ? 'on' : '') + '"></i>'; }).join('') + '</div>' : '') +
-        (d.note ? '<p class="dl-msg bad">' + esc(d.note) + '</p>' : '') +
-        '<div class="dl-act">' + (/^https:\/\//.test(d.trackingUrl || '') ? '<a class="textlink" href="' + esc(d.trackingUrl) + '" target="_blank" rel="noopener">Track on map</a>' : '') +
-        (open ? '<button class="pill" type="button" data-cancel="' + esc(d.id) + '">' + (armed === d.id ? 'Tap again to cancel' : 'Cancel driver') + '</button>' : '') + '</div></article>';
-    }).join('') : '<p class="none">No drivers yet today.</p>';
+        (d.note ? '<p class="msg bad">' + esc(d.note) + '</p>' : '') +
+        '<div class="tk-acts">' + (/^https:\/\//.test(d.trackingUrl || '') ? '<a class="mini" href="' + esc(d.trackingUrl) + '" target="_blank" rel="noopener">Track on map</a>' : '') +
+        (open ? '<button class="mini x" type="button" data-cancel="' + esc(d.id) + '">' + (armed === d.id ? 'Tap again to cancel' : 'Cancel driver') + '</button>' : '') + '</div></article>';
+    }).join('') : '<p class="card none">No drivers yet today. Pick a ticket on the left, or tap Deliver on any order.</p>';
+    $('#dlCount').textContent = rows.filter(function (d) { return ENDED.indexOf(d.status) < 0; }).length;
   }
 
   function apply(id, r) {
@@ -135,7 +136,7 @@
     });
   }
 
-  function openTab() { document.querySelector('.tabs [data-tab="delivery"]').click(); }
+  function openTab() { document.querySelector('.side [data-tab="delivery"]').click(); }
   document.addEventListener('click', function (e) {
     var t;
     if ((t = e.target.closest('[data-deliver]'))) {

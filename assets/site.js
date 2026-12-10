@@ -86,6 +86,7 @@
     [name, phone].forEach(function (i) { i.classList.add('touched'); });
     if (!name.value.trim() || phone.value.replace(/\D/g, '').length < 10) { (name.value.trim() ? phone : name).focus(); return; }
     var s = P.load();
+    if (s.paused) { flash('The counter has paused online orders for a moment. Please call (531) 350-6021.'); return; }
     // re-check stock at the moment of sending
     var short = Object.keys(cart).filter(function (id) { return P.available(s, P.item(id)) < cart[id]; });
     if (short.length) { renderMenu(); flash('Sorry, ' + P.item(short[0]).name + ' just ran low. Adjust the ticket and send again.'); return; }
@@ -96,7 +97,7 @@
     cart = {}; keepCart(); renderTicket();
     $('#empty').hidden = true; $('#sum').hidden = true;
     var d = $('#done'); d.hidden = false;
-    d.innerHTML = '<p class="label">Sent to the counter</p><p class="tn">#' + order.no + '</p><p>Thanks, ' + esc(order.name) + '. Pickup ' + esc(order.slot) + '. We text you when it is ready.</p>' +
+    d.innerHTML = '<p class="label">Sent to the counter</p><p class="tn">#' + order.no + '</p><p>Thanks, ' + esc(order.name) + '. Pickup ' + esc(order.slot) + '. Usually ready in about ' + (s.readyMin || 15) + ' minutes, and we text you when it is.</p>' +
       '<p><a class="textlink" href="owner.html" target="_blank" rel="noopener">See it arrive on the owner screen</a></p>';
     renderMenu();
   });

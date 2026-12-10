@@ -39,3 +39,8 @@ Serverless functions in `api/` call Uber Direct. `delivery-test.html` is a staff
 - Test mode is the default: Uber's Robo Courier plays the driver, nobody is sent or charged. Real drivers only if `UBER_LIVE=1` and `STAFF_PIN` is set.
 - Pickup address and phone default to the Lincoln store and a placeholder phone. Override with `PICKUP_*` settings once the owner confirms.
 - Day to day use is the Delivery tab on `owner.html`. Delivery records are kept in this browser only, like tickets, until there is a shared database.
+
+## Owner panel
+`owner.html` follows the Don Jose owner panel layout (sidebar, big title, stat cards, order lanes) in the homepage colours.
+Online orders, Delivery, Office trays, Menu (prices and sold out, with a live preview of the site), Stock, Hours, Customers, Reports, App fees, and a locked Head office view.
+Sample orders and tray requests are labelled as samples; "Reset demo" puts them back.
