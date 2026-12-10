@@ -19,6 +19,7 @@
     x: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
     car: '<svg viewBox="0 0 24 24"><path d="M5 16l1.5-5.5A2 2 0 0 1 8.4 9h7.2a2 2 0 0 1 1.9 1.5L19 16M4 16h16v3H4zM7 19v1M17 19v1"/><circle cx="8" cy="16.5" r=".6"/><circle cx="16" cy="16.5" r=".6"/></svg>',
     redo: '<svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg>',
+    bag: '<svg viewBox="0 0 24 24"><path d="M6 7h12l-1 13H7zM9 7a3 3 0 0 1 6 0"/></svg>',
     note: '<svg viewBox="0 0 24 24"><path d="M5 4h14v12l-4 4H5zM15 20v-4h4"/></svg>'
   };
   function clock(t) { return new Date(t).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Chicago' }); }
@@ -112,41 +113,88 @@
   }
   var jobMsg = {}, seenJob = {};
 
-  function routeBar(d) {
-    var at = -1; STEPS.forEach(function (x, i) { if (x[0] === d.status) at = i; });
-    var pct = at < 0 ? 0 : [0, 30, 50, 70, 100][at]; // node centres: the outer two sit on the edges, the middle three on their columns
-    var x = 'calc(' + pct + '% + ' + (8.5 - pct * 0.17).toFixed(1) + 'px)';
-    return '<div class="route"><div class="rt-track"><i style="width:' + pct + '%"></i></div><span class="rt-car" style="left:' + x + '">' + ICON.car + '</span>' +
-      '<ol class="rt-steps">' + STEPS.map(function (x, i) {
-        var t = d.history && d.history[x[0]];
-        return '<li class="' + (i < at ? 'done' : i === at ? 'now' : '') + '"><i></i><b>' + x[1] + '</b><span>' + (t ? clock(t) : i === 4 && d.dropoffEta ? 'about ' + clock(d.dropoffEta) : '') + '</span></li>';
-      }).join('') + '</ol></div>';
+  /* ---------- live map ---------- */
+  // Store pin until Uber reports its own pickup coordinates for the store.
+  var STORE_LL = [40.7428, -96.6969];
+  // Sample runs use rough coordinates for public Lincoln addresses.
+  var SAMPLE_LL = { '1300 O St': [40.8133, -96.7028], '440 N 8th St': [40.8172, -96.7108], '1400 R St': [40.8176, -96.7004], '1445 K St': [40.8081, -96.6997], '136 S 14th St': [40.8127, -96.7010], '400 Pinnacle Arena Dr': [40.8165, -96.7125] };
+  function ll(p) { return p && typeof p.lat === 'number' && (p.lat || p.lng) ? [p.lat, p.lng] : null; }
+  function storeLL(s) { return s.storeLoc ? [s.storeLoc.lat, s.storeLoc.lng] : STORE_LL; }
+  function lerp(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; }
+  function geo(d, s) {
+    var store = ll(d.pickupLoc) || storeLL(s), drop = ll(d.dropoffLoc) || SAMPLE_LL[String(d.address).split(',')[0]] || null, car = ll(d.courier && d.courier.location);
+    if (d.sample && drop) {
+      var el = (Date.now() - d.at) / M, spawn = [store[0] + 0.018, store[1] - 0.022];
+      car = el < 1.5 ? null : el < 9 ? lerp(spawn, store, (el - 1.5) / 7.5) : el < 13 ? store : lerp(store, drop, Math.min(1, (el - 13) / 11));
+    }
+    return { store: store, drop: drop, car: car };
   }
-  function runCard(d, s) {
+  var map = null, layer = null, sel = null, lastFit = '';
+  function initMap() {
+    if (map || !window.L) { if (!window.L) $('#mapOff').hidden = false; return; }
+    map = L.map('liveMap', { zoomControl: true, attributionControl: true, scrollWheelZoom: false });
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }).addTo(map);
+    layer = L.layerGroup().addTo(map);
+    map.setView(STORE_LL, 12);
+    map.on('click', function () { $('#liveMap').focus && 0; map.scrollWheelZoom.enable(); });
+  }
+  var icon = function (cls, html) { return L.divIcon({ className: '', html: '<div class="' + cls + '">' + html + '</div>', iconSize: [34, 34], iconAnchor: [17, 17] }); };
+  function drawMap(road, s) {
+    initMap(); if (!map) return;
+    var tabOpen = !document.getElementById('p-delivery').hidden;
+    if (tabOpen) map.invalidateSize();
+    layer.clearLayers();
+    var store = storeLL(s), pts = [store];
+    L.marker(store, { icon: icon('mk-store', ICON.bag), zIndexOffset: 500, title: 'Paris Bánh Mì' }).addTo(layer).bindTooltip('Paris Bánh Mì, ' + STORE, { direction: 'top', offset: [0, -16] });
+    road.forEach(function (d, i) {
+      var g = geo(d, s), on = d.id === sel, n = i + 1;
+      if (g.drop) { L.marker(g.drop, { icon: icon('mk-home' + (on ? ' on' : ''), n), zIndexOffset: on ? 900 : 100, title: d.name }).addTo(layer).bindTooltip(esc(d.name) + ', ' + esc(d.address), { direction: 'top', offset: [0, -16] }); }
+      if (g.car) {
+        var to = ['pending', 'pickup'].indexOf(d.status) > -1 ? store : g.drop;
+        if (to) L.polyline([g.car, to], { color: on ? '#EF4124' : '#28141A', weight: on ? 4 : 2, opacity: on ? .9 : .35, dashArray: '6 8' }).addTo(layer);
+        L.marker(g.car, { icon: icon('mk-car' + (on ? ' on' : ''), ICON.car + '<b>' + n + '</b>'), zIndexOffset: on ? 1000 : 300, title: (d.courier && d.courier.name) || 'Driver' }).addTo(layer)
+          .on('click', function () { sel = d.id; paint(); });
+      } else if (g.drop) L.polyline([store, g.drop], { color: '#28141A', weight: 2, opacity: .18, dashArray: '2 8' }).addTo(layer);
+      if (!sel || on) { if (g.drop) pts.push(g.drop); if (g.car) pts.push(g.car); }
+    });
+    var key = sel + '|' + road.length + '|' + tabOpen;
+    if (tabOpen && key !== lastFit) { lastFit = key; if (pts.length > 1) map.fitBounds(L.latLngBounds(pts).pad(0.25), { maxZoom: 15 }); else map.setView(store, 13); }
+  }
+
+  /* ---------- driver list beside the map ---------- */
+  function steps(d) {
+    var at = -1; STEPS.forEach(function (x, i) { if (x[0] === d.status) at = i; });
+    return '<ol class="vsteps">' + STEPS.map(function (x, i) {
+      var t = d.history && d.history[x[0]];
+      return '<li class="' + (i < at ? 'done' : i === at ? 'now' : '') + '"><i></i><span>' + x[1] + '</span><time>' + (t ? clock(t) : i === 4 && d.dropoffEta ? 'about ' + clock(d.dropoffEta) : '') + '</time></li>';
+    }).join('') + '</ol>';
+  }
+  function runRow(d, s, n) {
     var o = s.orders.filter(function (x) { return x.no === d.orderNo; })[0];
-    var tel = digits(d.phone || (o && o.phone)), c = d.courier || {};
-    var smsBody = 'Hi ' + String(d.name || '').split(' ')[0] + ', your Paris Bánh Mì order is on the way.' + (d.trackingUrl ? ' Track it here: ' + d.trackingUrl : '');
+    var tel = digits(d.phone || (o && o.phone)), c = d.courier || {}, on = d.id === sel;
+    var at = 0; STEPS.forEach(function (x, i) { if (x[0] === d.status) at = i; });
     var eta = d.dropoffEta || d.pickupEta;
-    return '<article class="card run">' +
-      '<div class="run-top"><div><div class="job-chips"><span class="chip ' + (d.sample ? 's">Sample run' : d.mode === 'live' ? 'r">Live' : 'a">Test') + '</span>' + (d.orderNo ? '<span class="chip s">#' + d.orderNo + '</span>' : '') + '</div>' +
-        '<p class="run-st">' + esc(LABEL[d.status] || d.status) + '</p></div>' +
-        (eta ? '<div class="eta"><span class="lbl">Arrives</span><b>' + clock(d.dropoffEta || eta) + '</b><span>' + inMin(d.dropoffEta || eta) + '</span></div>' : '') + '</div>' +
-      '<p class="fromto"><b>To:</b> ' + esc(d.address) + '</p>' +
-      routeBar(d) +
-      '<div class="people">' +
-        '<div class="who-box">' + (c.photo && /^https:\/\//.test(c.photo) ? '<img src="' + esc(c.photo) + '" alt="">' : '<span class="av' + (c.name ? '' : ' empty') + '">' + (c.name ? initials(c.name) : ICON.car) + '</span>') +
-          '<div><span class="lbl">Driver</span><b>' + esc(c.name || (d.status === 'pending' ? 'Uber is matching a driver' : 'Driver details coming')) + '</b><span class="s">' + esc([c.vehicle, c.rating ? c.rating + ' stars' : ''].filter(Boolean).join(', ')) + '</span></div>' +
+    var smsBody = 'Hi ' + String(d.name || '').split(' ')[0] + ', your Paris Bánh Mì order is on the way.' + (d.trackingUrl ? ' Track it here: ' + d.trackingUrl : '');
+    var head = '<button type="button" class="lr' + (on ? ' on' : '') + '" data-run="' + esc(d.id) + '" aria-expanded="' + on + '">' +
+      '<span class="lr-n">' + n + '</span><span class="lr-main"><span class="lr-top"><b>' + esc(d.name) + '</b><span class="lr-eta">' + (eta ? clock(eta) : '') + '</span></span>' +
+      '<span class="lr-st">' + esc(LABEL[d.status] || d.status) + (d.orderNo ? ', #' + d.orderNo : '') + (eta ? '<em>' + inMin(eta) + '</em>' : '') + '</span>' +
+      '<span class="lr-bar">' + STEPS.map(function (x, i) { return '<i class="' + (i <= at ? 'on' : '') + '"></i>'; }).join('') + '</span></span></button>';
+    if (!on) return '<div class="lr-wrap">' + head + '</div>';
+    return '<div class="lr-wrap open">' + head + '<div class="lr-detail">' +
+      '<div class="lr-cols"><div>' + steps(d) + '</div><div>' +
+        '<div class="who-line">' + (c.photo && /^https:\/\//.test(c.photo) ? '<img src="' + esc(c.photo) + '" alt="">' : '<span class="av' + (c.name ? '' : ' empty') + '">' + (c.name ? initials(c.name) : ICON.car) + '</span>') +
+          '<div><span class="lbl">Driver</span><b>' + esc(c.name || (d.status === 'pending' ? 'Uber is matching a driver' : 'Details coming')) + '</b><span class="s">' + esc([c.vehicle, c.rating ? c.rating + ' stars' : ''].filter(Boolean).join(', ')) + '</span></div>' +
           (c.phone ? '<a class="mini" href="tel:' + digits(c.phone) + '">' + ICON.call + 'Call</a>' : '') + '</div>' +
-        '<div class="who-box"><span class="av cust">' + initials(d.name) + '</span><div><span class="lbl">Customer</span><b>' + esc(d.name) + '</b><span class="s">' + esc(d.bag || '') + '</span></div>' +
+        '<div class="who-line"><span class="av cust">' + initials(d.name) + '</span><div><span class="lbl">Customer</span><b>' + esc(d.name) + '</b><span class="s">' + esc(d.address) + '</span><span class="s">' + esc(d.bag || '') + '</span></div>' +
           (tel ? '<a class="mini" href="tel:' + tel + '">' + ICON.call + 'Call</a>' : '') + '</div>' +
-      '</div>' +
+      '</div></div>' +
       (d.note ? '<p class="msg bad">' + esc(d.note) + '</p>' : '') +
-      '<div class="run-foot"><div class="tk-acts">' +
-        (/^https:\/\//.test(d.trackingUrl || '') ? '<a class="mini" href="' + esc(d.trackingUrl) + '" target="_blank" rel="noopener">' + ICON.map + 'Track on map</a>' : '') +
-        (tel ? '<a class="mini" href="sms:' + tel + '?&body=' + encodeURIComponent(smsBody) + '">' + ICON.text + 'Text customer' + (d.trackingUrl ? ' the link' : '') + '</a>' : '') +
+      '<div class="tk-acts">' +
+        (/^https:\/\//.test(d.trackingUrl || '') ? '<a class="mini" href="' + esc(d.trackingUrl) + '" target="_blank" rel="noopener">' + ICON.map + 'Uber tracking page</a>' : '') +
+        (tel ? '<a class="mini" href="sms:' + tel + '?&body=' + encodeURIComponent(smsBody) + '">' + ICON.text + 'Text customer</a>' : '') +
         (!d.sample ? '<button class="mini x" type="button" data-cancel="' + esc(d.id) + '">' + ICON.x + (armed === d.id ? 'Tap again to cancel' : 'Cancel driver') + '</button>' : '') + '</div>' +
-        '<span class="s">' + (d.feeCents ? 'Uber fee ' + money(d.feeCents / 100) + ', ' : '') + 'sent ' + clock(d.at) + '</span></div>' +
-    '</article>';
+      '<p class="s lr-fee">' + [d.sample ? 'Sample run' : d.mode === 'live' ? 'Live' : 'Uber test mode', d.feeCents ? 'Uber fee ' + money(d.feeCents / 100) : '', 'sent ' + clock(d.at)].filter(Boolean).join(', ') + '</p>' +
+    '</div></div>';
   }
 
   /* ---------- paint the board ---------- */
@@ -165,10 +213,13 @@
 
     if (!(document.activeElement && $('#queue').contains(document.activeElement) && document.activeElement.tagName === 'INPUT')) {
       $('#queue').innerHTML = q.length ? q.map(function (o) { var h = jobCard(o, s); seenJob[o.no] = 1; return h; }).join('') :
-        '<div class="card empty-q">' + ICON.pin + '<b>No deliveries waiting</b><span>When a customer picks Delivery on your website, the order shows up here with their name, phone and address already filled in.</span><button class="b b-ink" type="button" id="dlAdd2">Add a phone delivery</button></div>';
+        '<div class="card q-empty">' + ICON.pin + '<span><b>No deliveries waiting.</b> Website delivery orders appear here on their own, with name, phone and address filled in.</span><button class="mini" type="button" id="dlAdd2">Add a phone delivery</button></div>';
     }
-    $('#road').innerHTML = road.length ? road.map(function (d) { return runCard(d, s); }).join('') :
-      '<div class="card empty-q">' + ICON.car + '<b>Nobody on the road</b><span>Drivers you send show here, step by step, until the bag reaches the door.</span></div>';
+    if (sel && !road.some(function (d) { return d.id === sel; })) sel = null;
+    if (!sel && road.length) sel = road[0].id;
+    $('#road').innerHTML = road.length ? road.map(function (d, i) { return runRow(d, s, i + 1); }).join('') :
+      '<div class="road-empty">' + ICON.car + '<b>No drivers on the road</b><span>Drivers you send appear on the map and in this list until the bag reaches the door.</span></div>';
+    drawMap(road, s);
     var ended = today.filter(function (d) { return ENDED.indexOf(d.status) > -1; }).sort(function (a, b) { return b.at - a.at; });
     $('#doneDl').innerHTML = ended.length ? ended.map(function (d) {
       var t = d.history && d.history.delivered, mins = t ? Math.round((t - d.at) / M) : null;
@@ -215,9 +266,12 @@
       d.history = d.history || {};
       if (r.status && !d.history[r.status]) { d.history[r.status] = Date.now(); changed = true; }
       if (r.status && d.status !== r.status) { d.status = r.status; changed = true; }
-      if (r.courier && JSON.stringify(r.courier) !== JSON.stringify(d.courier)) { d.courier = { name: r.courier.name, vehicle: r.courier.vehicle, phone: r.courier.phone, photo: r.courier.photo, rating: r.courier.rating }; changed = true; }
+      if (r.courier && r.courier.name && (!d.courier || d.courier.name !== r.courier.name)) { d.courier = { name: r.courier.name, vehicle: r.courier.vehicle, phone: r.courier.phone, photo: r.courier.photo, rating: r.courier.rating, location: d.courier && d.courier.location }; changed = true; }
       if (r.trackingUrl && r.trackingUrl !== d.trackingUrl) { d.trackingUrl = r.trackingUrl; changed = true; }
       var eta = r.dropoffEta ? Date.parse(r.dropoffEta) : null; if (eta && eta !== d.dropoffEta) { d.dropoffEta = eta; changed = true; }
+      if (r.pickupLoc && !d.pickupLoc) { d.pickupLoc = r.pickupLoc; s.storeLoc = r.pickupLoc; changed = true; }
+      if (r.dropoffLoc && !d.dropoffLoc) { d.dropoffLoc = r.dropoffLoc; changed = true; }
+      if (r.courier && r.courier.location && r.courier.location.lat) { var cl = d.courier && d.courier.location; if (!cl || cl.lat !== r.courier.location.lat || cl.lng !== r.courier.location.lng) { d.courier = d.courier || {}; d.courier.location = r.courier.location; changed = true; } }
       if (d.note) { d.note = ''; changed = true; }
       if (r.status === 'delivered') s.orders.forEach(function (o) { if (o.no === d.orderNo) o.status = 'done'; });
     });
@@ -290,11 +344,13 @@
   });
   $('#pinSave').addEventListener('click', function () { pin = $('#dlPin').value.trim(); try { sessionStorage.setItem('pbm.pin', pin); } catch (x) {} $('#pinRow').hidden = true; toast('PIN saved for this visit'); });
 
+  document.querySelector('.side').addEventListener('click', function (e) { var b = e.target.closest('[data-tab="delivery"]'); if (b) setTimeout(function () { lastFit = ''; paint(); }, 30); });
   function openTab() { document.querySelector('.side [data-tab="delivery"]').click(); }
   document.addEventListener('click', function (e) {
     var t = e.target.closest('button,a'); if (!t) return;
     if (t.id === 'dlAdd' || t.id === 'dlAdd2') { openNew(null); return; }
     if (t.id === 'dlTest') { testWebOrder(); return; }
+    if (t.hasAttribute('data-run')) { sel = t.getAttribute('data-run'); paint(); return; }
     if (t.hasAttribute('data-send')) { send(+t.getAttribute('data-send')); return; }
     if (t.hasAttribute('data-requote')) { var no = +t.getAttribute('data-requote'), o = P.load().orders.filter(function (x) { return x.no === no; })[0]; jobMsg[no] = ''; if (o) price(o, true); return; }
     if (t.hasAttribute('data-deliver')) {
@@ -318,6 +374,6 @@
   window.addEventListener('pbm:change', paint);
   paint();
   setInterval(poll, 8000);
-  setInterval(function () { if (!document.hidden) paint(); }, 20000);
+  setInterval(function () { if (!document.hidden) paint(); }, 5000); // keeps sample drivers and ETAs moving
   poll();
 })();

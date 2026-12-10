@@ -9,6 +9,7 @@
 <link rel="icon" href="https://images.squarespace-cdn.com/content/v1/6aadbc1f047f6c06495e6b21/494f2d9a-bf83-4a7b-ba03-4f45711fdffc/44250_Logo.png?format=100w">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Be+Vietnam+Pro:wght@400;500;600;700&family=Azeret+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="stylesheet" href="assets/owner.css">
 </head>
 <body>
@@ -109,15 +110,13 @@
         <p class="msg" id="nMsg" role="status"></p>
       </form>
 
-      <div class="disp">
-        <div>
-          <div class="sec-h top0"><h3>Needs a driver</h3><span class="cnt red" id="qN">0</span><span class="sync" id="syncLine">Synced from your website</span></div>
-          <div id="queue"></div>
-        </div>
-        <div>
-          <div class="sec-h top0"><h3>On the road</h3><span class="cnt" id="rN">0</span></div>
-          <div id="road"></div>
-        </div>
+      <div class="sec-h top0"><h3>Needs a driver</h3><span class="cnt red" id="qN">0</span><span class="sync" id="syncLine">Synced with website orders</span></div>
+      <div class="queue-grid" id="queue"></div>
+
+      <div class="sec-h"><h3>On the road</h3><span class="cnt" id="rN">0</span></div>
+      <div class="card live">
+        <div class="live-map"><div id="liveMap" role="img" aria-label="Map of drivers on the road"></div><p class="map-off" id="mapOff" hidden>The map could not load. Driver details are still listed here.</p></div>
+        <div class="live-list" id="road"></div>
       </div>
 
       <div class="sec-h"><h3>Delivered today</h3><span class="cnt" id="doneN">0</span></div>
@@ -243,6 +242,7 @@
 
 <div id="toast" role="status" aria-live="polite"></div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="assets/store.js"></script>
 <script src="assets/more.js"></script>
 <script src="assets/owner.js"></script>

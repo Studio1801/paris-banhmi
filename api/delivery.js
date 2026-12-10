@@ -11,6 +11,9 @@ const shape = r => ({
   feeCents: r.fee,
   pickupEta: r.pickup_eta,
   dropoffEta: r.dropoff_eta,
+  pickupLoc: r.pickup && r.pickup.location && r.pickup.location.lat ? r.pickup.location : null,
+  dropoffLoc: r.dropoff && r.dropoff.location && r.dropoff.location.lat ? r.dropoff.location : null,
+  imminent: !!r.courier_imminent,
   courier: r.courier ? { name: r.courier.name, vehicle: [r.courier.vehicle_color, r.courier.vehicle_make, r.courier.vehicle_model].filter(Boolean).join(' ') || r.courier.vehicle_type, phone: r.courier.phone_number, photo: r.courier.img_href, rating: r.courier.rating, location: r.courier.location } : null,
 });
 
