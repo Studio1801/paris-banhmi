@@ -187,6 +187,14 @@
 
   $('#yr').textContent = new Date().getFullYear();
 
+  function offerDelivery() {
+    var on = !(P.load().settings && P.load().settings.delivery === false), btn = document.querySelector('[data-how=delivery]');
+    if (!btn) return;
+    btn.hidden = !on; document.querySelector('.howget').classList.toggle('one', !on);
+    if (!on && how === 'delivery') document.querySelector('[data-how=pickup]').click();
+  }
+  offerDelivery();
+  window.addEventListener('pbm:change', offerDelivery);
   window.addEventListener('pbm:change', renderMenu);
   // brief skeleton while the board loads (at launch it loads from the shop's live menu)
   setTimeout(function () { renderMenu(); renderTicket(); fillSlots(); }, 450);

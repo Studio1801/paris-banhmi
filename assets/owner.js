@@ -87,6 +87,7 @@
     fees: ['App fees', 'What the delivery apps keep, and what you keep when customers order direct.'],
     hq: ['Head office', 'Head office switches between stores and sees what each one is doing right now.']
   };
+  if (window.PBMMORE) { Object.assign(META, window.PBMMORE.META); }
   var tab = 'orders';
   function setTab(t, quiet) {
     if (!META[t]) t = 'orders';
@@ -145,7 +146,7 @@
     } else chip = '<span class="chip g">Ready ' + ago(o.readyAt || o.at) + '</span>';
     var next = { 'new': ['making', 'Start making', 'b-red'], making: ['ready', 'Mark ready', 'b-red'], ready: ['done', o.type === 'delivery' ? 'Handed to driver' : 'Picked up', 'b-ink'] }[o.status];
     var tel = digits(o.phone);
-    return '<article class="tk' + (fresh ? ' fresh' : '') + '">' +
+    return '<article class="tk' + (fresh ? ' fresh' : '') + '" data-drag="' + o.no + '">' +
       '<div class="tk-top"><span class="tk-no">#' + o.no + '</span>' + chip + '</div>' +
       '<p class="tk-meta">' + (o.type === 'delivery' ? '<span class="chip red-s">Delivery</span> to <b>' + esc(o.address ? o.address.street : '') + '</b>' : 'Pickup <b>' + esc(o.slot) + '</b>') + '  ·  placed ' + ago(o.at) + (o.sample ? '  ·  sample' : '') + '</p>' + bar +
       '<div class="tk-who">' + esc(o.name) + '</div>' +
@@ -176,13 +177,14 @@
     var rang = false;
     var lane = function (st, title, cls, empty) {
       var list = s.orders.filter(function (o) { return o.status === st; });
-      return '<div class="lane ' + cls + '"><div class="lane-h"><h3>' + title + '</h3><span class="cnt' + (st === 'new' && list.length ? ' red' : '') + '">' + list.length + '</span></div>' +
+      return '<div class="lane ' + cls + '" data-lane="' + st + '"><div class="lane-h"><h3>' + title + '</h3><span class="cnt' + (st === 'new' && list.length ? ' red' : '') + '">' + list.length + '</span></div>' +
         (list.length ? list.map(function (o) {
           var fresh = !first && !seen[o.no]; seen[o.no] = 1;
           if (fresh && st === 'new' && !o.sample) rang = true;
           return orderCard(o, fresh, s.readyMin || 15);
         }).join('') : '<div class="lane-empty">' + (st === 'new' ? ICON.bag : '') + empty + '</div>') + '</div>';
     };
+    if (drag) return;
     $('#lanes').innerHTML = lane('new', 'New', 'new', 'New orders appear here') + lane('making', 'Making', 'making', 'No orders in progress') + lane('ready', 'Ready for pickup', 'ready', 'No orders waiting');
     s.orders.forEach(function (o) { seen[o.no] = 1; });
     if (rang) { chime(); toast('New order just came in'); }
@@ -213,6 +215,75 @@
 
   /* ---------- delivery stats (the form and list live in delivery.js) ---------- */
   var ENDED = ['delivered', 'canceled', 'returned'];
+  /* ---------- moving orders: buttons and drag and drop share this ---------- */
+  var NAMES_ST = { 'new': 'New', making: 'Making', ready: 'Ready', done: 'Picked up' };
+  function moveOrder(no, to) {
+    var s = P.load(), now = Date.now(), msg = '';
+    s.orders.forEach(function (o) {
+      if (o.no !== no || o.status === to) return;
+      if (to === 'new') { delete o.startedAt; delete o.readyAt; }
+      if (to === 'making') { o.startedAt = o.startedAt && o.status !== 'new' ? o.startedAt : now; delete o.readyAt; }
+      if (to === 'ready') { o.startedAt = o.startedAt || now; o.readyAt = now; msg = 'Marked ready.' + (o.phone ? ' ' + o.name + ' gets a text at launch.' : ''); }
+      if (to === 'done') { o.doneAt = now; msg = '#' + o.no + (o.type === 'delivery' ? ' handed to the driver' : ' picked up'); }
+      o.status = to;
+    });
+    P.save(s); if (msg) toast(msg);
+  }
+  var drag = null;
+  function laneAt(x, y) {
+    var el = document.elementFromPoint(x, y);
+    var z = el && el.closest('[data-lane],#doneZone');
+    return z ? (z.id === 'doneZone' ? 'done' : z.getAttribute('data-lane')) : null;
+  }
+  function startDrag(card, e) {
+    var r = card.getBoundingClientRect(), no = +card.getAttribute('data-drag');
+    var o = P.load().orders.filter(function (x) { return x.no === no; })[0]; if (!o) return;
+    var clone = card.cloneNode(true); clone.className = 'tk drag-clone'; clone.style.width = r.width + 'px';
+    document.body.appendChild(clone); card.classList.add('ghost');
+    drag = { no: no, from: o.status, card: card, clone: clone, dx: e.clientX - r.left, dy: e.clientY - r.top, over: null };
+    $('#doneZone').hidden = false; document.body.classList.add('dragging');
+    moveDrag(e);
+  }
+  function moveDrag(e) {
+    drag.clone.style.left = (e.clientX - drag.dx) + 'px'; drag.clone.style.top = (e.clientY - drag.dy) + 'px';
+    var over = laneAt(e.clientX, e.clientY);
+    if (over !== drag.over) {
+      document.querySelectorAll('.lane.over,#doneZone.over').forEach(function (z) { z.classList.remove('over'); });
+      var z = over === 'done' ? $('#doneZone') : over ? document.querySelector('[data-lane="' + over + '"]') : null;
+      if (z && over !== drag.from) z.classList.add('over');
+      drag.over = over;
+    }
+    var edge = 70; if (e.clientY < edge) window.scrollBy(0, -12); else if (e.clientY > innerHeight - edge) window.scrollBy(0, 12);
+  }
+  function endDrag(e) {
+    var d = drag; drag = null;
+    d.clone.remove(); d.card.classList.remove('ghost'); $('#doneZone').hidden = true; document.body.classList.remove('dragging');
+    document.querySelectorAll('.lane.over,#doneZone.over').forEach(function (z) { z.classList.remove('over'); });
+    var to = e ? d.over : null; // read before the drop bar was hidden
+    if (to && to !== d.from) moveOrder(d.no, to); else render();
+  }
+  document.body.appendChild($('#doneZone')); // a fixed bar must not sit inside the animated panel
+  (function () {
+    var press = null;
+    $('#lanes').addEventListener('pointerdown', function (e) {
+      var card = e.target.closest('[data-drag]');
+      if (!card || e.target.closest('button,a') || e.button > 0) return;
+      press = { card: card, x: e.clientX, y: e.clientY, touch: e.pointerType !== 'mouse', t: null, id: e.pointerId };
+      if (press.touch) press.t = setTimeout(function () { if (press) { startDrag(press.card, { clientX: press.x, clientY: press.y }); if (navigator.vibrate) navigator.vibrate(15); } }, 280);
+    });
+    document.addEventListener('pointermove', function (e) {
+      if (drag) { e.preventDefault(); moveDrag(e); return; }
+      if (!press) return;
+      var far = Math.abs(e.clientX - press.x) + Math.abs(e.clientY - press.y) > 8;
+      if (press.touch) { if (far) { clearTimeout(press.t); press = null; } return; }
+      if (far) { e.preventDefault(); startDrag(press.card, e); press = null; }
+    });
+    document.addEventListener('pointerup', function (e) { if (press) { clearTimeout(press.t); press = null; } if (drag) endDrag(e); });
+    document.addEventListener('pointercancel', function () { if (press) { clearTimeout(press.t); press = null; } if (drag) endDrag(null); });
+    document.addEventListener('touchmove', function (e) { if (drag) e.preventDefault(); }, { passive: false });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && drag) endDrag(null); });
+  })();
+
   /* ---------- week view ---------- */
   var oView = 'day', wkOff = 0, wkPick = null;
   var WD = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -412,6 +483,7 @@
     greet();
     renderOrders(s); renderWeek(s); renderTrays(s); renderMenu(s); var lowN = renderStock(s);
     renderHours(); renderCustomers(s); renderReports(s); renderHQ(s);
+    if (window.PBMMORE) window.PBMMORE.render(s, tab);
     $('#nOrders').textContent = s.orders.filter(function (o) { return o.status === 'new'; }).length || '';
     $('#nTrays').textContent = s.trays.filter(function (t) { return t.status === 'new'; }).length || '';
     $('#nStock').textContent = lowN || '';
@@ -437,14 +509,9 @@
     if (t.id === 'soundBtn') { soundOn = !soundOn; try { localStorage.setItem('pbm.sound', soundOn ? 'on' : 'off'); } catch (x) {} if (soundOn) chime(); render(); return; }
     if (t.hasAttribute('data-ready')) { s = P.load(); s.readyMin = Math.min(60, Math.max(5, (s.readyMin || 15) + +t.getAttribute('data-ready'))); P.save(s); return; }
     if (t.hasAttribute('data-adv')) {
-      s = P.load(); var no = +t.getAttribute('data-adv');
-      s.orders.forEach(function (o) {
-        if (o.no !== no) return;
-        if (o.status === 'new') { o.status = 'making'; o.startedAt = Date.now(); }
-        else if (o.status === 'making') { o.status = 'ready'; o.readyAt = Date.now(); toast('Marked ready. ' + (o.phone ? o.name + ' gets a text at launch.' : '')); }
-        else if (o.status === 'ready') { o.status = 'done'; o.doneAt = Date.now(); }
-      });
-      P.save(s); return;
+      var no = +t.getAttribute('data-adv'), cur = P.load().orders.filter(function (o) { return o.no === no; })[0];
+      if (cur) moveOrder(no, { 'new': 'making', making: 'ready', ready: 'done' }[cur.status]);
+      return;
     }
     if (t.hasAttribute('data-cancel-order')) {
       var cn = +t.getAttribute('data-cancel-order');

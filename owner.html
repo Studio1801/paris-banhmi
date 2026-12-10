@@ -34,10 +34,19 @@
     <button type="button" data-tab="stock"><svg viewBox="0 0 24 24"><path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8"/></svg>Stock<span class="n" id="nStock"></span></button>
     <h4>Store</h4>
     <button type="button" data-tab="hours"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Hours &amp; info</button>
+    <h4>Customers</h4>
     <button type="button" data-tab="customers"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/></svg>Customers</button>
+    <button type="button" data-tab="reviews"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M12 8l1 2 2 .3-1.5 1.4.4 2.1-1.9-1-1.9 1 .4-2.1L9 10.3l2-.3z"/></svg>Reviews</button>
+    <button type="button" data-tab="rewards"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-2-4-6-4-6-1s6 1 6 1zm0 0c2-4 6-4 6-1s-6 1-6 1z"/></svg>Rewards</button>
+    <button type="button" data-tab="gift"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 11h20M7 15h4"/></svg>Gift cards</button>
+    <button type="button" data-tab="marketing"><svg viewBox="0 0 24 24"><path d="M3 10v4h4l6 4V6L7 10zM17 9a4 4 0 0 1 0 6M19.5 6.5a8 8 0 0 1 0 11"/></svg>Marketing</button>
     <h4>Business</h4>
     <button type="button" data-tab="reports"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Reports</button>
+    <button type="button" data-tab="payments"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h3"/></svg>Payments</button>
+    <button type="button" data-tab="staff"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Staff</button>
     <button type="button" data-tab="fees"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h3"/></svg>App fees</button>
+    <button type="button" data-tab="integrations"><svg viewBox="0 0 24 24"><path d="M9 3v6M15 3v6M6 9h12v3a6 6 0 0 1-12 0zM12 18v3"/></svg>Integrations</button>
+    <button type="button" data-tab="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Settings</button>
     <button type="button" data-tab="hq"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Head office<span class="lock">Locked</span></button>
   </nav>
 
@@ -67,7 +76,9 @@
         <div class="card c-row"><svg class="ic" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0"/></svg><div><b>Sound</b><small id="soundS">Chimes on new orders</small></div><button class="b b-soft" type="button" id="soundBtn">Turn off</button></div>
       </div>
       <div class="stats" id="oStats"></div>
+      <p class="drag-hint">Drag a card to move it between columns. On a phone, press and hold first.</p>
       <div class="lanes" id="lanes"></div>
+      <div class="donezone" id="doneZone" hidden>Drop here when it is picked up or handed to the driver</div>
       <details class="donebox"><summary>Picked up today</summary><div id="doneList"></div></details>
       </div>
     </section>
@@ -205,6 +216,15 @@
       </div>
     </section>
 
+    <section class="panel" id="p-reviews" hidden><div id="m-reviews"></div></section>
+    <section class="panel" id="p-rewards" hidden><div id="m-rewards"></div></section>
+    <section class="panel" id="p-gift" hidden><div id="m-gift"></div></section>
+    <section class="panel" id="p-marketing" hidden><div id="m-marketing"></div></section>
+    <section class="panel" id="p-payments" hidden><div id="m-payments"></div></section>
+    <section class="panel" id="p-staff" hidden><div id="m-staff"></div></section>
+    <section class="panel" id="p-integrations" hidden><div id="m-integrations"></div></section>
+    <section class="panel" id="p-settings" hidden><div id="m-settings"></div></section>
+
     <!-- HEAD OFFICE -->
     <section class="panel" id="p-hq" hidden>
       <div class="chips" id="hqStores" role="group" aria-label="Choose a store"></div>
@@ -224,6 +244,7 @@
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script src="assets/store.js"></script>
+<script src="assets/more.js"></script>
 <script src="assets/owner.js"></script>
 <script src="assets/delivery.js"></script>
 </body>
