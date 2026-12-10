@@ -62,14 +62,18 @@ html{scroll-snap-type:y proximity}
 .pnl.is-on .kick{opacity:.78;transform:none;transition:opacity .9s .95s,transform 1.1s var(--out) .95s}
 
 /* the dish: still, with a soft contact shadow; no floating */
-.dish{position:absolute;left:50%;top:53%;width:min(calc(var(--aw,800px) * .6),600px,54vh * var(--ar,1.5));aspect-ratio:var(--ar,1.6);transform:translate(-50%,-50%);
+.dish{position:absolute;left:50%;top:var(--ct,53%);width:min(calc(var(--aw,800px) * .6),600px,54vh * var(--ar,1.5));aspect-ratio:var(--ar,1.6);transform:translate(-50%,-50%);
   transition:transform 1.1s var(--slide),top 1.1s var(--slide)}
 .pnl:not(.is-on) .dish{transform:translate(-50%,-50%) scale(.9)}
+/* closed photos sit in the middle of the room between the price line and the button */
+#pnl-pho .dish,#pnl-bun .dish{--ct:57%}
+#pnl-tray .dish{--ct:58%}
+#pnl-milk-tea .dish{--ct:60.5%}
 .pnl.is-on .dish{cursor:pointer}
 .stage.has-cur .pnl.is-on .dish,.stage.has-cur .go{cursor:none}
 .dish .drop,.dish .bob{position:absolute;inset:0}
 /* closed, the stack is scaled up to fill the box like a whole photo; open, it relaxes to the layers' true size */
-.dish .drop{transform:scale(calc(var(--cs,1) * var(--m,1))) translate(var(--ox,0),var(--oy,0));transition:transform .6s cubic-bezier(.55,0,.8,.2) .15s}
+.dish .drop{transform:scale(calc(var(--cs,1) * var(--mz,1))) translate(var(--ox,0),var(--oy,0));transition:transform .6s cubic-bezier(.55,0,.8,.2) .15s}
 .dish .bob{transition:transform .9s var(--out)}
 .stage:not(.open) .pnl.is-on .dish:hover .bob{transform:scale(1.025)}
 .dish .bob{filter:drop-shadow(0 26px 28px rgba(40,20,26,.24)) drop-shadow(0 5px 7px rgba(40,20,26,.12))}
@@ -107,7 +111,7 @@ html{scroll-snap-type:y proximity}
 .stage.open .pnl.is-on .co-t>span{transform:none;transition:transform .9s var(--out) calc(var(--cd) + 380ms)}
 
 /* the reveal control: a ring with a plus, and plain words */
-.rv-btn{position:absolute;left:50%;top:86%;z-index:4;display:flex;align-items:center;gap:12px;opacity:0;pointer-events:none;white-space:nowrap;
+.rv-btn{position:absolute;left:50%;top:89.5%;z-index:4;display:flex;align-items:center;gap:12px;opacity:0;pointer-events:none;white-space:nowrap;
   transform:translate(-50%,12px);background:none;border:0;padding:6px 4px;cursor:pointer;color:var(--ink2);font:500 15px/1 var(--sans);letter-spacing:.005em;
   transition:opacity .25s,transform .25s}
 .rv-btn i{position:relative;width:38px;height:38px;border-radius:50%;box-shadow:inset 0 0 0 1px currentColor;transition:background .45s var(--out),color .45s}
@@ -187,6 +191,10 @@ html{scroll-snap-type:y proximity}
 .ttl{transform-origin:50% 0;transition:opacity .6s var(--slide),transform 1s var(--slide)}
 .stage.open .pnl.is-on .ttl{transform:scale(.6)}
 .stage.open .pnl.is-on .dish{top:var(--top,52%);transform:translate(-50%,-50%) scale(var(--os,1))}
+/* the photo's shrink and the stage's zoom share one clock, so the dish never dips smaller than where it lands */
+.stage .pnl.is-on .dish{transition:transform .65s cubic-bezier(.45,0,.2,1) .42s,top .65s cubic-bezier(.45,0,.2,1) .42s}
+.stage .pnl.is-on .dish .drop{transition:transform .65s cubic-bezier(.45,0,.2,1) .42s}
+.stage.open .pnl.is-on .dish{transition:transform 1s var(--out) .08s,top 1s var(--out) .08s}
 .stage.open .pnl.is-on .dish .drop{transform:none;transition:transform 1s var(--out) .08s}
 .stage.open .pnl.is-on .dish .ly{transform:none;opacity:1;clip-path:inset(0 0 0 0);
   transition:transform 1.15s cubic-bezier(.3,1.45,.45,1) calc(.22s + var(--d)),opacity .45s calc(.22s + var(--d)),clip-path .9s var(--out) .3s}
@@ -256,7 +264,7 @@ html.intro-b .intro>*{transition:opacity .4s,transform .8s cubic-bezier(.76,0,.2
   .hero-foot{left:20px;right:20px;bottom:56px;flex-direction:column;gap:10px;font-size:13px}
   .dish{width:min(88%,460px);top:50%}
   .dish.tall{width:min(62%,280px)}
-  #pnl-tray .dish{--m:.78}
+  #pnl-tray .dish{--mz:.78}
   .rv-btn{top:80%}
   .dots{bottom:8px}
   .x{right:14px;top:14px;width:44px;height:44px}
