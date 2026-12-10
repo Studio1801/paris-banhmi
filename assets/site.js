@@ -56,7 +56,7 @@
 
   function flash(msg) { var el = $('#empty'); var keep = el.hidden; el.hidden = false; el.textContent = msg; setTimeout(function () { el.textContent = 'Nothing on the ticket yet. Tap Add on anything from the board.'; el.hidden = keep && Object.keys(cart).length > 0; }, 2400); }
 
-  var how = 'pickup', dQuote = null, qTimer = null, qSeq = 0;
+  var how = 'pickup', dQuote = null, qTimer = null, qSeq = 0, tipC = 0;
   function dAddr() { return { street: $('#dStreet').value.trim(), unit: $('#dUnit').value.trim(), city: 'Lincoln', state: 'NE', zip: $('#dZip').value.trim(), phone: $('#cphone').value.trim() }; }
   function setFee(msg, bad) { var el = $('#dFee'); el.textContent = msg; el.classList.toggle('bad', !!bad); }
   function askQuote() {
@@ -78,12 +78,14 @@
       .catch(function () { if (mine !== qSeq) return; setFee('We could not price delivery to that address. Check it, or choose pickup.', true); });
   }
   document.addEventListener('click', function (e) {
+    var tb = e.target.closest('[data-tipc]');
+    if (tb) { tipC = +tb.getAttribute('data-tipc'); document.querySelectorAll('[data-tipc]').forEach(function (x) { x.setAttribute('aria-checked', String(x === tb)); }); renderTicket(); return; }
     var b = e.target.closest('[data-how]'); if (!b) return;
     how = b.getAttribute('data-how');
     document.querySelectorAll('[data-how]').forEach(function (x) { x.setAttribute('aria-checked', String(x === b)); });
     $('#deliv').hidden = how !== 'delivery';
     $('#slotLabel').textContent = how === 'delivery' ? 'Delivery time' : 'Pickup time';
-    fillSlots();
+    $('#slot').value = ''; fillSlots(); $('#slot').selectedIndex = 0;
     $('#send').textContent = how === 'delivery' ? 'Send for delivery' : 'Send to the counter';
     if (how === 'delivery' && !dQuote) askQuote(); else renderTicket();
   });
@@ -121,7 +123,7 @@
     $('#barTotal').textContent = n ? P.money(total()) + '  View' : '';
     var withFee = how === 'delivery' && dQuote;
     $('#totalRow').hidden = !withFee || n === 0;
-    if (withFee) $('#grand').textContent = P.money(total() + feeShown());
+    if (withFee) $('#grand').textContent = P.money(total() + feeShown() + tipC);
     feeLine();
   }
 
@@ -144,7 +146,7 @@
     if (short.length) { renderMenu(); flash('Sorry, ' + P.item(short[0]).name + ' just ran low. Adjust the ticket and send again.'); return; }
     s.seq += 1;
     var order = { no: s.seq, name: name.value.trim(), phone: phone.value.trim(), slot: $('#slot').value, items: Object.keys(cart).map(function (id) { return { id: id, name: P.item(id).name, qty: cart[id], price: P.item(id).price }; }), total: Math.round(total() * 100) / 100, status: 'new', at: Date.now() };
-    if (how === 'delivery') { var a = dAddr(); order.type = 'delivery'; order.address = { street: a.street, unit: a.unit, city: a.city, state: a.state, zip: a.zip }; order.notes = $('#dNote').value.trim(); order.deliveryFee = feeShown(); order.uberQuote = dQuote.fee; var at = P.slotTime(order.slot); if (at) order.scheduledFor = at; else order.slot = 'Delivery, ASAP'; }
+    if (how === 'delivery') { var a = dAddr(); order.type = 'delivery'; order.address = { street: a.street, unit: a.unit, city: a.city, state: a.state, zip: a.zip }; order.notes = $('#dNote').value.trim(); order.deliveryFee = feeShown(); order.uberQuote = dQuote.fee; order.tip = tipC; var at = P.slotTime(order.slot); if (at) order.scheduledFor = at; else order.slot = 'Delivery, ASAP'; }
     order.items.forEach(function (l) { var k = P.item(l.id).stock; s.stock[k] = Math.max(0, (s.stock[k] || 0) - l.qty); });
     s.orders.unshift(order); P.save(s);
     cart = {}; keepCart(); renderTicket();

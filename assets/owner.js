@@ -153,7 +153,7 @@
       '<ul class="tk-items">' + o.items.map(function (l) { return '<li><b>' + l.qty + '×</b>' + esc(l.name) + '</li>'; }).join('') + '</ul>' +
       '<div class="tk-acts">' + (tel ? '<a class="mini" href="tel:' + tel + '">' + ICON.call + 'Call</a><a class="mini" href="sms:' + tel + '">' + ICON.text + 'Text</a>' : '') +
         '<button class="mini" type="button" data-print="' + o.no + '">' + ICON.print + 'Print</button>' +
-        '<button class="mini" type="button" data-deliver="' + o.no + '">' + ICON.car + (o.type === 'delivery' ? 'Driver' : 'Deliver') + '</button>' +
+        (o.type === 'delivery' ? '<button class="mini" type="button" data-deliver="' + o.no + '">' + ICON.car + 'Track delivery</button>' : '') +
         '<button class="mini x" type="button" data-cancel-order="' + o.no + '">' + ICON.x + (armedCancel === o.no ? 'Tap again' : 'Cancel') + '</button></div>' +
       '<div class="tk-foot"><div class="tk-sum"><b>' + money(o.total) + '</b><small>' + itemsCount(o) + (itemsCount(o) === 1 ? ' item' : ' items') + (o.type === 'delivery' ? ', delivery' : ', pay at pickup') + '</small></div>' +
         '<button class="b ' + next[2] + '" type="button" data-adv="' + o.no + '">' + next[1] + '</button></div></article>';

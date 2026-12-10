@@ -230,3 +230,5 @@ h2{font-weight:300;font-size:clamp(48px,7.4vw,118px);line-height:.88;letter-spac
 .dfee{margin:0 0 14px;min-height:1.3em;font-size:12px}
 .dfee.bad{color:var(--chili)}
 .howget.one{grid-template-columns:1fr}
+.howget.tips{grid-template-columns:repeat(4,1fr);margin:0 0 16px}
+.tiplbl{margin:0 0 6px;font-size:13px}

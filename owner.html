@@ -110,28 +110,25 @@
           <label class="f"><span>What is in the bag</span><input id="nBag" autocomplete="off" placeholder="2 grilled pork, 1 taro milk tea"></label>
           <label class="f"><span>Order total</span><input id="nTotal" inputmode="decimal" autocomplete="off" placeholder="0.00"></label>
         </div>
+        <label class="f"><span>Driver tip the customer asked for</span><select id="nTip"><option value="0">No tip</option><option value="2">$2</option><option value="3">$3</option><option value="5">$5</option></select></label>
         <label class="f"><span>Deliver at (leave empty for as soon as possible)</span><input id="nWhen" type="datetime-local"></label>
         <label class="f"><span>Note for the driver</span><input id="nNote" maxlength="160" autocomplete="off" placeholder="Gate code, which door"></label>
         <button class="b b-red" type="submit" id="nSave">Add delivery</button>
         <p class="msg" id="nMsg" role="status"></p>
       </form>
 
-      <div class="sec-h top0"><h3>Needs a driver</h3><span class="cnt red" id="qN">0</span><span class="sync" id="syncLine">Synced with website orders</span></div>
-      <div class="queue-grid" id="queue"></div>
-
-      <div id="laterBox" hidden>
-        <div class="sec-h"><h3>Scheduled</h3><span class="cnt" id="laterN">0</span></div>
-        <div class="card list" id="later"></div>
+      <div class="cmd">
+        <aside class="card cmd-list" aria-label="Today's deliveries">
+          <div class="cmd-head"><b>Today's deliveries</b><span class="sync" id="syncLine">Synced with website orders</span></div>
+          <div class="cmd-filters" id="cmdFilters" role="tablist"></div>
+          <label class="search cmd-find"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="cmdFind" placeholder="Find a name, street or order number" autocomplete="off" aria-label="Find a delivery"></label>
+          <div class="cmd-rows" id="cmdRows"></div>
+        </aside>
+        <section class="cmd-main">
+          <div class="card cmd-map"><div id="liveMap" role="img" aria-label="Map of drivers on the road"></div><p class="map-off" id="mapOff" hidden>The map could not load. Driver details are still listed here.</p><div class="map-key"><span><i class="k-store"></i>Store</span><span><i class="k-car"></i>Driver</span><span><i class="k-home"></i>Customer</span></div></div>
+          <div class="card cmd-detail" id="cmdDetail"></div>
+        </section>
       </div>
-
-      <div class="sec-h"><h3>On the road</h3><span class="cnt" id="rN">0</span></div>
-      <div class="card live">
-        <div class="live-map"><div id="liveMap" role="img" aria-label="Map of drivers on the road"></div><p class="map-off" id="mapOff" hidden>The map could not load. Driver details are still listed here.</p></div>
-        <div class="live-list" id="road"></div>
-      </div>
-
-      <div class="sec-h"><h3>Delivered today</h3><span class="cnt" id="doneN">0</span></div>
-      <div class="card list" id="doneDl"></div>
       </div>
       <p class="fine" id="modeNote">Prices come live from Uber Direct. Uber charges the store only when a driver is sent.</p>
     </section>
