@@ -726,3 +726,4 @@ body.dragging,body.dragging *{cursor:grabbing!important}
 .mk-car.on b{background:var(--red)}
 @media (max-width:1180px){.live{grid-template-columns:minmax(0,1fr)}.live-map{min-height:380px}.live-list{border-left:0;border-top:1px solid var(--line);max-height:none}}
 @media (max-width:860px){.live-map{min-height:300px}.lr-detail{padding-left:18px}.queue-grid{grid-template-columns:minmax(0,1fr)}}
+.queue-grid .q-empty{grid-column:1/-1}

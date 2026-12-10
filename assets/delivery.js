@@ -115,9 +115,9 @@
 
   /* ---------- live map ---------- */
   // Store pin until Uber reports its own pickup coordinates for the store.
-  var STORE_LL = [40.7428, -96.6969];
+  var STORE_LL = [40.737556, -96.69655]; // as Uber geocodes 1701 Pine Lake Rd
   // Sample runs use rough coordinates for public Lincoln addresses.
-  var SAMPLE_LL = { '1300 O St': [40.8133, -96.7028], '440 N 8th St': [40.8172, -96.7108], '1400 R St': [40.8176, -96.7004], '1445 K St': [40.8081, -96.6997], '136 S 14th St': [40.8127, -96.7010], '400 Pinnacle Arena Dr': [40.8165, -96.7125] };
+  var SAMPLE_LL = { '1300 O St': [40.8133, -96.7028], '440 N 8th St': [40.8172, -96.7108], '1400 R St': [40.8176, -96.7004], '1445 K St': [40.808628, -96.699394], '136 S 14th St': [40.812813, -96.70055], '400 Pinnacle Arena Dr': [40.81853, -96.71246] };
   function ll(p) { return p && typeof p.lat === 'number' && (p.lat || p.lng) ? [p.lat, p.lng] : null; }
   function storeLL(s) { return s.storeLoc ? [s.storeLoc.lat, s.storeLoc.lng] : STORE_LL; }
   function lerp(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; }
