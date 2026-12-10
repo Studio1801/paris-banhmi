@@ -8,7 +8,7 @@
   position:sticky;top:0;height:100svh;min-height:560px;background:var(--frame);
   display:flex;flex-direction:column;padding:0 clamp(10px,1.4vw,22px) clamp(10px,1.4vw,22px);color:var(--cream);overflow:hidden
 }
-.show-pin{position:relative;height:calc(100svh * 5)}
+.show-pin{position:relative;height:calc(100svh * 7)}
 .snap{position:absolute;left:0;width:1px;height:1px;scroll-snap-align:center;pointer-events:none}
 html{scroll-snap-type:y proximity}
 
@@ -44,17 +44,18 @@ html{scroll-snap-type:y proximity}
 .pnl.is-on .go,.stage.open .go{display:none}
 
 /* dish panel titles: faded on the slivers, raised letter by letter through a mask when a panel takes the centre */
-.ttl{position:absolute;left:0;right:0;top:7.5%;margin:0;text-align:center;font:400 var(--ts)/1.14 var(--cond);
+.ttl{position:absolute;left:0;right:0;top:7.5%;margin:0;text-align:center;font:400 var(--ts)/var(--lh,1.14) var(--cond);
   --ts:clamp(34px,min(4.4vw,8vh),72px);text-transform:uppercase;letter-spacing:.004em;transition:opacity .6s var(--slide)}
 .ttl .w,.intro-wm .w{display:inline-block;white-space:nowrap}
-.ttl .w{overflow:hidden;vertical-align:top;padding:.34em .02em .06em;margin:-.34em -.02em -.06em}
+.ttl .w{overflow:hidden;vertical-align:top;padding:.46em .02em .06em;margin:-.46em -.02em -.06em}
+#pnl-pho{--lh:1.3}
 .ttl .c,.intro-wm .c{display:inline-block}
 .pnl:not(.is-on) .ttl{opacity:.22}
 .pnl.is-on.fresh .ttl .c{animation:charUp 1s var(--out) both;animation-delay:calc(.45s + var(--i) * 24ms)}
 @keyframes charUp{from{transform:translateY(108%)}to{transform:none}}
 
 /* one quiet line under the title: number and price, set like a menu, not a label maker */
-.kick{position:absolute;left:0;right:0;top:calc(7.5% + 2 * var(--ts) * 1.14 + 14px);--ts:clamp(34px,min(4.4vw,8vh),72px);margin:0;
+.kick{position:absolute;left:0;right:0;top:calc(7.5% + 2 * var(--ts) * var(--lh,1.14) + 14px);--ts:clamp(34px,min(4.4vw,8vh),72px);margin:0;
   display:flex;justify-content:center;align-items:center;gap:12px;font:500 15px/1 var(--sans);font-variant-numeric:tabular-nums;letter-spacing:.005em;
   opacity:0;transform:translateY(10px);transition:opacity .3s,transform .3s}
 .kick .sep{width:18px;height:1px;background:currentColor;opacity:.45}
@@ -64,12 +65,11 @@ html{scroll-snap-type:y proximity}
 .dish{position:absolute;left:50%;top:53%;width:min(calc(var(--aw,800px) * .6),600px,54vh * var(--ar,1.5));aspect-ratio:var(--ar,1.6);transform:translate(-50%,-50%);
   transition:transform 1.1s var(--slide),top 1.1s var(--slide)}
 .pnl:not(.is-on) .dish{transform:translate(-50%,-50%) scale(.9)}
-.dish[style*="--ar:.898"]{width:min(calc(var(--aw,800px) * .34),330px)}
 .pnl.is-on .dish{cursor:pointer}
 .stage.has-cur .pnl.is-on .dish,.stage.has-cur .go{cursor:none}
 .dish .drop,.dish .bob{position:absolute;inset:0}
 /* closed, the stack is scaled up to fill the box like a whole photo; open, it relaxes to the layers' true size */
-.dish .drop{transform:scale(var(--cs,1)) translate(var(--ox,0),var(--oy,0));transition:transform .6s cubic-bezier(.55,0,.8,.2) .15s}
+.dish .drop{transform:scale(calc(var(--cs,1) * var(--m,1))) translate(var(--ox,0),var(--oy,0));transition:transform .6s cubic-bezier(.55,0,.8,.2) .15s}
 .dish .bob{transition:transform .9s var(--out)}
 .stage:not(.open) .pnl.is-on .dish:hover .bob{transform:scale(1.025)}
 .dish .bob{filter:drop-shadow(0 26px 28px rgba(40,20,26,.24)) drop-shadow(0 5px 7px rgba(40,20,26,.12))}
@@ -84,11 +84,13 @@ html{scroll-snap-type:y proximity}
 .stage.open .pnl.is-on .dish.has-c .lys{opacity:1;transition:opacity 0s}
 .dish .ly{transform:translate(var(--dx),var(--dy)) rotate(var(--r)) scale(var(--s,1));opacity:var(--o,1);clip-path:inset(var(--c,0%) 0 0 0);
   transition:transform .55s cubic-bezier(.55,0,.8,.2) .1s,opacity .35s .2s,clip-path .4s cubic-bezier(.55,0,.8,.2) .2s}
+.dish:not(.has-c) .shd{display:none}
 .dish .shd{position:absolute;left:14%;right:14%;bottom:-12%;height:9%;border-radius:50%;background:radial-gradient(closest-side,rgba(40,20,26,.26),transparent);transition:opacity .8s}
 
 /* exploded-view callouts: a dot lands on the layer, a hairline draws out, the label rises through a mask */
 .cos{position:absolute;inset:0;pointer-events:none;--col:34%}
-#pnl-milk-tea .cos{--col:62%}
+#pnl-milk-tea .cos{--col:44%}
+#pnl-pho .cos,#pnl-bun .cos{--col:19%}
 #pnl-tray .cos{--col:42%}
 .co{position:absolute;top:var(--y);display:flex;align-items:center;transform:translateY(-50%);color:var(--ink2)}
 .co-l{left:calc(-1 * var(--col));width:calc(var(--x) + var(--col))}
@@ -247,20 +249,21 @@ html.intro-b .intro>*{transition:opacity .4s,transform .8s cubic-bezier(.76,0,.2
   .show-bar .mk{font-size:21px}
   .go-order{font-size:14px;padding:11px 16px}
   .ttl{top:7%;--ts:clamp(30px,9.4vw,44px)}
-  .kick{--ts:clamp(30px,9.4vw,44px);top:calc(7% + 2 * var(--ts) * 1.14 + 6px);font-size:14px}
+  .kick{--ts:clamp(30px,9.4vw,44px);top:calc(7% + 2 * var(--ts) * var(--lh,1.14) + 6px);font-size:14px}
   .hero-ttl,.hero-kick,.hero-acts{--ts:clamp(44px,13.4vw,72px);--hs:clamp(44px,13.4vw,72px)}
   .hero-kick{font-size:14px}
   .hero-acts{flex-direction:column;gap:18px}
   .hero-foot{left:20px;right:20px;bottom:56px;flex-direction:column;gap:10px;font-size:13px}
   .dish{width:min(88%,460px);top:50%}
-  .dish[style*="--ar:.898"]{width:min(62%,260px)}
+  .dish.tall{width:min(62%,280px)}
+  #pnl-tray .dish{--m:.78}
   .rv-btn{top:80%}
   .dots{bottom:8px}
   .x{right:14px;top:14px;width:44px;height:44px}
   .stage.open .pnl.is-on .rv{overflow-y:auto;-webkit-overflow-scrolling:touch;pointer-events:auto}
   .stage.open .pnl.is-on .ttl{opacity:0;transition:opacity .3s}
   .stage.open .pnl.is-on .dish{top:31%;transform:translate(-50%,-50%) scale(.92)}
-  .stage.open .pnl.is-on .dish[style*="--ar:.898"]{top:30%;transform:translate(-50%,-50%) scale(.78)}
+  .stage.open .pnl.is-on .dish.tall{top:30%;transform:translate(-50%,-50%) scale(.78)}
   .hero-ttl{top:calc(47% - var(--ts) * .98 - 18px)}
   .rfoot{position:relative;left:auto;right:auto;bottom:auto;margin:calc(min(100svh,800px) * .5) 0 0;padding:28px 22px 100px;flex-direction:column;align-items:stretch;gap:18px;
     background:var(--bg);border-radius:20px 20px 0 0;box-shadow:0 -14px 30px rgba(40,20,26,.08);min-height:52%;transform:translateY(105%);transition:transform .45s var(--slide)}
