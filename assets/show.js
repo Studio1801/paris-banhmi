@@ -23,6 +23,9 @@
       price: 'From ' + P.money(P.TRAY_PRICE), say: 'Lunch for the whole floor. Tell us the headcount and the time.',
       link: { href: '#trays', text: 'Plan a tray' } }
   ];
+  // Layers cut from each 'opened up' photo, bottom to top. dx/dy (% of the dish box) and r/s/o
+  // describe where each layer sits when the dish is closed; on Reveal they spring apart to 0.
+  var LAYERS = {"grilled-pork":[{"dx":2.9,"dy":25.09,"r":-5,"d":80,"f":"grilled-pork-Ltop.webp"},{"dx":1.1,"dy":13.69,"r":-2,"d":170,"f":"grilled-pork-Lherb.webp"},{"dx":0.72,"dy":3.53,"r":2,"d":230,"f":"grilled-pork-Lpick.webp"},{"dx":-0.78,"dy":-5.46,"r":-1.5,"d":280,"f":"grilled-pork-Lmeat.webp"},{"dx":-1.83,"dy":-13.74,"r":1.5,"d":300,"f":"grilled-pork-Lcuc.webp"},{"dx":-2.11,"dy":-23.1,"r":3,"d":120,"f":"grilled-pork-Lbot.webp"}],"bulgogi":[{"dx":3.65,"dy":24.28,"r":-5,"d":80,"f":"bulgogi-Ltop.webp"},{"dx":1.24,"dy":13.35,"r":-2,"d":170,"f":"bulgogi-Lherb.webp"},{"dx":0.34,"dy":4.03,"r":2,"d":230,"f":"bulgogi-Lpick.webp"},{"dx":-0.45,"dy":-5.25,"r":-1.5,"d":280,"f":"bulgogi-Lmeat.webp"},{"dx":-1.96,"dy":-13.9,"r":1.5,"d":300,"f":"bulgogi-Lcuc.webp"},{"dx":-2.83,"dy":-22.51,"r":3,"d":120,"f":"bulgogi-Lbot.webp"}],"milk-tea":[{"dx":0,"dy":0,"r":0,"d":0,"f":"milk-tea-Lcup.webp"},{"dx":-0.61,"dy":13.0,"r":0,"d":200,"s":0.35,"o":0,"f":"milk-tea-Lfloat.webp"},{"dx":-0.04,"dy":34.13,"r":6,"d":140,"f":"milk-tea-Lstraw.webp"},{"dx":-0.19,"dy":38.38,"r":0,"d":60,"f":"milk-tea-Llid.webp"}],"tray":[{"dx":0,"dy":0,"r":0,"d":0,"f":"tray-Ltray.webp"},{"dx":22.6,"dy":30.87,"r":15.0,"d":80,"s":0.8,"o":0,"f":"tray-Ls0.webp"},{"dx":13.42,"dy":38.6,"r":9.0,"d":140,"s":0.8,"o":0,"f":"tray-Ls1.webp"},{"dx":4.89,"dy":47.18,"r":3.0,"d":200,"s":0.8,"o":0,"f":"tray-Ls2.webp"},{"dx":-6.55,"dy":44.93,"r":-3.0,"d":260,"s":0.8,"o":0,"f":"tray-Ls3.webp"},{"dx":-15.45,"dy":39.57,"r":-9.0,"d":320,"s":0.8,"o":0,"f":"tray-Ls4.webp"},{"dx":-24.04,"dy":31.4,"r":-15.0,"d":380,"s":0.8,"o":0,"f":"tray-Ls5.webp"}]};
   var n = PANELS.length, active = 0, open = false, timer = null, touched = false;
   var today = new Date(), d2 = function (x) { return (x < 10 ? '0' : '') + x; };
   var dateStr = d2(today.getMonth() + 1) + '/' + d2(today.getDate()) + '/' + today.getFullYear();
@@ -77,7 +80,9 @@
         '<p class="kick">' + (it && !p.drinks ? it.id + ' &nbsp;·&nbsp; ' + P.money(it.price) : p.drinks ? 'From ' + P.money(8.04) : 'Buy five, get one') + '</p>' +
         '<div class="dish" style="--ar:' + p.ar + '"><div class="drop"><div class="bob">' +
           '<img class="ph ph-w" src="assets/img/' + p.key + '-w.webp" alt="' + plain(p.title) + '" decoding="async"' + (idx ? ' loading="lazy"' : '') + '>' +
-          '<img class="ph ph-x" src="assets/img/' + p.key + '-x.webp" alt="" aria-hidden="true" decoding="async" loading="lazy">' +
+          '<div class="lys" aria-hidden="true">' + (LAYERS[p.key] || []).map(function (l) {
+            return '<img class="ly" src="assets/img/' + l.f + '" alt="" decoding="async" loading="lazy" style="--dx:' + l.dx + '%;--dy:' + l.dy + '%;--r:' + l.r + 'deg;--d:' + l.d + 'ms;--s:' + (l.s || 1) + ';--o:' + (l.o === 0 ? 0 : 1) + '">';
+          }).join('') + '</div>' +
         '</div></div><span class="shd"></span></div>' +
         '<button class="rv-btn" type="button" data-reveal>Reveal the ' + (p.drinks ? 'drinks' : p.key === 'tray' ? 'tray' : 'filling') + '</button>' +
         '<div class="rv" aria-hidden="true">' +
