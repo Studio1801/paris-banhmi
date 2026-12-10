@@ -953,3 +953,22 @@ body.dragging,body.dragging *{cursor:grabbing!important}
 .tl time{display:block;font-size:12.5px;margin-top:1px}
 .pn-grid{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr) minmax(0,1fr)}
 #liveMap .mk-store img{width:32px!important;height:32px!important;max-width:32px!important;max-height:32px!important;object-fit:cover}
+
+/* status dots: small, flat, with a soft ping only while something is waiting or moving */
+.beacon{--c:#E5412A;width:18px;height:18px}
+.beacon.amber{--c:#E09A1F}
+.beacon.green{--c:#2F8F55}
+.beacon b,.beacon.amber b,.beacon.slow b,.beacon.green b,.beacon.red.urgent b{width:9px;height:9px;background:var(--c);box-shadow:none;animation:none;filter:none;font-size:0}
+.beacon i{inset:4.5px;background:none;border:1.5px solid var(--c);opacity:0;animation:softping 2.2s ease-out infinite}
+.beacon i+i{display:none}
+.beacon.red.urgent i{animation-duration:1.3s}
+.beacon.amber i{animation-duration:1.6s}
+.beacon.slow i,.beacon.green i{animation-duration:3s}
+.beacon.still i{display:none}
+.beacon.still b{opacity:.55}
+.beacon.green.still{--c:#2F8F55}
+@keyframes softping{0%{transform:scale(1);opacity:.55}100%{transform:scale(2.6);opacity:0}}
+.cr .beacon{margin-top:3px}
+.pn-meta .beacon,.alert.pend .beacon{width:18px;height:18px}
+.pn-meta .beacon b,.alert.pend .beacon b{width:9px;height:9px}
+.tk-no .beacon{margin:-3px 8px 0 0}

@@ -36,7 +36,7 @@
   // status light: red pulse = needs a driver, amber blink = finding a driver or booked, green = driver on the way, still = finished
   function light(x) {
     var c = x.problem && x.stage !== 'need' ? 'red still' : x.stage === 'need' ? 'red' + (Date.now() - x.t > 10 * M ? ' urgent' : '') : x.stage === 'later' ? 'amber slow' : x.stage === 'done' ? 'green still' : x.run && x.run.status === 'pending' ? 'amber' : 'green';
-    return '<span class="beacon ' + c + '" aria-hidden="true"><i></i><i></i><b>' + (x.n || (x.problem && x.stage !== 'need' ? '!' : '')) + '</b></span>';
+    return '<span class="beacon ' + c + '" aria-hidden="true"><i></i><b></b></span>';
   }
   function agoTxt(t) { var m = Math.round((Date.now() - t) / M); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : Math.floor(m / 60) + ' hr ago'; }
   var tips = {}, armedSend = null, dview = 'live', histRange = 'today';
@@ -212,7 +212,7 @@
       if (g.drop) label(L.marker(g.drop, { icon: L.divIcon({ className: '', html: '<div class="mk-home' + (on ? ' on' : '') + '"><span></span></div>', iconSize: [28, 34], iconAnchor: [14, 32] }), zIndexOffset: on ? 900 : 100, keyboard: false }).addTo(layer), esc(first(d.name)), on ? 'on' : '');
       if (g.car && !ended) {
         label(L.marker(g.car, { icon: L.divIcon({ className: '', html: '<div class="mk-car' + (on ? ' on' : '') + '">' + ICON.car + '</div>', iconSize: [34, 34], iconAnchor: [17, 17] }), zIndexOffset: on ? 1000 : 300, keyboard: false }).addTo(layer)
-          .on('click', function () { selKey = 'r' + d.id; paint(); }), n + '  ' + esc((d.courier && d.courier.name) || 'Driver'), 'car' + (on ? ' on' : ''));
+          .on('click', function () { selKey = 'r' + d.id; paint(); }), esc((d.courier && d.courier.name) || 'Driver'), 'car' + (on ? ' on' : ''));
       }
       if (!sel || on) { if (g.drop) pts.push(g.drop); if (g.car) pts.push(g.car); }
     });
