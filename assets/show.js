@@ -7,17 +7,17 @@
 
   var SANDWICH = ['Crackly baguette', 'Pickled daikon & carrot', 'Cucumber', 'Cilantro', 'Jalapeño', 'Mayo'];
   var PANELS = [
-    { key: 'grilled-pork', ar: 2, item: 'B2', title: 'Grilled pork|bánh mì', bg: '#EBA9A3', ink: '#4A1A16', 
+    { key: 'grilled-pork', ar: 1.462, item: 'B2', title: 'Grilled pork|bánh mì', bg: '#EBA9A3', ink: '#4A1A16', 
       stamp: 'Most liked in Lincoln · ', head: 'The build', lines: ['Char-grilled pork'].concat(SANDWICH),
       say: 'Char-grilled pork, cold pickles and a crust that shatters. The one Lincoln orders most.' },
-    { key: 'bulgogi', ar: 2, item: 'B10', title: 'Korean beef|bulgogi', bg: '#BAC79A', ink: '#243116', 
+    { key: 'bulgogi', ar: 1.461, item: 'B10', title: 'Korean beef|bulgogi', bg: '#BAC79A', ink: '#243116', 
       stamp: 'Seoul by way of Saigon · ', head: 'The build', lines: ['Sweet soy beef'].concat(SANDWICH),
       say: 'Sweet soy beef, bright pickles, fresh herbs. Seoul by way of Saigon.' },
-    { key: 'milk-tea', ar: .9, item: 'M1', title: 'Milk tea|& boba', bg: '#F2C28C', ink: '#4D2A0F', hi: '#FFFBF0', 
+    { key: 'milk-tea', ar: .898, item: 'M1', title: 'Milk tea|& boba', bg: '#F2C28C', ink: '#4D2A0F', hi: '#FFFBF0', 
       stamp: 'Shaken at the counter · ', head: 'The drinks', drinks: ['M1', 'M4', 'D1', 'D10', 'S5', 'S6'],
       say: 'Milk tea, taro, matcha and fruit teas, made at the counter. Add a bánh mì and lunch is done.',
       sub: { href: '#c-drinks', text: 'See every drink' }, act: 'Add a milk tea' },
-    { key: 'tray', ar: 1.52, title: 'Office|trays', bg: '#E9D68A', ink: '#3F3410', hi: '#3F3410', 
+    { key: 'tray', ar: 1.553, title: 'Office|trays', bg: '#E9D68A', ink: '#3F3410', hi: '#3F3410', 
       stamp: 'Buy five get one free · ', head: 'The tray', lines: ['Six bánh mì per tray', 'Buy five, the sixth is free', 'Mix the fillings', 'The counter confirms by phone'],
       price: 'From ' + P.money(P.TRAY_PRICE), say: 'Lunch for the whole floor. Tell us the headcount and the time.',
       link: { href: '#trays', text: 'Plan a tray' } }
@@ -50,7 +50,10 @@
       '<div class="pin">' +
         '<h2 class="ttl">' + letters(p.title) + '</h2>' +
         '<p class="kick">' + (it && !p.drinks ? it.id + ' &nbsp;·&nbsp; ' + P.money(it.price) : p.drinks ? 'From ' + P.money(8.04) : 'Buy five, get one') + '</p>' +
-        '<div class="dish" style="--ar:' + p.ar + '"><div class="drop"><div class="par"><div class="bob" role="img" aria-label="Illustration of ' + plain(p.title) + '">' + window.PBM_ART[p.key]() + '</div></div></div><span class="shd"></span></div>' +
+        '<div class="dish" style="--ar:' + p.ar + '"><div class="drop"><div class="par"><div class="bob">' +
+          '<img class="ph ph-w" src="assets/img/' + p.key + '-w.webp" alt="' + plain(p.title) + '" decoding="async"' + (idx ? ' loading="lazy"' : '') + '>' +
+          '<img class="ph ph-x" src="assets/img/' + p.key + '-x.webp" alt="" aria-hidden="true" decoding="async" loading="lazy">' +
+        '</div></div></div><span class="shd"></span></div>' +
         '<button class="rv-btn" type="button" data-reveal>Reveal the ' + (p.drinks ? 'drinks' : p.key === 'tray' ? 'tray' : 'filling') + '</button>' +
         '<div class="rv" aria-hidden="true">' +
           '<p class="big" aria-hidden="true">' + letters(p.title) + '</p>' +

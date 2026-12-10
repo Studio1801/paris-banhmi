@@ -9,7 +9,7 @@
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // the dish, drawn with its own gradient ids
-  dish.innerHTML = '<div class="drp"><div class="bobh">' + window.PBM_ART.sandwich('hx', 'pork') + '</div></div>';
+  dish.innerHTML = '<div class="drp"><div class="bobh"><img class="hph hph-w" src="assets/img/grilled-pork-w.webp" alt="" fetchpriority="high"><img class="hph hph-x" src="assets/img/grilled-pork-x.webp" alt=""></div></div>';
 
   // headline lines get an inner span so they can slide up out of a mask
   hero.querySelectorAll('.hero-h .hl').forEach(function (l) { l.innerHTML = '<span class="hli">' + l.innerHTML + '</span>'; });

@@ -24,3 +24,8 @@ Vercel: framework preset Other, no build command, no output directory.
 - Get the owner's OK for the logo and photos, and host them in this repo (they are linked from the shop's Squarespace and Menufy pages for now).
 - Paris Bánh Mì is a franchise. Check with the owner whether the franchise agreement controls websites, ordering or branding.
 - Replace localStorage with a shared database, add card payment through the shop's own account, and add text alerts.
+
+## Homepage images
+The dish photos in `assets/img/` (`*-w.webp` whole, `*-x.webp` opened up) are AI-generated stand-ins
+(FLUX 3.1 via Vercel AI Gateway), not the shop's food. Replace them with real photos of the Lincoln
+menu before launch so customers see what they will actually get.
