@@ -23,11 +23,12 @@
     <div><dt>Sales today</dt><dd class="sk-num">&nbsp;</dd></div>
     <div><dt>Running low</dt><dd class="sk-num">&nbsp;</dd></div>
   </dl>
-  <p class="o-preview">Preview by Studio 1801. Orders placed on the <a href="index.html" target="_blank" rel="noopener">website</a> in this browser land here live. Nothing leaves this device.</p>
+  <p class="o-preview">Preview by Studio 1801. Orders placed on the <a href="index.html" target="_blank" rel="noopener">website</a> in this browser land here live. Only the Delivery tab sends details out, to Uber.</p>
 </header>
 
 <nav class="tabs" role="tablist" aria-label="Owner screen sections">
   <button role="tab" aria-selected="true" data-tab="tickets" class="pill">Tickets</button>
+  <button role="tab" aria-selected="false" data-tab="delivery" class="pill">Delivery</button>
   <button role="tab" aria-selected="false" data-tab="stock" class="pill">Stock</button>
   <button role="tab" aria-selected="false" data-tab="trays" class="pill">Office trays</button>
   <button role="tab" aria-selected="false" data-tab="hq" class="pill">Head office <span class="lockchip">Locked</span></button>
@@ -40,6 +41,45 @@
     <div class="p-head"><h2>Tickets</h2><p>New pickup orders print here the second they are sent. Tap through: making, ready (the customer gets a text), picked up.</p></div>
     <div id="tickets"><div class="sk-row"></div><div class="sk-row"></div><div class="sk-row"></div></div>
     <details class="donebox"><summary>Picked up today</summary><div id="doneList"></div></details>
+  </section>
+
+  <!-- DELIVERY (Uber Direct) -->
+  <section class="panel" id="p-delivery" role="tabpanel" hidden>
+    <div class="p-head"><h2>Delivery</h2><p>Check the price, send an Uber driver, and watch the bag until it reaches the door.</p></div>
+    <div class="dl-grid">
+      <form class="dl-form" id="dlForm" novalidate>
+        <label class="f"><span>Start from a ticket</span><select id="dlTicket"></select></label>
+        <div class="f2">
+          <label class="f"><span>Customer name</span><input id="dlName" autocomplete="off"></label>
+          <label class="f"><span>Customer phone</span><input id="dlPhone" type="tel" inputmode="tel" autocomplete="off"></label>
+        </div>
+        <div class="f2 dl-street">
+          <label class="f"><span>Street address</span><input id="dlStreet" autocomplete="off"></label>
+          <label class="f"><span>Apt or suite</span><input id="dlUnit" autocomplete="off"></label>
+        </div>
+        <div class="dl-city">
+          <label class="f"><span>City</span><input id="dlCity" value="Lincoln" autocomplete="off"></label>
+          <label class="f"><span>State</span><input id="dlState" value="NE" maxlength="2" autocomplete="off"></label>
+          <label class="f"><span>ZIP</span><input id="dlZip" inputmode="numeric" maxlength="10" autocomplete="off"></label>
+        </div>
+        <label class="f"><span>What is in the bag</span><input id="dlBag" autocomplete="off" placeholder="2 grilled pork, 1 taro milk tea"></label>
+        <label class="f"><span>Note for the driver</span><input id="dlNotes" maxlength="200" autocomplete="off"></label>
+        <label class="f"><span>Staff PIN, to send or cancel a driver</span><input id="dlPin" type="password" inputmode="numeric" autocomplete="off"></label>
+        <button class="pill pill-order" id="dlQuoteBtn" type="submit">Check price</button>
+        <p class="dl-msg" id="dlMsg" role="status"></p>
+        <div class="dl-quote" id="dlQuote" hidden>
+          <p class="huge" id="dlFee"></p>
+          <p id="dlEta"></p>
+          <p class="dl-mode" id="dlMode"></p>
+          <button class="pill pill-order" id="dlSend" type="button">Send driver</button>
+          <p class="dl-msg" id="dlSendMsg" role="status"></p>
+        </div>
+      </form>
+      <div>
+        <h3 class="sub dl-sub">Drivers</h3>
+        <div id="dlList"></div>
+      </div>
+    </div>
   </section>
 
   <!-- STOCK -->
@@ -93,5 +133,6 @@
 
 <script src="assets/store.js"></script>
 <script src="assets/owner.js"></script>
+<script src="assets/delivery.js"></script>
 </body>
 </html>

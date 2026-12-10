@@ -38,7 +38,7 @@
         '<div><div class="tk-who">' + esc(o.name) + '</div>' +
         '<div class="tk-meta">PICKUP ' + esc(o.slot).toUpperCase() + '  ·  ' + P.money(o.total) + '  ·  ' + ago(o.at) + (o.phone ? '  ·  ' + esc(o.phone) : '') + '</div>' +
         '<div class="tk-items">' + o.items.map(function (l) { return l.qty + ' × ' + esc(l.name); }).join(', ') + '</div></div>' +
-        '<div class="tk-act"><span class="state ' + o.status + '">' + LABEL[o.status] + '</span><button class="pill" type="button" data-adv="' + o.no + '">' + NEXT[o.status][1] + '</button></div></article>';
+        '<div class="tk-act"><span class="state ' + o.status + '">' + LABEL[o.status] + '</span><button class="pill" type="button" data-deliver="' + o.no + '">Deliver</button><button class="pill" type="button" data-adv="' + o.no + '">' + NEXT[o.status][1] + '</button></div></article>';
     }).join('') : '<p class="none">No open tickets. Place an order on the <a href="index.html" target="_blank" rel="noopener">website</a> and watch it land here.</p>';
     $('#doneList').innerHTML = done.length ? done.map(function (o) { return '<div class="tk"><span class="tk-no">#' + o.no + '</span><div><div class="tk-who">' + esc(o.name) + '</div><div class="tk-meta">' + P.money(o.total) + '</div></div></div>'; }).join('') : '<p class="none">Nothing picked up yet.</p>';
   }
@@ -154,7 +154,11 @@
   ['#fOrders', '#fAvg', '#fRate', '#fShare'].forEach(function (id) { $(id).addEventListener('input', fees); });
   fees();
 
-  $('#reset').addEventListener('click', function () { P.reset(); seen = {}; render(); });
+  // A real driver still on the road stays on screen even after a reset.
+  $('#reset').addEventListener('click', function () {
+    var keep = (P.load().deliveries || []).filter(function (d) { return d.mode === 'live' && ['delivered', 'canceled', 'returned'].indexOf(d.status) < 0; });
+    P.reset(); var s = P.load(); s.deliveries = keep; s.seeded = true; seen = {}; P.save(s);
+  });
 
   window.addEventListener('pbm:change', render);
   setInterval(render, 30000); // refresh the "min ago" labels

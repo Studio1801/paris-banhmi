@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Delivery test | Studio 1801</title>
+<style>
+  :root{--blue:#1B3A8C;--ink:#14161f;--line:#d9dce6;--bg:#f7f6f2;--ok:#1d7a46;--bad:#b3261e}
+  *{box-sizing:border-box}
+  body{margin:0;font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink);background:var(--bg)}
+  main{max-width:640px;margin:0 auto;padding:24px 18px 64px}
+  h1{font-size:26px;margin:0 0 4px;color:var(--blue)}
+  .sub{margin:0 0 18px;color:#555}
+  .mode{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;background:#e8ecf8;color:var(--blue);margin-bottom:14px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 14px}
+  h2{font-size:16px;margin:0 0 10px}
+  label{display:block;font-size:13px;color:#555;margin:10px 0 3px}
+  input{width:100%;padding:10px 11px;border:1px solid var(--line);border-radius:8px;font:inherit}
+  .row{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px}
+  button{font:inherit;padding:11px 16px;border-radius:8px;border:0;background:var(--blue);color:#fff;cursor:pointer;margin-top:14px}
+  button.ghost{background:#fff;color:var(--blue);border:1px solid var(--blue);margin-left:8px}
+  button:disabled{opacity:.5;cursor:default}
+  .big{font-size:22px;font-weight:600}
+  .err{color:var(--bad);margin-top:10px}
+  .steps{list-style:none;padding:0;margin:10px 0 0}
+  .steps li{padding:6px 0 6px 26px;position:relative;color:#888}
+  .steps li:before{content:"";position:absolute;left:4px;top:11px;width:12px;height:12px;border-radius:50%;border:2px solid var(--line)}
+  .steps li.done{color:var(--ink)}.steps li.done:before{background:var(--ok);border-color:var(--ok)}
+  .steps li.now{color:var(--ink);font-weight:600}.steps li.now:before{border-color:var(--blue);background:var(--blue)}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <h1>Delivery test</h1>
+  <p class="sub">Staff and developer page. Checks the Uber Direct connection end to end: quote, send a driver, watch it move.</p>
+  <span class="mode" id="mode">Mode: checking after first quote</span>
+
+  <section class="card">
+    <h2>1. Where is it going?</h2>
+    <label for="name">Customer name</label><input id="name" value="Test Customer" autocomplete="off">
+    <label for="phone">Customer phone</label><input id="phone" value="402-555-0123" inputmode="tel" autocomplete="off">
+    <label for="street">Street address</label><input id="street" value="1300 O St" autocomplete="off">
+    <div class="row">
+      <div><label for="city">City</label><input id="city" value="Lincoln"></div>
+      <div><label for="state">State</label><input id="state" value="NE" maxlength="2"></div>
+      <div><label for="zip">ZIP</label><input id="zip" value="68508" maxlength="10"></div>
+    </div>
+    <button id="quoteBtn">Get quote</button>
+    <div class="err" id="quoteErr" hidden></div>
+  </section>
+
+  <section class="card" id="quoteCard" hidden>
+    <h2>2. Quote</h2>
+    <div class="big" id="fee"></div>
+    <div id="eta" class="sub"></div>
+    <label for="pin">Staff PIN</label><input id="pin" type="password" autocomplete="off" placeholder="Needed to send a driver">
+    <button id="sendBtn">Send driver</button>
+    <div class="err" id="sendErr" hidden></div>
+  </section>
+
+  <section class="card" id="trackCard" hidden>
+    <h2>3. Status</h2>
+    <div class="big" id="statusText">Looking for a driver</div>
+    <ul class="steps" id="steps">
+      <li data-s="pending">Finding a driver</li>
+      <li data-s="pickup">Driver heading to the store</li>
+      <li data-s="pickup_complete">Picked up</li>
+      <li data-s="dropoff">Arriving at the customer</li>
+      <li data-s="delivered">Delivered</li>
+    </ul>
+    <p id="courier" class="sub"></p>
+    <p><a id="trackLink" href="#" target="_blank" rel="noopener" hidden>Open Uber tracking page</a></p>
+    <button class="ghost" id="cancelBtn">Cancel delivery</button>
+    <div class="err" id="trackErr" hidden></div>
+  </section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const money = c => '$' + (c / 100).toFixed(2);
+let quote = null, deliveryId = null, timer = null;
+
+function show(el, msg) { el.textContent = msg || ''; el.hidden = !msg; }
+function addr() {
+  return { street: $('street').value, city: $('city').value, state: $('state').value, zip: $('zip').value, phone: $('phone').value };
+}
+async function api(path, opts) {
+  const r = await fetch(path, opts);
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error((j.error || ('Request failed (' + r.status + ')')) + (j.detail ? ' ' + JSON.stringify(j.detail) : ''));
+  return j;
+}
+function setMode(m) {
+  $('mode').textContent = m === 'live' ? 'LIVE: a real driver will be sent and charged' : 'Safe mode: asks Uber for a fake driver and refuses to send a real one';
+}
+
+$('quoteBtn').onclick = async () => {
+  show($('quoteErr')); $('quoteBtn').disabled = true;
+  try {
+    quote = await api('/api/quote', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(addr()) });
+    setMode(quote.mode);
+    $('fee').textContent = 'Delivery fee ' + money(quote.feeCents);
+    $('eta').textContent = 'About ' + quote.etaMinutes + ' min door to door. Quote is valid for a few minutes.';
+    $('quoteCard').hidden = false;
+  } catch (e) { show($('quoteErr'), e.message); }
+  $('quoteBtn').disabled = false;
+};
+
+$('sendBtn').onclick = async () => {
+  show($('sendErr')); $('sendBtn').disabled = true;
+  try {
+    const r = await api('/api/dispatch', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-staff-pin': $('pin').value },
+      body: JSON.stringify({
+        quoteId: quote.quoteId,
+        orderRef: 'TEST-' + Date.now().toString(36).toUpperCase(),
+        dropoff: Object.assign(addr(), { name: $('name').value }),
+        items: [{ name: 'Test bánh mì', quantity: 2 }],
+      }),
+    });
+    deliveryId = r.deliveryId;
+    $('trackCard').hidden = false;
+    poll();
+  } catch (e) { show($('sendErr'), e.message); $('sendBtn').disabled = false; }
+};
+
+const ORDER = ['pending', 'pickup', 'pickup_complete', 'dropoff', 'delivered'];
+const LABEL = { pending: 'Finding a driver', pickup: 'Driver heading to the store', pickup_complete: 'Picked up',
+  dropoff: 'Arriving at the customer', delivered: 'Delivered', canceled: 'Cancelled', returned: 'Returned to store' };
+
+function render(s) {
+  $('statusText').textContent = LABEL[s.status] || s.status;
+  const at = ORDER.indexOf(s.status);
+  document.querySelectorAll('#steps li').forEach(li => {
+    const i = ORDER.indexOf(li.dataset.s);
+    li.className = at < 0 ? '' : (i < at ? 'done' : i === at ? (s.status === 'delivered' ? 'done' : 'now') : '');
+  });
+  $('courier').textContent = s.courier && s.courier.name ? 'Driver: ' + s.courier.name + (s.courier.vehicle ? ' (' + s.courier.vehicle + ')' : '') : '';
+  if (s.trackingUrl) { $('trackLink').href = s.trackingUrl; $('trackLink').hidden = false; }
+}
+
+async function poll() {
+  clearTimeout(timer);
+  try {
+    const s = await api('/api/delivery?id=' + encodeURIComponent(deliveryId));
+    show($('trackErr')); render(s);
+    if (s.complete || ['delivered', 'canceled', 'returned'].includes(s.status)) { $('cancelBtn').hidden = true; return; }
+  } catch (e) { show($('trackErr'), e.message); }
+  timer = setTimeout(poll, 6000);
+}
+
+$('cancelBtn').onclick = async () => {
+  if (!confirm('Cancel this delivery?')) return;
+  try {
+    const s = await api('/api/delivery', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-staff-pin': $('pin').value },
+      body: JSON.stringify({ id: deliveryId, action: 'cancel' }),
+    });
+    render(s); clearTimeout(timer); $('cancelBtn').hidden = true;
+  } catch (e) { show($('trackErr'), e.message); }
+};
+</script>
+</body>
+</html>

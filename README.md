@@ -29,3 +29,13 @@ Vercel: framework preset Other, no build command, no output directory.
 The dish photos in `assets/img/` (`*-w.webp` whole, `*-x.webp` opened up) are AI-generated stand-ins
 (FLUX 3.1 via Vercel AI Gateway), not the shop's food. Replace them with real photos of the Lincoln
 menu before launch so customers see what they will actually get.
+
+## Delivery (Uber Direct, test mode)
+Serverless functions in `api/` call Uber Direct. `delivery-test.html` is a staff/developer page for trying them.
+- `POST /api/quote`: fee and ETA for an address (free).
+- `POST /api/dispatch`: staff only, sends a driver for a quote.
+- `GET /api/delivery?id=`: live status. `POST /api/delivery {id, action:"cancel"}`: staff only.
+- Vercel settings: `UBER_CUSTOMER_ID`, `UBER_CLIENT_ID`, `UBER_CLIENT_SECRET`, `STAFF_PIN`. Add them for Production and Preview.
+- Test mode is the default: Uber's Robo Courier plays the driver, nobody is sent or charged. Real drivers only if `UBER_LIVE=1` and `STAFF_PIN` is set.
+- Pickup address and phone default to the Lincoln store and a placeholder phone. Override with `PICKUP_*` settings once the owner confirms.
+- Day to day use is the Delivery tab on `owner.html`. Delivery records are kept in this browser only, like tickets, until there is a shared database.
