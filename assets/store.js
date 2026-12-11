@@ -80,9 +80,11 @@
     return s;
   }
   function photo(id) { try { var s = JSON.parse(localStorage.getItem(KEY) || '{}'); if (s.photos && s.photos[id]) return s.photos[id]; } catch (e) {} return 'assets/img/menu/' + id + '.webp'; }
+  var HOURS0 = JSON.parse(JSON.stringify(HOURS_DEFAULT()));
+  function hoursFrom(s) { var o = (s && s.site && s.site.hours) || {}; for (var d = 0; d < 7; d++) HOURS[d] = o[d] ? o[d].slice() : HOURS0[d].slice(); return s; }
   function load() {
-    try { var raw = localStorage.getItem(KEY); if (raw) return prices(JSON.parse(raw)); } catch (e) {}
-    return prices(mem || fresh());
+    try { var raw = localStorage.getItem(KEY); if (raw) return hoursFrom(prices(JSON.parse(raw))); } catch (e) {}
+    return hoursFrom(prices(mem || fresh()));
   }
   function save(s) {
     mem = s;
@@ -99,7 +101,8 @@
 
   // Lincoln, NE is on US Central time.
   var TZ = 'America/Chicago';
-  var HOURS = { 0: [10, 18], 1: [10, 20], 2: [10, 20], 3: [10, 20], 4: [10, 20], 5: [10, 20], 6: [10, 20] };
+  function HOURS_DEFAULT() { return { 0: [10, 18], 1: [10, 20], 2: [10, 20], 3: [10, 20], 4: [10, 20], 5: [10, 20], 6: [10, 20] }; }
+  var HOURS = HOURS_DEFAULT();
   function nowParts() {
     var f = new Intl.DateTimeFormat('en-US', { timeZone: TZ, weekday: 'short', hour: 'numeric', minute: 'numeric', hour12: false });
     var p = {}; f.formatToParts(new Date()).forEach(function (x) { p[x.type] = x.value; });

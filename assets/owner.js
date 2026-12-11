@@ -100,7 +100,7 @@
     trays: ['Catering', 'Tray requests from your website and the phone. Confirm each one by text or email, and track every request here.'],
     menu: ['Menu', 'Edit prices and mark items sold out. Changes appear on your website immediately.'],
     stock: ['Stock', 'Current counts. Items that reach zero are marked sold out on your website.'],
-    hours: ['Hours & info', 'What customers see on the website and on Google.'],
+    hours: ['Website', 'The words, hours and details customers see on your site.'],
     customers: ['Customers', 'Everyone who ordered online, with their number one tap away.'],
     reports: ['Reports', 'Sales, best sellers and where orders come from.'],
     fees: ['App fees', 'What the delivery apps keep, and what you keep when customers order direct.'],

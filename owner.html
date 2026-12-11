@@ -33,10 +33,10 @@
     <button type="button" data-tab="orders"><svg viewBox="0 0 24 24"><path d="M6 7h12l-1 13H7zM9 7a3 3 0 0 1 6 0"/></svg>Online orders<span class="n" id="nOrders"></span></button>
     <button type="button" data-tab="delivery"><svg viewBox="0 0 24 24"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>Delivery<span class="n" id="nDelivery"></span></button>
     <button type="button" data-tab="trays"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Catering<span class="n" id="nTrays"></span></button>
+    <button type="button" data-tab="hours"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M7 6.5h.01M10 6.5h.01"/></svg>Website</button>
     <button type="button" data-tab="menu"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5zM9 8h6M9 12h6M9 16h4"/></svg>Menu</button>
     <button type="button" data-tab="stock" hidden style="display:none"><svg viewBox="0 0 24 24"><path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8"/></svg>Stock<span class="n" id="nStock"></span></button>
     <h4>Store</h4>
-    <button type="button" data-tab="hours"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Hours &amp; info</button>
     <h4>Customers</h4>
     <button type="button" data-tab="customers"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/></svg>Customers</button>
     <button type="button" data-tab="chat"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg>Chat<span class="n" id="nChat"></span></button>
@@ -175,22 +175,19 @@
 
     <!-- HOURS -->
     <section class="panel" id="p-hours" hidden>
-      <div class="two">
-        <div class="card pad">
-          <h3>Hours</h3>
-          <div class="kv" id="hoursList"></div>
-          <p class="openline" id="openNow"></p>
-        </div>
-        <div class="card pad">
-          <h3>Store info</h3>
-          <div class="kv">
-            <div><span>Address</span><b>1701 Pine Lake Rd, Suite 7<br>Lincoln, NE 68512</b></div>
-            <div><span>Phone</span><b><a href="tel:+15313506021">(531) 350-6021</a></b></div>
-            <div><span>Facebook</span><b><a href="https://www.facebook.com/parisbanhmi.lincoln/" target="_blank" rel="noopener">parisbanhmi.lincoln</a></b></div>
-            <div><span>Pickup slots</span><b>Every 15 minutes, last one 10 minutes before close</b></div>
-          </div>
+      <div class="ws-top">
+        <p class="ws-note">Change the words, hours and contact details on your website. Saved changes show on the site right away. Leave a field empty to keep the original words.</p>
+        <div class="ws-acts"><span class="ws-st" id="wsSt" role="status"></span><a class="b ghost" href="index.html" target="_blank" rel="noopener">Open site</a><button type="button" class="b" id="wsSave" disabled>Save changes</button></div>
+      </div>
+      <div class="ws-grid">
+        <div class="ws-col" id="wsFields"></div>
+        <div class="ws-col">
+          <div class="card pad ws-card"><h3>Opening hours</h3><div id="wsHours"></div><p class="openline" id="openNow"></p></div>
+          <div class="card pad ws-card"><h3>Show on the website</h3><div id="wsShow"></div></div>
+          <div class="card pad ws-card"><h3>Hard to change here</h3><p class="ws-small">The hero animation, dish photos, colours and layout are built into the design. Ask Studio 1801 for those changes.</p></div>
         </div>
       </div>
+      <div class="kv" id="hoursList" hidden></div>
     </section>
 
     <!-- CUSTOMERS -->
@@ -265,6 +262,8 @@
 <script src="assets/catering.js"></script>
 <script src="assets/owner.js"></script>
 <script src="assets/delivery.js"></script>
+<script src="assets/content.js"></script>
+<script src="assets/website.js"></script>
 <script src="assets/feel.js"></script>
 </body>
 </html>
