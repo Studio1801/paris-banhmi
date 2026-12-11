@@ -159,3 +159,23 @@
   var go = new URLSearchParams(location.search).get('preview');
   if (go) addEventListener('load', function () { var t = document.getElementById(go); if (t) t.scrollIntoView(); });
 })();
+
+/* ---------- dashboard previews: render the site at a real phone or desktop size, then scale it down ---------- */
+(function () {
+  var frames = document.querySelectorAll('.pv-frame'); if (!frames.length || !window.ResizeObserver) return;
+  function fit(fr) {
+    var ifr = fr.querySelector('iframe'); if (!ifr) return;
+    var desk = fr.classList.contains('desk'), W = desk ? 1440 : 390, H = desk ? 900 : 844;
+    var chrome = fr.querySelector('.pv-chrome'), ch = desk && chrome ? chrome.offsetHeight : 0;
+    var w = fr.clientWidth; if (!w) return;
+    if (chrome) chrome.style.position = 'relative';
+    var s = w / W;
+    ifr.style.cssText = 'position:absolute!important;left:0!important;top:' + ch + 'px!important;width:' + W + 'px!important;height:' + H + 'px!important;transform:scale(' + s + ')!important;transform-origin:0 0!important;max-width:none!important';
+    fr.style.height = Math.round(H * s + ch) + 'px';
+    fr.style.setProperty('--pvs', s);
+  }
+  frames.forEach(function (fr) {
+    new ResizeObserver(function () { fit(fr); }).observe(fr);
+    new MutationObserver(function () { requestAnimationFrame(function () { fit(fr); }); }).observe(fr, { attributes: true, attributeFilter: ['class'] });
+  });
+})();
