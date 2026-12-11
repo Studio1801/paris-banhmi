@@ -30,3 +30,109 @@
     }, true);
   }
 })();
+
+/* ---------- toasts ---------- */
+(function () {
+  var box = document.createElement('div'); box.className = 'toasts'; box.setAttribute('aria-live', 'polite'); document.body.appendChild(box);
+  window.PBMToast = function (msg, act, fn) {
+    var t = document.createElement('div'); t.className = 'toast';
+    t.innerHTML = '<span></span>' + (act ? '<button type="button"></button>' : '');
+    t.firstChild.textContent = msg; if (act) { t.lastChild.textContent = act; t.lastChild.onclick = function () { fn && fn(); kill(); }; }
+    while (box.children.length > 1) box.firstChild.remove();
+    box.appendChild(t); requestAnimationFrame(function () { t.classList.add('on'); });
+    var kill = function () { t.classList.remove('on'); setTimeout(function () { t.remove(); }, 400); };
+    setTimeout(kill, act ? 3200 : 2600);
+  };
+})();
+
+/* ---------- the site only ---------- */
+(function () {
+  var main = document.getElementById('top'); if (!main) return;
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+
+  /* sticky mini header: slides down once past the hero when scrolling up, and the nav follows the page */
+  var bar = $('.show-bar'), show = $('.show');
+  if (bar && show) {
+    var mini = document.createElement('header'); mini.className = 'mini'; mini.setAttribute('aria-hidden', 'true');
+    mini.innerHTML = bar.innerHTML; mini.querySelectorAll('a').forEach(function (a) { a.tabIndex = -1; });
+    document.body.appendChild(mini);
+    var navs = [].slice.call(document.querySelectorAll('.show-bar nav a,.mini nav a'));
+    var secs = ['menu', 'catering', 'visit', 'reviews'].map(function (id) { return document.getElementById(id); }).filter(Boolean);
+    var lastY = scrollY, tick = false, cur = '';
+    var run = function () {
+      tick = false;
+      var y = scrollY, past = show.getBoundingClientRect().bottom < 0, up = y < lastY - 2, down = y > lastY + 2;
+      if (!past) mini.classList.remove('on'); else if (up) mini.classList.add('on'); else if (down) mini.classList.remove('on');
+      var on = mini.classList.contains('on'); mini.setAttribute('aria-hidden', on ? 'false' : 'true');
+      mini.querySelectorAll('a').forEach(function (a) { a.tabIndex = on ? 0 : -1; });
+      lastY = y;
+      var id = 'top'; secs.forEach(function (s) { if (s.getBoundingClientRect().top < innerHeight * .35) id = s.id; });
+      if (id !== cur) { cur = id; navs.forEach(function (a) { var h = a.getAttribute('href'); if (h === '#' + id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }); }
+    };
+    addEventListener('scroll', function () { if (!tick) { tick = true; requestAnimationFrame(run); } }, { passive: true }); run();
+  }
+
+  /* menu tabs: the active pill always slides into view on phones */
+  var cats = $('#cats');
+  if (cats) new MutationObserver(function () {
+    var a = cats.querySelector('a.on'); if (!a) return;
+    var l = a.offsetLeft - (cats.clientWidth - a.offsetWidth) / 2;
+    cats.scrollTo({ left: l, behavior: reduce ? 'auto' : 'smooth' });
+  }).observe(cats, { subtree: true, attributes: true, attributeFilter: ['class'] });
+
+  /* images fade in once loaded instead of popping */
+  var fade = function (img) {
+    if (img.complete && img.naturalWidth) return;
+    img.classList.add('ld'); img.addEventListener('load', function () { img.classList.add('ok'); }, { once: true });
+    img.addEventListener('error', function () { img.classList.add('ok'); }, { once: true });
+  };
+  document.querySelectorAll('main img').forEach(fade);
+  new MutationObserver(function (ms) { ms.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1) { if (n.tagName === 'IMG') fade(n); else n.querySelectorAll && n.querySelectorAll('img').forEach(fade); } }); }); })
+    .observe(document.body, { childList: true, subtree: true });
+
+  /* forms: a shake and a short reason when something is missing, a moment of "sending" before success */
+  var shake = function (el) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); el.classList.add('touched'); };
+  var digits = function (v) { return v.replace(/\D/g, '').length; };
+  var busy = function (btn, ms, then) {
+    btn.classList.add('busy'); btn.setAttribute('aria-busy', 'true');
+    setTimeout(function () { btn.classList.remove('busy'); btn.removeAttribute('aria-busy'); then(); }, reduce ? 0 : ms);
+  };
+  var send = $('#send'), go = false;
+  if (send) send.addEventListener('click', function (e) {
+    if (go) { go = false; return; }
+    var n = $('#cname'), ph = $('#cphone');
+    if (!n.value.trim()) { shake(n); return; }
+    if (digits(ph.value) < 10) { shake(ph); if (window.PBMToast) PBMToast('Add a 10 digit mobile so we can text you.'); return; }
+    if (document.querySelector('[data-how=delivery][aria-checked=true]')) return;
+    e.stopImmediatePropagation(); e.preventDefault();
+    busy(send, 650, function () { go = true; send.click(); });
+  }, true);
+
+  var tf = $('#trayForm'), tgo = false;
+  if (tf) tf.addEventListener('submit', function (e) {
+    if (tgo) { tgo = false; setTimeout(done, 0); return; }
+    var n = $('#tname'), ph = $('#tphone');
+    if (!n.value.trim()) { e.preventDefault(); e.stopImmediatePropagation(); shake(n); n.focus(); return; }
+    if (digits(ph.value) < 10) { e.preventDefault(); e.stopImmediatePropagation(); shake(ph); ph.focus(); $('#trayMsg').textContent = 'Add a 10 digit phone number so the counter can confirm.'; return; }
+    e.preventDefault(); e.stopImmediatePropagation();
+    var b = tf.querySelector('[type=submit]'), snap = { heads: $('#heads').value, date: $('#tdate').value, time: $('#ttime').value, name: n.value.trim() };
+    busy(b, 750, function () { tgo = true; tf.__snap = snap; tf.requestSubmit ? tf.requestSubmit() : tf.dispatchEvent(new Event('submit', { cancelable: true })); });
+  }, true);
+  function done() {
+    if (!/^Request sent/.test($('#trayMsg').textContent)) return;
+    var s = tf.__snap || {}, trays = Math.ceil((+s.heads || 6) / 6);
+    var d = new Date((s.date || '') + 'T12:00:00'), day = isNaN(d) ? s.date : d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+    var ok = document.createElement('div'); ok.className = 'c-ok';
+    ok.innerHTML = '<div class="dn-ck" aria-hidden="true"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l8 8 14-16"/></svg></div>' +
+      '<h3>Request sent</h3><p>Thanks, <b></b>. We have <b>' + trays + (trays === 1 ? ' tray' : ' trays') + '</b> for <b>' + (+s.heads) + ' people</b> on <b>' + day + '</b> at <b>' + s.time + '</b>.</p>' +
+      '<p class="c-ok-n">The counter confirms by text or email, usually within a few hours.</p><button type="button" class="vbtn vbtn-red">Plan another</button>';
+    ok.querySelector('h3 + p b').textContent = s.name || 'friend';
+    tf.classList.add('sent'); tf.appendChild(ok);
+    ok.querySelector('button').onclick = function () { tf.classList.remove('sent'); ok.remove(); $('#trayMsg').textContent = ''; };
+  }
+
+  /* back to top from the footer */
+  var bot = $('.sf-bot');
+  if (bot) { var t = document.createElement('a'); t.href = '#top'; t.className = 'totop'; t.innerHTML = 'Back to top <i aria-hidden="true">↑</i>'; bot.appendChild(t); }
+})();

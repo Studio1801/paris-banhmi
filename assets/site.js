@@ -141,9 +141,10 @@
     keepCart(); renderTicket();
     if (d > 0) { wrap.classList.remove('bump'); void wrap.offsetWidth; wrap.classList.add('bump'); }
     document.dispatchEvent(new CustomEvent('menu:changed', { detail: id }));
+    if (d > 0 && have === 0 && window.PBMToast && matchMedia('(hover:none)').matches && !wrap.classList.contains('open')) PBMToast('Added ' + it.name, 'View order', openTicket);
   }
 
-  function flash(msg) { var el = $('#empty'); var keep = el.hidden; el.hidden = false; el.textContent = msg; setTimeout(function () { el.textContent = 'Nothing here yet. Add anything from the menu.'; el.hidden = keep && Object.keys(cart).length > 0; }, 2400); }
+  function flash(msg) { if (window.PBMToast && !wrap.classList.contains('open')) PBMToast(msg); var el = $('#empty'); var keep = el.hidden; el.hidden = false; el.textContent = msg; setTimeout(function () { el.textContent = 'Nothing here yet. Add anything from the menu.'; el.hidden = keep && Object.keys(cart).length > 0; }, 2400); }
 
   var how = 'pickup', dQuote = null, qTimer = null, qSeq = 0, tipC = 0;
   function dAddr() { return { street: $('#dStreet').value.trim(), unit: $('#dUnit').value.trim(), city: 'Lincoln', state: 'NE', zip: $('#dZip').value.trim(), phone: $('#cphone').value.trim() }; }
