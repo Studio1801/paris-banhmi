@@ -118,7 +118,7 @@
     <div class="trays-in">
       <p class="label">Office trays</p>
       <h2 id="trays-h" data-split>Lunch for|the whole floor.</h2>
-      <p class="lede">Buy five bánh mì, the sixth is on the house. Tell us the headcount and the time, and the counter confirms by phone.</p>
+      <p class="lede">Buy five bánh mì, the sixth is on the house. Tell us the headcount and the time, and the counter confirms by text or email.</p>
       <form class="tray-form" id="trayForm" novalidate>
         <div class="f f-range">
           <div class="rg-top"><label for="heads" class="rg-l"><span>How many people</span></label>
@@ -135,7 +135,10 @@
           <label class="f"><span>Your name</span><input id="tname" autocomplete="name" required></label>
           <label class="f"><span>Phone</span><input id="tphone" type="tel" autocomplete="tel" required></label>
         </div>
-        <label class="f"><span>Company or event (optional)</span><input id="tco" autocomplete="organization"></label>
+        <div class="f2">
+          <label class="f"><span>Email (optional)</span><input id="temail" type="email" autocomplete="email" placeholder="So we can send the confirmation"></label>
+          <label class="f"><span>Company or event (optional)</span><input id="tco" autocomplete="organization"></label>
+        </div>
         <button class="pill pill-order" type="submit">Request the trays</button>
         <p class="fine light" id="trayMsg" role="status"></p>
       </form>

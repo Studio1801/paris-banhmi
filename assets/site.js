@@ -277,10 +277,10 @@
     [nm, ph].forEach(function (i) { i.classList.add('touched'); });
     if (!nm.value.trim() || ph.value.replace(/\D/g, '').length < 10) { $('#trayMsg').textContent = 'Add a name and a 10 digit phone number so the counter can confirm.'; return; }
     var s = P.load(), n = parseInt(heads.value, 10), trays = Math.ceil(n / 6);
-    s.trays.unshift({ heads: n, trays: trays, est: trays * P.TRAY_PRICE, date: $('#tdate').value, time: $('#ttime').value, name: nm.value.trim(), phone: ph.value.trim(), co: $('#tco').value.trim(), status: 'new', at: Date.now() });
+    s.trays.unshift({ heads: n, trays: trays, est: trays * P.TRAY_PRICE, date: $('#tdate').value, time: $('#ttime').value, name: nm.value.trim(), phone: ph.value.trim(), co: $('#tco').value.trim(), email: $('#temail').value.trim(), status: 'new', at: Date.now(), log: [{ at: Date.now(), x: 'Request sent from the website' }] });
     P.save(s);
     this.reset(); est();
-    $('#trayMsg').textContent = 'Request sent. The counter calls you to confirm within business hours.';
+    $('#trayMsg').textContent = 'Request sent. The counter confirms by text or email, usually within a few hours.';
   });
 
   /* open now line, in Lincoln time */

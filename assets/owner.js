@@ -26,7 +26,7 @@
   /* ---------- sample data, clearly marked, the first time the panel opens ---------- */
   function seed() {
     var s = P.load();
-    if (s.seed4) return;
+    if (s.seed5) return;
     var now = Date.now(), M = 60000;
     s.orders = s.orders.filter(function (o) { return !o.sample; });
     s.orders.push(
@@ -53,6 +53,25 @@
       { sample: true, heads: 18, trays: 3, est: 3 * P.TRAY_PRICE, date: ymd(plusDays(4)), time: '12:00 PM', name: 'Sam Ortiz', co: 'Hudl team lunch', phone: '402-555-0171', status: 'new', at: now - 5 * 60 * M },
       { sample: true, heads: 24, trays: 4, est: 4 * P.TRAY_PRICE, date: ymd(plusDays(1)), time: '11:00 AM', name: 'Priya Shah', co: 'Lincoln Public Schools office', phone: '402-555-0172', status: 'confirmed', at: now - 50 * 60 * M }
     );
+    (function () {
+      var H = 36e5, D = 864e5, list = [
+        ['Marcus Bell', 'State Farm, Lincoln', '402-555-0181', 'marcus.bell@example.com', 30, 5, '11:45 AM', -3, 'confirmed', 'text', 5 * 5 * 15.1],
+        ['Dana Kowalski', 'Nebraska Medicine', '402-555-0182', 'dkowalski@example.com', 60, 10, '12:00 PM', -6, 'confirmed', 'email', 10 * 5 * 15.1],
+        ['Josh Pham', 'UNL Engineering open house', '402-555-0183', '', 90, 15, '11:30 AM', -9, 'confirmed', 'text', 15 * 5 * 15.1],
+        ['Linda Reyes', 'Cornhusker Bank', '402-555-0184', 'linda.r@example.com', 12, 2, '12:15 PM', -12, 'declined', 'email', 0],
+        ['Tom Anders', 'Hudl, Haymarket', '402-555-0185', 'tanders@example.com', 36, 6, '11:30 AM', -16, 'confirmed', 'text', 6 * 5 * 15.1],
+        ['Aisha Grant', 'Lincoln Public Schools', '402-555-0186', '', 48, 8, '11:00 AM', -21, 'confirmed', 'text', 8 * 5 * 15.1],
+        ['Rob Hale', 'Kiewit, Omaha', '402-555-0187', 'rhale@example.com', 24, 4, '12:00 PM', -27, 'declined', 'text', 0],
+        ['Mei Tan', 'Bryan Health', '402-555-0188', 'mei.tan@example.com', 42, 7, '11:30 AM', -34, 'confirmed', 'email', 7 * 5 * 15.1]
+      ];
+      list.forEach(function (r) {
+        var ask = now + r[7] * D - 3 * D, ok = r[8] === 'confirmed', ans = ask + (2 + (r[4] % 5)) * H;
+        var tr = { sample: true, heads: r[4], trays: r[5], est: r[5] * P.TRAY_PRICE, date: ymd(plusDays(r[7])), time: r[6], name: r[0], co: r[1], phone: r[2], email: r[3], status: r[8], at: ask,
+          log: [{ at: ask, x: 'Request sent from the website' }, { at: ans, x: (ok ? 'Confirmed' : 'Declined') + ', ' + (r[9] === 'text' ? 'text opened' : 'email sent') }] };
+        if (ok) { tr.final = Math.round(r[5] * P.TRAY_PRICE * 100) / 100; tr.deliveryNo = r[7] % 2 ? 0 : 1000 + Math.abs(r[7]); }
+        s.trays.push(tr);
+      });
+    })();
     s.seq = Math.max(s.seq || 0, 143);
     // sample history for the last 13 days, so the week view has something to show
     var seedN = 7, rnd = function () { seedN = (seedN * 9301 + 49297) % 233280; return seedN / 233280; };
@@ -70,7 +89,7 @@
     }
     hist.sort(function (a, b) { return a.at - b.at; }).forEach(function (o, i) { o.no = 1001 + i; });
     s.orders = s.orders.concat(hist);
-    s.seeded = true; s.seed2 = true; s.seed3 = true; s.seed4 = true;
+    s.seeded = true; s.seed2 = true; s.seed3 = true; s.seed5 = true;
     P.save(s);
   }
 
@@ -78,7 +97,7 @@
   var META = {
     orders: ['Online orders', 'Pickup and delivery orders from your website, from arrival to handoff.'],
     delivery: ['Delivery', 'Delivery orders from your website, priced and dispatched through Uber Direct.'],
-    trays: ['Office trays', 'Catering tray requests. Confirm each one by phone; confirmed trays show on their day.'],
+    trays: ['Catering', 'Tray requests from your website and the phone. Confirm each one by text or email, and track every request here.'],
     menu: ['Menu', 'Edit prices and mark items sold out. Changes appear on your website immediately.'],
     stock: ['Stock', 'Current counts. Items that reach zero are marked sold out on your website.'],
     hours: ['Hours & info', 'What customers see on the website and on Google.'],
@@ -325,6 +344,7 @@
   var DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   function trayDate(t) { var p = String(t.date).split('-'); return new Date(+p[0], +p[1] - 1, +p[2], 12); }
   function renderTrays(s) {
+    if (window.PBMCAT) return window.PBMCAT.render(s);
     var need = s.trays.map(function (t, i) { return [t, i]; }).filter(function (x) { return x[0].status === 'new'; });
     $('#trayNeedN').textContent = need.length;
     $('#trayNeed').innerHTML = need.length ? need.map(function (x) {
