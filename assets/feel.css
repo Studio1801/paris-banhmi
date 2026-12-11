@@ -1,0 +1,126 @@
+/* Interaction layer: every press, tab and page change gets the same calm, springy feel.
+   Loaded last on every page. Motion is skipped for people who ask for less. */
+:root{--spring:cubic-bezier(.3,1.5,.5,1);--glide:cubic-bezier(.22,1,.36,1)}
+html{-webkit-tap-highlight-color:transparent;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+::selection{background:#4A2219;color:#FFF4E6}
+
+/* page arrive and leave */
+@media (prefers-reduced-motion:no-preference){
+  body{animation:pgIn .5s var(--glide) both}
+  html.leaving body{opacity:0;transform:translateY(-6px);transition:opacity .28s ease,transform .32s var(--glide)}
+}
+@keyframes pgIn{from{opacity:0}to{opacity:1}}
+
+/* buttons and links: lift on hover, press on tap */
+a,button,[role=button],summary,label:has(input[type=checkbox]),select{touch-action:manipulation}
+button,[role=button],.vbtn,.pill,.go-order,.cgo,.dn-btn,.eg-fab,.cw-btn,.cats a,.cq button,.cm,.qty button,.howget button,.b{transition-property:transform,background-color,color,box-shadow,opacity;transition-duration:.35s,.22s,.22s,.25s,.25s;transition-timing-function:var(--spring),ease,ease,ease,ease}
+.vbtn:active,.pill:active,.go-order:active,.cats a:active,.b:active,.cq button:active,.cm:active,.qty button:active,.howget button:active,.dn-btn:active,.cgo:active,.tb-go:active,.cw-form button:active,.eg-su button:active,.side [data-tab]:active,.seg button:active,.chips button:active{transform:scale(.95)!important;transition-duration:.08s!important}
+#ticketWrap .ticket-bar:active .tb-go{transform:scale(.95)}
+.mr:active{transform:scale(.985);transition:transform .08s}
+button:disabled{cursor:not-allowed}
+
+/* one focus ring everywhere, only for keyboards */
+:focus{outline:none}
+:focus-visible{outline:2.5px solid #E3281C;outline-offset:3px}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:none}
+
+/* fields respond as you type */
+input,select,textarea{transition:box-shadow .2s ease,background-color .2s ease,border-color .2s ease}
+input::placeholder,textarea::placeholder{transition:opacity .2s}
+input:focus::placeholder,textarea:focus::placeholder{opacity:.45}
+
+/* menu tabs glide, the active one pops */
+.cats a{transition:background-color .25s,color .25s,transform .35s var(--spring)}
+.cats a[aria-current],.cats a.on{animation:tabPop .45s var(--spring)}
+@keyframes tabPop{0%{transform:scale(.9)}100%{transform:none}}
+.cats{scroll-behavior:smooth;scrollbar-width:none}.cats::-webkit-scrollbar{display:none}
+
+/* adding to the order: the row flashes, the box ticks */
+.mr.in-cart .qb{animation:tick .45s var(--spring)}
+@keyframes tick{0%{transform:scale(.7)}60%{transform:scale(1.12)}100%{transform:none}}
+.lines li{transition:opacity .25s,transform .35s var(--glide)}
+
+/* drawer and sheets ease, scrims fade */
+#ticketWrap .ticket{transition:transform .6s var(--glide)!important}
+.ticket-scrim{transition:opacity .4s ease!important}
+.done{animation:fadeUp .5s var(--glide) both}
+
+/* dashboard: panels and views fade up on change */
+.owner .panel:not([hidden]),.panel:not([hidden]){animation:fadeUp .42s var(--glide) both}
+.owner [id$=View]:not([hidden]){animation:fadeUp .35s var(--glide) both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* toasts and status lines slide in */
+[role=status]:not(:empty){animation:fadeUp .35s var(--glide) both}
+
+@media (hover:hover){
+  .vbtn:hover,.dn-btn:hover,.cgo:hover{transform:translateY(-2px)}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+
+/* sticky mini header */
+.fx-mini{position:fixed;left:var(--g,14px);right:var(--g,14px);top:8px;z-index:50;display:flex;align-items:center;gap:20px;height:60px;padding:0 10px 0 16px;border-radius:999px;background:rgba(40,20,26,.92);-webkit-backdrop-filter:blur(10px) saturate(1.2);backdrop-filter:blur(10px) saturate(1.2);box-shadow:0 14px 34px rgba(40,20,26,.28);transform:translateY(calc(-100% - 16px));transition:transform .55s var(--glide);color:#FFF4E6}
+.fx-mini.on{transform:none}
+.fx-mini .mk{display:flex;align-items:center;gap:10px;margin-right:auto;color:#FFF4E6;font:900 21px/1 'Fraunces',Georgia,serif;font-variation-settings:'SOFT' 100,'WONK' 1;letter-spacing:-.025em;white-space:nowrap}
+.fx-mini .mk img{width:30px;height:30px;border-radius:50%}
+.fx-mini nav{display:flex;gap:2px}
+.fx-mini nav a{padding:9px 14px;border-radius:999px;color:#FFF4E6;font:400 13.5px/1 'Paytone One',sans-serif;opacity:.85;transition:background-color .25s,color .25s,opacity .25s}
+.fx-mini nav a:hover{opacity:1;background:rgba(255,244,230,.12)}
+.fx-mini nav a[aria-current]{background:#FFF4E6;color:#28141A;opacity:1}
+.fx-mini .go-order{padding:12px 18px;font-size:14px;box-shadow:none}
+.show-bar nav a[aria-current]{transition:background-color .3s,color .3s}
+@media (max-width:760px){.fx-mini{height:54px;left:8px;right:8px;top:6px}.fx-mini nav{display:none}.fx-mini .mk{font-size:18px}}
+html:has(#ticketWrap.open) .fx-mini{transform:translateY(calc(-100% - 16px))}
+
+/* toasts */
+.fx-toasts{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));z-index:90;display:grid;gap:8px;justify-items:center;transform:translateX(-50%);pointer-events:none;width:min(420px,calc(100vw - 28px))}
+.fx-toast{display:flex;align-items:center;gap:14px;max-width:100%;padding:12px 12px 12px 18px;border-radius:999px;background:#28141A;color:#FFF4E6;font:500 14.5px/1.3 'Be Vietnam Pro',sans-serif;box-shadow:0 16px 40px rgba(40,20,26,.35);opacity:0;transform:translateY(14px) scale(.96);transition:opacity .3s,transform .45s var(--spring);pointer-events:auto}
+.fx-toast.on{opacity:1;transform:none}
+.fx-toast span{flex:1;min-width:0}
+.fx-toast button{flex:none;height:34px;padding:0 14px;border:0;border-radius:999px;background:#FFF4E6;color:#28141A;font:600 13.5px/1 'Be Vietnam Pro',sans-serif;cursor:pointer}
+.fx-toast:not(:has(button)){padding-right:18px}
+
+/* images fade in */
+img.fx-ld{opacity:0;transition:opacity .5s ease}
+img.fx-ld.fx-ok{opacity:1}
+
+/* forms: shake, busy, success */
+.fx-shake{animation:fxshake .42s cubic-bezier(.36,.07,.19,.97)}
+@keyframes fxshake{10%,90%{transform:translateX(-1px)}20%,80%{transform:translateX(3px)}30%,50%,70%{transform:translateX(-5px)}40%,60%{transform:translateX(5px)}}
+.fx-busy{position:relative;color:transparent!important;pointer-events:none}
+.fx-busy>*{visibility:hidden}
+.fx-busy::after{content:'';position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;border:2.5px solid rgba(255,244,230,.35);border-top-color:#FFF4E6;animation:spin .7s linear infinite}
+.cform{position:relative}
+.cform.sent>*:not(.c-ok){visibility:hidden}
+.c-ok{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:clamp(22px,2.6vw,40px);color:#4A2219;animation:fadeUp .5s var(--glide) both}
+.c-ok h3{margin:0 0 8px;font:600 28px/1.1 'Be Vietnam Pro',sans-serif;letter-spacing:-.02em}
+.c-ok p{margin:0 0 12px;font:400 16px/1.5 'Be Vietnam Pro',sans-serif}
+.c-ok .c-ok-n{opacity:.7;font-size:14.5px;margin-bottom:22px}
+.c-ok .vbtn{align-self:flex-start;border:0;cursor:pointer}
+.c-ok .dn-ck{width:60px;height:60px;margin-bottom:16px}
+
+/* back to top */
+.totop{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;background:rgba(255,244,230,.1);opacity:1!important;color:#FFF4E6}
+.totop:hover{background:#FFF4E6;color:#3B1A14!important}
+.totop i{font-style:normal;transition:transform .3s var(--spring)}
+.totop:hover i{transform:translateY(-3px)}
+
+/* search: no match fades in */
+.nomatch:not([hidden]){animation:fadeUp .35s var(--glide) both}
+.mr:not([hidden]){animation:none}
+.fx-mini a,.fx-mini .mk{text-decoration:none;border:0}
+html:has(#ticketWrap.open) .fx-toasts{bottom:auto;top:calc(14px + env(safe-area-inset-top))}
+.c-ok{justify-content:flex-start;padding-top:clamp(40px,6vw,70px)}
+
+/* dashboard: wordmark matches the site, the active tab is always in view */
+.otop .mk span{font:900 22px/1 'Fraunces',Georgia,serif!important;font-variation-settings:'SOFT' 100,'WONK' 1;text-transform:none!important;letter-spacing:-.025em!important}
+.side button{transition:background-color .22s ease,opacity .22s ease,transform .3s var(--spring)}
+.side button:active{transform:scale(.97)}
+/* big numbers never spill into the next card */
+.stat,.stats>div{min-width:0}
+.stat .v,.stats .n,.stats dd{white-space:nowrap}
+@media (max-width:760px){.stat .v,.stats .n,.stats dd{font-size:min(7.2vw,32px)!important}}
+@media (min-width:761px){.stat .v{font-size:min(2.6vw,38px)}}

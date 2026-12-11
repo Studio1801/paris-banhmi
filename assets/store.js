@@ -95,7 +95,7 @@
     if (it.custom) return 999;
     return Math.max(0, s.stock[it.stock] || 0);
   }
-  function money(n) { return '$' + n.toFixed(2); }
+  function money(n) { var neg = n < 0, t = Math.abs(n).toFixed(2).split('.'); return (neg ? '-$' : '$') + t[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '.' + t[1]; }
 
   // Lincoln, NE is on US Central time.
   var TZ = 'America/Chicago';

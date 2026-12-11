@@ -8,7 +8,7 @@
 
   function $(q) { return document.querySelector(q); }
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function money(n) { return '$' + (Math.round(n * 100) / 100).toFixed(2); }
+  function money(n) { return window.PBM.money(Math.round(n * 100) / 100); }
   function digits(v) { return String(v || '').replace(/\D/g, ''); }
   function first(n) { return String(n || '').trim().split(' ')[0] || 'there'; }
   function key(t) { return String(t.at); }
