@@ -170,7 +170,7 @@
       '<div class="tk-top"><span class="tk-no">#' + o.no + '</span>' + chip + '</div>' +
       '<p class="tk-meta">' + (o.type === 'delivery' ? '<span class="chip red-s">Delivery</span> to <b>' + esc(o.address ? o.address.street : '') + '</b>' : 'Pickup <b>' + esc(o.slot) + '</b>') + '  ·  placed ' + ago(o.at) + (o.sample ? '  ·  sample' : '') + '</p>' + bar +
       '<div class="tk-who">' + esc(o.name) + '</div>' +
-      '<ul class="tk-items">' + o.items.map(function (l) { return '<li><b>' + l.qty + '×</b>' + esc(l.name) + '</li>'; }).join('') + '</ul>' +
+      '<ul class="tk-items">' + o.items.map(function (l) { return '<li><b>' + l.qty + '×</b>' + esc(l.name) + (l.note ? '<em class="tk-note">' + esc(l.note) + '</em>' : '') + '</li>'; }).join('') + '</ul>' + (o.note ? '<p class="tk-onote"><b>Note</b>' + esc(o.note) + '</p>' : '') +
       '<div class="tk-acts">' + (tel ? '<a class="mini" href="tel:' + tel + '">' + ICON.call + 'Call</a><a class="mini" href="sms:' + tel + '">' + ICON.text + 'Text</a>' : '') +
         '<button class="mini" type="button" data-print="' + o.no + '">' + ICON.print + 'Print</button>' +
         (o.type === 'delivery' ? '<button class="mini" type="button" data-deliver="' + o.no + '">' + ICON.car + 'Track delivery</button>' : '') +
@@ -217,7 +217,7 @@
     var w = window.open('', '_blank', 'width=360,height=560'); if (!w) { toast('Allow pop-ups to print tickets'); return; }
     w.document.write('<title>Ticket #' + o.no + '</title><body style="font:14px/1.5 monospace;padding:18px;max-width:300px"><b style="font-size:22px">PARIS BÁNH MÌ</b><br>Lincoln, NE<hr>' +
       '<b style="font-size:28px">#' + o.no + '</b><br>' + esc(o.name) + '<br>' + esc(o.phone) + '<br>Pickup ' + esc(o.slot) + '<hr>' +
-      o.items.map(function (l) { return l.qty + ' x ' + esc(l.name) + '<span style="float:right">' + money(l.price * l.qty) + '</span>'; }).join('<br>') +
+      o.items.map(function (l) { return l.qty + ' x ' + esc(l.name) + '<span style="float:right">' + money(l.price * l.qty) + '</span>' + (l.note ? '<br><i>  ' + esc(l.note) + '</i>' : ''); }).join('<br>') + (o.note ? '<br><br><b>Note:</b> ' + esc(o.note) : '') +
       '<hr><b>Total<span style="float:right">' + money(o.total) + '</span></b><br>Pay at pickup</body>');
     w.document.close(); w.focus(); w.print();
   }

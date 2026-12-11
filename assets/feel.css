@@ -334,3 +334,15 @@ a.vbtn,a.vbtn:hover,.tact a,.dn-a,.vpin,.totop,.go-order,.mini a{text-decoration
 .pv-h .pv-live::before{width:7px!important;height:7px!important}
 .ws-side{display:block!important;padding:0!important}.ws-side>*{margin-top:0!important}
 .ws-pv{top:auto!important}
+/* order notes */
+.ln-note{width:100%;margin-top:4px;height:36px;padding:0 12px;border:0;border-radius:10px;background:#fff;box-shadow:inset 0 0 0 1.5px rgba(74,34,25,.18);font:400 13.5px/1 'Be Vietnam Pro',sans-serif;color:#4A2219;outline:none}
+.ln-note:focus{box-shadow:inset 0 0 0 2px #4A2219}
+.ln-note::placeholder{color:rgba(74,34,25,.45)}
+.ln-b{width:100%}
+#cnote{width:100%;min-height:64px;padding:12px 16px;border:0;border-radius:14px;background:#fff;box-shadow:inset 0 0 0 1.5px rgba(74,34,25,.22);font:500 15px/1.4 'Be Vietnam Pro',sans-serif;color:#4A2219;resize:vertical;outline:none}
+#cnote:focus{box-shadow:inset 0 0 0 2px #4A2219}
+.tk-note{display:block;margin:2px 0 0 26px;font-style:normal;font-size:13px;color:#B9431E;font-weight:600}
+.tk-note::before{content:'↳ '}
+.tk-onote{margin:8px 0 0;padding:8px 12px;border-radius:8px;background:#FFF1D6;font-size:13.5px;line-height:1.4}
+.tk-onote b{display:block;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:#B9431E;margin-bottom:2px}
+.ln-note{width:100%!important;display:block}
