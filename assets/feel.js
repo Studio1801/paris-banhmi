@@ -215,36 +215,21 @@
 
     function lay() {
       var W = stage.clientWidth; if (!W) return;
-      var wide = innerWidth > 1180, top = stage.getBoundingClientRect().top - (box.getBoundingClientRect().top) ;
-      var Hmax = wide ? innerHeight - 84 - 16 - top : 9999;
-      var pad = 28, w = W - pad * 2, mode = stage.className.match(/mode-(\w+)/)[1];
-      var H;
+      var wide = innerWidth > 1180, mode = stage.className.match(/mode-(\w+)/)[1], pad = 18, w = W - pad * 2;
+      var hh = 0;
+      // pinned beside the form: the stage is exactly the height of the screen below the top bar
+      var Hs = wide ? Math.max(460, innerHeight - 76 - 12) : 0, H;
       if (mode === 'phone') {
-        var pw = Math.min(w, Math.max(260, Math.min(390, Math.floor(w * .62))));
-        H = size(phone, pw) + pad * 2;
-        pdev.style.cssText = 'left:' + Math.round((W - pw) / 2) + 'px;top:' + pad + 'px';
-      } else if (mode === 'desk') {
-        var dw = Math.min(w, Math.floor((Math.min(Hmax, 760) - pad * 2 - CH) * DW / DH));
-        H = size(desk, dw) + pad * 2;
-        ddev.style.cssText = 'left:' + Math.round((W - dw) / 2) + 'px;top:' + pad + 'px';
+        var pw = wide ? Math.floor((Hs - 28) * PW / (PH + SB)) : Math.min(390, w);
+        pw = Math.min(pw, w, 430);
+        var ph = size(phone, pw); H = wide ? Hs : ph + pad * 2;
+        pdev.style.cssText = 'left:' + Math.round((W - pw) / 2) + 'px;top:' + Math.round((H - ph) / 2) + 'px';
       } else {
-        // laptop behind on the left, phone in front on the right
-        var avail = Math.min(Hmax, 900) - pad * 2;
-        var dw2 = Math.floor(w * .9), dh2 = Math.round(dw2 * DH / DW + CH);
-        var ph2 = Math.min(avail, Math.round(dh2 * 1.32)), pw2 = Math.floor(ph2 * PW / (PH + SB));
-        if (pw2 > w * .38) { pw2 = Math.floor(w * .38); ph2 = Math.round(pw2 * (PH + SB) / PW); }
-        if (dh2 + ph2 * .32 > avail) { var k = avail / (dh2 + ph2 * .32); dw2 = Math.floor(dw2 * k); dh2 = Math.round(dw2 * DH / DW + CH); pw2 = Math.floor(pw2 * k); ph2 = Math.round(pw2 * (PH + SB) / PW); }
-        size(desk, dw2); var realPh = size(phone, pw2);
-        var dTop = pad, pTop = Math.max(pad, dTop + dh2 - realPh * .68);
-        H = Math.max(dTop + dh2, pTop + realPh) + pad;
-        var lw = dw2 + pw2 * .4, x0 = Math.max(16, Math.round((W - lw) / 2)); if (x0 + dw2 - pw2 * .6 + pw2 > W - 22) x0 = W - 22 - (dw2 + pw2 * .4);
-        ddev.style.cssText = 'left:' + x0 + 'px;top:' + dTop + 'px';
-        pdev.style.cssText = 'left:' + Math.round(x0 + dw2 - pw2 * .6) + 'px;top:' + Math.round(pTop) + 'px';
+        var dw = w; if (wide) dw = Math.min(w, Math.floor((Hs - pad * 2 - CH) * DW / DH));
+        var dh = size(desk, dw); H = wide ? Math.min(Hs, dh + pad * 2 + 40) : dh + pad * 2;
+        ddev.style.cssText = 'left:' + Math.round((W - dw) / 2) + 'px;top:' + Math.round((H - dh) / 2) + 'px';
       }
       stage.style.height = Math.round(H) + 'px';
-      // if the device is taller than the screen, let it scroll with the page instead of pinning it
-      var pin = box.closest('.ws-side') || box;
-      pin.classList.toggle('pv-free', wide && (H + 140 > innerHeight));
     }
     new ResizeObserver(lay).observe(stage); addEventListener('resize', lay);
     setTimeout(lay, 50);
