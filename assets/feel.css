@@ -203,3 +203,4 @@ a.vbtn,a.vbtn:hover,.tact a,.dn-a,.vpin,.totop,.go-order,.mini a{text-decoration
 @keyframes pvhit{0%,100%{box-shadow:0 0 0 0 rgba(239,65,36,0)}20%,60%{box-shadow:0 0 0 4px rgba(239,65,36,.7);border-radius:8px}}
 @media (max-width:900px){.ws-side{position:static}.ws-pv{order:-1}}
 @media (max-width:560px){.ws-pv .pv-frame{width:100%;max-width:300px;height:540px}}
+.ws-pv .seg{display:inline-flex;flex:none}.ws-pv .seg button{white-space:nowrap}
