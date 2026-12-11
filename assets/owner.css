@@ -1493,3 +1493,29 @@ body.dragging,body.dragging *{cursor:grabbing!important}
 @media (max-width:1100px){.ped{grid-template-columns:1fr}.ped-p{position:static;order:-1}}
 label.tg{display:inline-flex!important;flex-direction:row!important;align-items:center;gap:9px}
 .ppitem label.tg{justify-content:flex-start}
+
+/* catering, compact */
+#p-trays .stats.band .stat{padding-top:14px;padding-bottom:14px}
+#p-trays .stats.band .v{font-size:28px}
+#p-trays .sec-h{margin:20px 0 10px}
+#p-trays .needs{grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:10px}
+.ncard{gap:8px;padding:12px 14px;border-radius:12px}
+.nc-top{gap:10px;align-items:center}
+.cdate{width:42px;padding:5px 0 6px;border-radius:8px}.cdate b{font-size:17px;margin-top:2px}.cdate small{font-size:10.5px}
+.nc-main h4{margin:2px 0 0;font-size:15.5px}.nc-who{font-size:13px}
+.nc-price b{font-size:16px}
+.nc-facts{display:flex;gap:0;background:none;border:0;border-radius:0}
+.nc-facts div{padding:0 14px 0 0;border:0;display:flex;gap:6px;align-items:baseline}
+.nc-facts dt{font-size:12.5px}.nc-facts dd{margin:0;font-size:13.5px}
+.nc-contact{gap:12px;font-size:13px}
+.nc-acts{gap:8px}.nc-acts .b{padding-top:9px;padding-bottom:9px}
+.ncard.open .rsheet{padding:12px 14px;gap:8px}
+.rs-f textarea{min-height:0}
+.cwk{border-radius:12px}.cd{min-height:84px;padding:8px 10px;gap:3px}
+.cd-h b{font-size:15px}.cd-n{font-size:13px;margin-top:0}.cd-i{font-size:12px;-webkit-line-clamp:1}.cd-e{font-size:12px}
+.hbar{margin-bottom:10px}.htabs button{padding:6px 0 9px;font-size:14px}.hfind{margin-bottom:5px}
+.hgrp{margin-bottom:14px}.hgrp header{margin-bottom:6px}.hgrp h4{font-size:15px}
+.hsum{padding:7px 14px 7px 10px;gap:12px;grid-template-columns:34px minmax(0,1fr) 96px 100px 18px}
+.cdate.sm{width:34px;padding:3px 0 4px}.cdate.sm b{font-size:14px}.cdate.sm small{font-size:9.5px}
+.hn b{font-size:14px}.hn small{font-size:12.5px;margin-top:0}
+.rx{padding:0 14px 12px 58px}.rx dl div{padding:3px 0;font-size:13.5px}.rx-a{margin-top:8px;padding-top:10px}
