@@ -11,7 +11,7 @@
 <meta property="og:image" content="https://images.squarespace-cdn.com/content/v1/6aadbc1f047f6c06495e6b21/97d5b9b3-c791-48b4-ba5d-2bca6cd94b03/ParisBanhMiRestaurant_image.jpg?format=1500w">
 <link rel="icon" href="https://images.squarespace-cdn.com/content/v1/6aadbc1f047f6c06495e6b21/494f2d9a-bf83-4a7b-ba03-4f45711fdffc/44250_Logo.png?format=100w">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Be+Vietnam+Pro:wght@300;400;500;600&family=Azeret+Mono:wght@400&family=Shrikhand&family=Paytone+One&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Be+Vietnam+Pro:wght@300;400;500;600&family=Azeret+Mono:wght@400&family=Shrikhand&family=Paytone+One&family=Fraunces:opsz,wght,SOFT,WONK@9..144,800..900,0..100,0..1&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/site.css">
 <link rel="stylesheet" href="assets/show.css">
 <link rel="stylesheet" href="assets/home.css">
@@ -26,7 +26,7 @@
 </div>
 
 <main id="top">
-  <!-- SHOWCASE: pinned while you scroll; each screen of scrolling moves one panel across -->
+  <!-- SHOWCASE: one screen tall; swipe, drag or use the arrows to move sideways, scroll to go past -->
   <div class="show-pin" id="showPin">
   <section class="show is-intro" aria-label="Paris Bánh Mì, signature dishes">
     <header class="show-bar">
@@ -37,10 +37,11 @@
       <nav aria-label="Main"><a href="#top" aria-current="page">Home</a><a href="#menu">Menu</a><a href="#trays">Office trays</a><a href="#visit">Visit</a></nav>
       <a class="go-order" href="#menu">Order pickup</a>
     </header>
-    <div class="stage" id="stage" tabindex="0" aria-roledescription="carousel" aria-label="Paris Bánh Mì and its signature dishes. Scroll, or use the left and right arrow keys, to browse.">
+    <div class="stage" id="stage" tabindex="0" aria-roledescription="carousel" aria-label="Paris Bánh Mì and its signature dishes. Swipe, or use the left and right arrow keys, to browse.">
       <button class="x" id="showX" type="button" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button>
       <div class="dots" id="dots" aria-label="Signature dishes"></div>
-      <div class="cur" id="cur" aria-hidden="true"><span></span></div>
+      <a class="skip-down" href="#menu"><span>Skip to the menu</span><i aria-hidden="true">↓</i></a>
+      <div class="arrows"><button type="button" data-prev aria-label="Previous dish">←</button><button type="button" data-next aria-label="Next dish">→</button></div>
     </div>
     <p class="sr" id="showLive" aria-live="polite" style="position:absolute;left:-9999px"></p>
   </section>
