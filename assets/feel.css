@@ -1,0 +1,62 @@
+/* Interaction layer: every press, tab and page change gets the same calm, springy feel.
+   Loaded last on every page. Motion is skipped for people who ask for less. */
+:root{--spring:cubic-bezier(.3,1.5,.5,1);--glide:cubic-bezier(.22,1,.36,1)}
+html{-webkit-tap-highlight-color:transparent;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+::selection{background:#4A2219;color:#FFF4E6}
+
+/* page arrive and leave */
+@media (prefers-reduced-motion:no-preference){
+  body{animation:pgIn .5s var(--glide) both}
+  html.leaving body{opacity:0;transform:translateY(-6px);transition:opacity .28s ease,transform .32s var(--glide)}
+}
+@keyframes pgIn{from{opacity:0}to{opacity:1}}
+
+/* buttons and links: lift on hover, press on tap */
+a,button,[role=button],summary,label:has(input[type=checkbox]),select{touch-action:manipulation}
+button,[role=button],.vbtn,.pill,.go-order,.cgo,.dn-btn,.eg-fab,.cw-btn,.cats a,.cq button,.cm,.qty button,.howget button,.b{transition-property:transform,background-color,color,box-shadow,opacity;transition-duration:.35s,.22s,.22s,.25s,.25s;transition-timing-function:var(--spring),ease,ease,ease,ease}
+.vbtn:active,.pill:active,.go-order:active,.cats a:active,.b:active,.cq button:active,.cm:active,.qty button:active,.howget button:active,.dn-btn:active,.cgo:active,.tb-go:active,.cw-form button:active,.eg-su button:active,.side [data-tab]:active,.seg button:active,.chips button:active{transform:scale(.95)!important;transition-duration:.08s!important}
+#ticketWrap .ticket-bar:active .tb-go{transform:scale(.95)}
+.mr:active{transform:scale(.985);transition:transform .08s}
+button:disabled{cursor:not-allowed}
+
+/* one focus ring everywhere, only for keyboards */
+:focus{outline:none}
+:focus-visible{outline:2.5px solid #E3281C;outline-offset:3px}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:none}
+
+/* fields respond as you type */
+input,select,textarea{transition:box-shadow .2s ease,background-color .2s ease,border-color .2s ease}
+input::placeholder,textarea::placeholder{transition:opacity .2s}
+input:focus::placeholder,textarea:focus::placeholder{opacity:.45}
+
+/* menu tabs glide, the active one pops */
+.cats a{transition:background-color .25s,color .25s,transform .35s var(--spring)}
+.cats a[aria-current],.cats a.on{animation:tabPop .45s var(--spring)}
+@keyframes tabPop{0%{transform:scale(.9)}100%{transform:none}}
+.cats{scroll-behavior:smooth;scrollbar-width:none}.cats::-webkit-scrollbar{display:none}
+
+/* adding to the order: the row flashes, the box ticks */
+.mr.in-cart .qb{animation:tick .45s var(--spring)}
+@keyframes tick{0%{transform:scale(.7)}60%{transform:scale(1.12)}100%{transform:none}}
+.lines li{transition:opacity .25s,transform .35s var(--glide)}
+
+/* drawer and sheets ease, scrims fade */
+#ticketWrap .ticket{transition:transform .6s var(--glide)!important}
+.ticket-scrim{transition:opacity .4s ease!important}
+.done{animation:fadeUp .5s var(--glide) both}
+
+/* dashboard: panels and views fade up on change */
+.owner .panel:not([hidden]),.panel:not([hidden]){animation:fadeUp .42s var(--glide) both}
+.owner [id$=View]:not([hidden]){animation:fadeUp .35s var(--glide) both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* toasts and status lines slide in */
+[role=status]:not(:empty){animation:fadeUp .35s var(--glide) both}
+
+@media (hover:hover){
+  .vbtn:hover,.dn-btn:hover,.cgo:hover{transform:translateY(-2px)}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
