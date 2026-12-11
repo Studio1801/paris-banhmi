@@ -107,6 +107,7 @@
     hq: ['Head office', 'Head office switches between stores and sees what each one is doing right now.']
   };
   if (window.PBMMORE) { Object.assign(META, window.PBMMORE.META); }
+  if (window.PBMENG) { Object.assign(META, window.PBMENG.META); }
   var tab = 'orders';
   function setTab(t, quiet) {
     if (!META[t]) t = 'orders';
@@ -514,6 +515,7 @@
     renderOrders(s); renderWeek(s); renderTrays(s); renderMenu(s); var lowN = renderStock(s);
     renderHours(); renderCustomers(s); renderReports(s); renderHQ(s);
     if (window.PBMMORE) window.PBMMORE.render(s, tab);
+    if (window.PBMENG) window.PBMENG.render(s, tab);
     $('#nOrders').textContent = s.orders.filter(function (o) { return o.status === 'new'; }).length || '';
     $('#nTrays').textContent = s.trays.filter(function (t) { return t.status === 'new'; }).length || '';
     $('#nStock').textContent = lowN || '';
