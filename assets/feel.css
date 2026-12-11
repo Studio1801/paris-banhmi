@@ -332,3 +332,5 @@ a.vbtn,a.vbtn:hover,.tact a,.dn-a,.vpin,.totop,.go-order,.mini a{text-decoration
 .pv-h .pv-live{font-size:0!important;display:inline-flex!important;align-items:center;gap:6px;margin:0!important;padding:4px 10px 4px 8px;border-radius:999px;background:#E3F1E8}
 .pv-h .pv-live::after{content:'Live';font-size:12.5px;font-weight:600;color:#2E7D4F}
 .pv-h .pv-live::before{width:7px!important;height:7px!important}
+.ws-side{display:block!important;padding:0!important}.ws-side>*{margin-top:0!important}
+.ws-pv{top:auto!important}
