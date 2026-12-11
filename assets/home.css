@@ -500,3 +500,28 @@ html.ticket-lock{overflow:hidden}
 }
 @media (prefers-reduced-motion:reduce){.dn-star svg{animation:none}}
 .tb-l{white-space:nowrap}
+
+/* order drawer: quieter palette, only the send button keeps the red */
+#ticketWrap .ticket{--co:#4A2219;--soft:rgba(74,34,25,.22)}
+.ticket-top{background:#4A2219;color:#FFF4E6}
+.ticket-h{text-shadow:.04em .05em 0 rgba(240,138,62,.55)}
+.ticket-sub{color:#E9C9A4}
+#ticketWrap .ticket-close{background:rgba(255,244,230,.14);color:#FFF4E6}
+#ticketWrap .ticket-close:hover{background:rgba(255,244,230,.26);color:#FFF4E6}
+.lines li{border-bottom-color:var(--soft)}
+.ln-n{color:var(--co)}
+.ln-n small{opacity:.6}
+.qty button,.qty button:first-child{background:none;color:var(--co);box-shadow:inset 0 0 0 1.5px var(--soft)}
+.qty button:hover{background:var(--co);color:#FFF4E6;box-shadow:none}
+.ln-i{background:#EFE0C8}
+.empty{border-color:var(--soft);color:var(--co);opacity:.8}
+.sum .sub-row{border-top-color:var(--soft);color:var(--co)}
+.ticket .f>span{color:var(--co);opacity:.7}
+.ticket .f input,.ticket .f select{box-shadow:inset 0 0 0 1.5px var(--soft)}
+.ticket .f input:focus,.ticket .f select:focus{box-shadow:inset 0 0 0 2px var(--co)}
+.ticket .f input:invalid.touched{box-shadow:inset 0 0 0 2px #E3281C,0 0 0 4px rgba(227,40,28,.15)}
+.dn-star svg{fill:var(--co)}
+.dn-h,.dn-a{color:var(--co)}
+.dn-a{border-bottom-color:#E9C9A4}
+.ticket .pill-order{background:#E3281C;box-shadow:4px 5px 0 var(--co)}
+.ticket .pill-order:hover{background:#E3281C}
