@@ -40,11 +40,30 @@
     }).join('');
     setDirty(false);
   }
+  var frame = root.querySelector('#wsPv'), loaded = false, lastSel = null;
+  function push(sel) { try { if (loaded && frame.contentWindow.PBM_PREVIEW) frame.contentWindow.PBM_PREVIEW(draft, sel || null); } catch (e) {} }
+  function loadFrame() { if (!frame.src) { frame.addEventListener('load', function () { loaded = true; push(); }); frame.src = 'index.html?preview=top'; } }
+  document.addEventListener('click', function (e) { if (e.target.closest('.side [data-tab="hours"]')) loadFrame(); });
+  if (!root.hidden) loadFrame();
+  new MutationObserver(function () { if (!root.hidden) loadFrame(); }).observe(root, { attributes: true, attributeFilter: ['hidden'] });
+  root.addEventListener('focusin', function (e) {
+    var k = e.target.getAttribute && e.target.getAttribute('data-k'); if (!k) return;
+    var f = C.FIELDS.filter(function (x) { return x.key === k; })[0]; if (!f) return;
+    var sel = f.sel || (k === 'announce' ? '#annBar' : k === 'facebook' ? '.vinfo .vbtn-line' : k === 'revLink' ? '.tact' : null);
+    if (k === 'phone') sel = '.vinfo a[href^="tel:"]';
+    if (/^hero|introSub/.test(k)) sel = null;
+    lastSel = sel; push(sel);
+  });
+  root.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-wpv]'); if (!b) return;
+    root.querySelectorAll('[data-wpv]').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+    root.querySelector('#wsFrame').classList.toggle('desk', b.getAttribute('data-wpv') === 'desk');
+  });
   function setDirty(d) { dirty = d; $('#wsSave').disabled = !d; $('#wsSt').textContent = d ? 'Unsaved changes' : ''; }
 
   root.addEventListener('input', function (e) {
     var k = e.target.getAttribute('data-k');
-    if (k) { var v = e.target.value; if (v.trim()) draft.text[k] = v; else delete draft.text[k]; setDirty(true); }
+    if (k) { var v = e.target.value; if (v.trim()) draft.text[k] = v; else delete draft.text[k]; setDirty(true); clearTimeout(root.__t); root.__t = setTimeout(function () { push(null); }, 120); }
   });
   root.addEventListener('change', function (e) {
     var t = e.target, row = t.closest('.ws-h');
@@ -55,14 +74,14 @@
       draft.hours[d] = closed ? [h[0], h[1], 1] : h;
       row.classList.toggle('off', closed); row.querySelectorAll('select').forEach(function (s) { s.disabled = closed; });
       row.querySelector('.ws-tg span').textContent = closed ? 'Closed' : 'Open';
-      setDirty(true);
+      setDirty(true); push('#hours');
     }
     var sh = t.getAttribute('data-show');
-    if (sh) { draft.show[sh] = t.checked; t.parentNode.querySelector('span').textContent = t.checked ? 'Showing' : 'Hidden'; setDirty(true); }
+    if (sh) { draft.show[sh] = t.checked; t.parentNode.querySelector('span').textContent = t.checked ? 'Showing' : 'Hidden'; setDirty(true); push(sh === 'chatBtn' ? null : '#' + sh); }
   });
   root.addEventListener('click', function (e) {
     var r = e.target.closest('[data-reset]');
-    if (r) { e.preventDefault(); var k = r.getAttribute('data-reset'), inp = root.querySelector('[data-k="' + k + '"]'); inp.value = ''; delete draft.text[k]; r.previousSibling && r.previousSibling.remove(); r.remove(); setDirty(true); }
+    if (r) { e.preventDefault(); var k = r.getAttribute('data-reset'), inp = root.querySelector('[data-k="' + k + '"]'); inp.value = ''; delete draft.text[k]; r.previousSibling && r.previousSibling.remove(); r.remove(); setDirty(true); push(null); }
   });
   $('#wsSave').addEventListener('click', function () {
     var s = P.load(); s.site = draft; P.save(s);
