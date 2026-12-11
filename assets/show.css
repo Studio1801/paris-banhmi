@@ -459,3 +459,32 @@ html.intro-a .intro-sub{transition:opacity .8s 1.1s;opacity:1}
 html.intro-b .intro>*{transition:opacity .35s;transform:none}
 .skip-down{white-space:nowrap}
 @media (max-width:380px){.skip-down{font-size:11px;padding-left:14px}}
+
+/* ===== opener v3: cocoa night, an orange sun-arch rises, three plates pop over it, the name lands ===== */
+.intro{background:#3B1A14!important;overflow:hidden;gap:0!important;align-content:center}
+.intro-mark{display:none}
+.in-sun{position:absolute;left:50%;bottom:-8vh;width:min(78vw,820px);aspect-ratio:1/1;margin-left:calc(min(78vw,820px) / -2);border-radius:50%;background:#B9431E;transform:translateY(60%) scale(.6);opacity:0}
+.in-plates{position:relative;display:flex;justify-content:center;align-items:flex-end;height:clamp(120px,17vw,230px);margin-bottom:clamp(10px,2vh,24px)}
+.ip{width:clamp(120px,17vw,230px);height:auto;margin:0 -1.6vw;filter:drop-shadow(0 18px 22px rgba(0,0,0,.35));opacity:0;transform:translateY(60px) rotate(-40deg) scale(.7)}
+.ip-l,.ip-r{width:clamp(92px,13vw,176px)}
+.ip-c{position:relative;z-index:1}
+.intro .intro-wm{position:relative;font:900 clamp(54px,10.5vw,168px)/.95 'Fraunces',Georgia,serif!important;font-variation-settings:'SOFT' 100,'WONK' 1;letter-spacing:-.04em;color:#FFF4E6!important;text-shadow:.03em .04em 0 #B9431E}
+.intro .intro-sub{position:relative;margin-top:clamp(14px,2vh,22px);font:500 clamp(14px,1.3vw,18px)/1.3 'Be Vietnam Pro',sans-serif!important;text-transform:none!important;letter-spacing:0!important;color:#F2C9A0!important;opacity:0}
+html.intro-a .in-sun{transition:transform 1.3s cubic-bezier(.22,1,.36,1),opacity .6s;transform:none;opacity:1}
+html.intro-a .ip{transition:opacity .35s,transform 1s cubic-bezier(.3,1.35,.5,1);opacity:1;transform:none}
+html.intro-a .ip-l{transition-delay:.45s;transform:rotate(-8deg)}
+html.intro-a .ip-c{transition-delay:.3s}
+html.intro-a .ip-r{transition-delay:.55s;transform:rotate(8deg)}
+html.intro-a .intro-wm .c{transition-delay:calc(.6s + var(--i) * 30ms)!important}
+html.intro-a .intro .intro-sub{transition:opacity .8s 1.1s;opacity:1}
+html.intro-b .intro{transition:transform .95s cubic-bezier(.76,0,.24,1),border-radius .95s!important}
+@media (max-width:760px){
+  .in-sun{width:130vw;margin-left:-65vw;bottom:-30vw}
+  .in-plates{height:34vw}
+  .ip-c{width:40vw}.ip-l,.ip-r{width:28vw}
+  .intro .intro-wm{font-size:15vw!important}
+}
+.intro .intro-wm{text-shadow:.03em .04em 0 #3B1A14}
+.intro .intro-sub{color:#FFF4E6!important}
+html.intro-a .intro .intro-sub{opacity:.85}
+@media (max-width:760px){.intro .intro-wm{font-size:12.6vw!important;white-space:nowrap}.in-sun{bottom:-18vw}}
