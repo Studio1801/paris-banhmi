@@ -41,8 +41,8 @@
     setDirty(false);
   }
   var frame = root.querySelector('#wsPv'), loaded = false, lastSel = null;
-  function push(sel) { try { if (loaded && frame.contentWindow.PBM_PREVIEW) frame.contentWindow.PBM_PREVIEW(draft, sel || null); } catch (e) {} }
-  function loadFrame() { if (!frame.src) { frame.addEventListener('load', function () { loaded = true; push(); }); frame.src = 'index.html?pv=1'; } }
+  function push(sel) { root.querySelectorAll('.pv-frame iframe').forEach(function (f) { try { if (f.contentWindow && f.contentWindow.PBM_PREVIEW) f.contentWindow.PBM_PREVIEW(draft, sel || null); } catch (e) {} }); }
+  function loadFrame() { if (!frame.src) { root.addEventListener('load', function () { loaded = true; push(); }, true); frame.src = 'index.html?pv=1'; } }
   document.addEventListener('click', function (e) { if (e.target.closest('.side [data-tab="hours"]')) loadFrame(); });
   if (!root.hidden) loadFrame();
   new MutationObserver(function () { if (!root.hidden) loadFrame(); }).observe(root, { attributes: true, attributeFilter: ['hidden'] });
