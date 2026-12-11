@@ -297,3 +297,27 @@ a.vbtn,a.vbtn:hover,.tact a,.dn-a,.vpin,.totop,.go-order,.mini a{text-decoration
 #p-menu .mrow .mside{grid-column:2 / 4!important;grid-row:3!important;justify-content:flex-start}
 #p-menu .mrow .mph-w{grid-row:1 / span 3}
 .pv-free{position:static!important}
+/* the preview follows you down the page, filling the screen height */
+.pv-free{position:sticky!important}
+@media (min-width:1181px){
+  #p-menu .preview,.ws-side{position:sticky!important;top:76px!important;align-self:start}
+  #p-menu .preview .pv-h,.ws-pv .pv-h{margin-bottom:12px!important}
+}
+.pv-stage{min-height:0!important}
+@media (min-width:1181px){
+  #p-menu .preview,.ws-pv{position:relative}
+  #p-menu .preview .pv-h,.ws-pv .pv-h{position:absolute;z-index:5;left:18px;right:18px;top:16px;margin:0!important;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
+  #p-menu .preview .pv-h>*,.ws-pv .pv-h>*{pointer-events:auto}
+  .pv-h .pv-ttl{max-width:170px}
+  .pv-h .pv-ttl b{font-size:16px}
+  .pv-h .pv-live{font-size:12.5px;line-height:1.35}
+  .pv-h .seg{transform-origin:right top}
+}
+@media (min-width:1181px){
+  .pv-h .pv-ttl{max-width:110px}
+  .pv-h .pv-ttl b{display:block;font-size:15px;line-height:1.2}
+  .pv-h .pv-live{font-size:0!important;display:flex;align-items:center;gap:6px;margin-top:6px}
+  .pv-h .pv-live::after{content:'Live';font-size:12.5px;font-weight:600;color:#2E7D4F}
+  .pv-h .seg{display:flex!important;flex-direction:column;width:92px;padding:4px;gap:4px}
+  .pv-h .seg button{width:100%;padding:8px 0!important;font-size:13.5px}
+}
