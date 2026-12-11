@@ -204,3 +204,12 @@ a.vbtn,a.vbtn:hover,.tact a,.dn-a,.vpin,.totop,.go-order,.mini a{text-decoration
 @media (max-width:900px){.ws-side{position:static}.ws-pv{order:-1}}
 @media (max-width:560px){.ws-pv .pv-frame{width:100%;max-width:300px;height:540px}}
 .ws-pv .seg{display:inline-flex;flex:none}.ws-pv .seg button{white-space:nowrap}
+/* previews: a true-size page scaled into the frame */
+.pv-frame{position:relative;box-sizing:content-box;overflow:hidden!important;height:auto}
+.pv-frame iframe{display:block}
+.pv-frame:not(.desk){width:300px!important}
+.pv-frame.desk{width:100%!important;box-sizing:border-box}
+.pv-frame:not(.desk)::before{width:70px;height:18px;margin-left:-35px;top:6px}
+@media (max-width:560px){.pv-frame:not(.desk){width:min(300px,100%)!important}}
+.pv-frame{padding:0!important}
+.preview,.ws-pv{min-width:0}
