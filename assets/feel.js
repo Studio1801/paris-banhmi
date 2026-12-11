@@ -160,22 +160,33 @@
   if (go) addEventListener('load', function () { var t = document.getElementById(go); if (t) t.scrollIntoView(); });
 })();
 
-/* ---------- dashboard previews: render the site at a real phone or desktop size, then scale it down ---------- */
+/* ---------- dashboard previews: a real iPhone and a real browser window, showing the site at true size ---------- */
 (function () {
   var frames = document.querySelectorAll('.pv-frame'); if (!frames.length || !window.ResizeObserver) return;
+  var clock = function () { var d = new Date(); var h = d.getHours() % 12 || 12, m = d.getMinutes(); return h + ':' + (m < 10 ? '0' : '') + m; };
+  var STATUS = '<div class="pv-status" aria-hidden="true"><span class="pv-time"></span><span class="pv-island"></span><span class="pv-icons">' +
+    '<svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>' +
+    '<svg viewBox="0 0 16 12"><path d="M8 11.5 10.6 8.7a3.7 3.7 0 0 0-5.2 0zM3.6 6.9a6.3 6.3 0 0 1 8.8 0l1.4-1.5a8.4 8.4 0 0 0-11.6 0zM.8 4a10.4 10.4 0 0 1 14.4 0L16 3.1A11.8 11.8 0 0 0 0 3.1z"/></svg>' +
+    '<i class="pv-bat"><b></b></i></span></div><span class="pv-home" aria-hidden="true"></span>';
+  var BAR = '<i class="pv-dot r"></i><i class="pv-dot y"></i><i class="pv-dot g"></i><span class="pv-url"><svg viewBox="0 0 12 14"><rect x="1" y="6" width="10" height="7.5" rx="2"/><path d="M3.5 6V4.2a2.5 2.5 0 0 1 5 0V6" fill="none"/></svg>parisbanhmi.com</span><span class="pv-tabs"></span>';
   function fit(fr) {
     var ifr = fr.querySelector('iframe'); if (!ifr) return;
     var desk = fr.classList.contains('desk'), W = desk ? 1440 : 390, H = desk ? 900 : 844;
-    var chrome = fr.querySelector('.pv-chrome'), ch = desk && chrome ? chrome.offsetHeight : 0;
+    var chrome = fr.querySelector('.pv-chrome'), st = fr.querySelector('.pv-status');
     var w = fr.clientWidth; if (!w) return;
-    if (chrome) chrome.style.position = 'relative';
-    var s = w / W;
-    ifr.style.cssText = 'position:absolute!important;left:0!important;top:' + ch + 'px!important;width:' + W + 'px!important;height:' + H + 'px!important;transform:scale(' + s + ')!important;transform-origin:0 0!important;max-width:none!important';
-    fr.style.height = Math.round(H * s + ch) + 'px';
-    fr.style.setProperty('--pvs', s);
+    var s = w / W, top = desk ? (chrome ? chrome.offsetHeight : 0) : Math.round(47 * s);
+    if (st) st.style.height = top + 'px';
+    ifr.style.cssText = 'position:absolute!important;left:0!important;top:' + top + 'px!important;width:' + W + 'px!important;height:' + H + 'px!important;transform:scale(' + s + ')!important;transform-origin:0 0!important;max-width:none!important;border:0!important;margin:0!important;inset:auto!important;left:0!important;top:' + top + 'px!important';
+    fr.style.height = Math.round(H * s + top) + 'px';
+    fr.style.setProperty('--s', s);
   }
   frames.forEach(function (fr) {
+    var chrome = fr.querySelector('.pv-chrome'); if (chrome) chrome.innerHTML = BAR;
+    fr.insertAdjacentHTML('afterbegin', STATUS);
+    var wrap = document.createElement('div'); wrap.className = 'pv-stage'; fr.parentNode.insertBefore(wrap, fr); wrap.appendChild(fr);
+    ['pv-btn a', 'pv-btn b', 'pv-btn c', 'pv-btn d'].forEach(function (c) { var i = document.createElement('i'); i.className = c; wrap.appendChild(i); });
+    var t = fr.querySelector('.pv-time'); t.textContent = clock(); setInterval(function () { t.textContent = clock(); }, 30000);
     new ResizeObserver(function () { fit(fr); }).observe(fr);
-    new MutationObserver(function () { requestAnimationFrame(function () { fit(fr); }); }).observe(fr, { attributes: true, attributeFilter: ['class'] });
+    new MutationObserver(function () { wrap.classList.toggle('desk', fr.classList.contains('desk')); requestAnimationFrame(function () { fit(fr); }); }).observe(fr, { attributes: true, attributeFilter: ['class'] });
   });
 })();
