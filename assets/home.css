@@ -525,3 +525,7 @@ html.ticket-lock{overflow:hidden}
 .dn-a{border-bottom-color:#E9C9A4}
 .ticket .pill-order{background:#E3281C;box-shadow:4px 5px 0 var(--co)}
 .ticket .pill-order:hover{background:#E3281C}
+
+/* drawer header in a plain, readable face */
+.ticket-h{font:600 30px/1.1 'Be Vietnam Pro',system-ui,sans-serif;letter-spacing:-.02em;text-shadow:none;padding:0}
+.ticket-sub{font:500 14px/1.3 'Be Vietnam Pro',system-ui,sans-serif;text-transform:none;letter-spacing:0;margin-top:8px}
