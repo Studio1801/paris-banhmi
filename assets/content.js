@@ -62,8 +62,9 @@
   }
 
   var first = true;
+  var override = null;
   function apply() {
-    var s = P.load(), site = s.site || {}, txt = site.text || {}, show = site.show || {};
+    var s = P.load(), site = override || s.site || {}, txt = site.text || {}, show = site.show || {};
     FIELDS.forEach(function (f) {
       var v = typeof txt[f.key] === 'string' && txt[f.key].trim() ? txt[f.key] : null;
       if (!f.sel) return;
@@ -101,6 +102,11 @@
     first = false;
   }
   apply();
+  // the dashboard preview passes unsaved edits here
+  window.PBM_PREVIEW = function (draft, focusSel) {
+    override = draft; first = true; apply();
+    if (focusSel) { var el = document.querySelector(focusSel); if (el) { var r = el.getBoundingClientRect(); scrollTo({ top: Math.max(0, r.top + scrollY - innerHeight / 3), behavior: 'smooth' }); el.classList.remove('pv-hit'); void el.offsetWidth; el.classList.add('pv-hit'); } }
+  };
   window.addEventListener('pbm:change', apply);
   window.addEventListener('storage', function (e) { if (e.key === P.KEY || !e.key) { P.load(); apply(); } });
 })();
