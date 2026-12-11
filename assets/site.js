@@ -196,6 +196,8 @@
   function total() { return Object.keys(cart).reduce(function (t, id) { return t + P.item(id).price * cart[id]; }, 0); }
   function count() { return Object.keys(cart).reduce(function (t, id) { return t + cart[id]; }, 0); }
 
+  var notes = {};
+  document.addEventListener('input', function (e) { var id = e.target.getAttribute && e.target.getAttribute('data-note'); if (id) notes[id] = e.target.value; });
   function renderTicket() {
     var ids = Object.keys(cart), lines = $('#lines');
     $('#done').hidden = true;
@@ -205,7 +207,8 @@
         '<span class="ln-i"><img src="' + P.photo(id) + '" alt="" onerror="this.remove()"></span>' +
         '<span class="ln-b"><span class="ln-n">' + esc(it.name) + '<small>' + esc(it.vi) + '</small></span>' +
         '<span class="qty"><button type="button" data-q="' + id + '" data-d="-1" aria-label="One less ' + esc(it.name) + '">−</button><b>' + cart[id] + '</b>' +
-        '<button type="button" data-q="' + id + '" data-d="1" aria-label="One more ' + esc(it.name) + '">+</button></span></span>' +
+        '<button type="button" data-q="' + id + '" data-d="1" aria-label="One more ' + esc(it.name) + '">+</button></span>' +
+        '<input class="ln-note" data-note="' + id + '" maxlength="120" placeholder="Add a note, like no cilantro or extra jalapeño" value="' + esc(notes[id] || '') + '" aria-label="Note for ' + esc(it.name) + '"></span>' +
         '<span class="ln-p">' + P.money(it.price * cart[id]) + '</span></li>';
     }).join('');
     var n = count();
@@ -243,7 +246,7 @@
     var short = Object.keys(cart).filter(function (id) { return P.available(s, P.item(id)) < cart[id]; });
     if (short.length) { renderMenu(); flash('Sorry, ' + P.item(short[0]).name + ' just ran low. Adjust the ticket and send again.'); return; }
     s.seq += 1;
-    var order = { no: s.seq, name: name.value.trim(), phone: phone.value.trim(), slot: $('#slot').value, items: Object.keys(cart).map(function (id) { return { id: id, name: P.item(id).name, qty: cart[id], price: P.item(id).price }; }), total: Math.round(total() * 100) / 100, status: 'new', at: Date.now() };
+    var order = { no: s.seq, name: name.value.trim(), phone: phone.value.trim(), slot: $('#slot').value, items: Object.keys(cart).map(function (id) { return { id: id, name: P.item(id).name, qty: cart[id], price: P.item(id).price, note: (notes[id] || '').trim() }; }), note: ($('#cnote') ? $('#cnote').value.trim() : ''), total: Math.round(total() * 100) / 100, status: 'new', at: Date.now() };
     if (how === 'delivery') { var a = dAddr(); order.type = 'delivery'; order.address = { street: a.street, unit: a.unit, city: a.city, state: a.state, zip: a.zip }; order.notes = $('#dNote').value.trim(); order.deliveryFee = feeShown(); order.uberQuote = dQuote.fee; order.tip = tipC; var at = P.slotTime(order.slot); if (at) order.scheduledFor = at; else order.slot = 'Delivery, ASAP'; }
     order.items.forEach(function (l) { var k = P.item(l.id).stock; s.stock[k] = Math.max(0, (s.stock[k] || 0) - l.qty); });
     s.orders.unshift(order); P.save(s);
