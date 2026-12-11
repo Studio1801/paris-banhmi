@@ -169,7 +169,7 @@
     '<svg viewBox="0 0 16 12"><path d="M8 11.5 10.6 8.7a3.7 3.7 0 0 0-5.2 0zM3.6 6.9a6.3 6.3 0 0 1 8.8 0l1.4-1.5a8.4 8.4 0 0 0-11.6 0zM.8 4a10.4 10.4 0 0 1 14.4 0L16 3.1A11.8 11.8 0 0 0 0 3.1z"/></svg>' +
     '<i class="pv-bat"><b></b></i></span></div><span class="pv-home" aria-hidden="true"></span>';
   var BAR = '<i class="pv-dot r"></i><i class="pv-dot y"></i><i class="pv-dot g"></i><span class="pv-url"><svg viewBox="0 0 12 14"><rect x="1" y="6" width="10" height="7.5" rx="2"/><path d="M3.5 6V4.2a2.5 2.5 0 0 1 5 0V6" fill="none"/></svg>parisbanhmi.com</span>';
-  var PH = 844, PW = 390, SB = 47, DW = 1440, DH = 900, CH = 40;
+  var PH = 797, PW = 390, SB = 47, DW = 1440, DH = 900, CH = 40;
 
   function size(fr, w) { // draw one device at a given outer width
     var ifr = fr.querySelector('iframe'), desk = fr.classList.contains('desk');
@@ -216,17 +216,17 @@
     function lay() {
       var W = stage.clientWidth; if (!W) return;
       var wide = innerWidth > 1180, mode = stage.className.match(/mode-(\w+)/)[1], pad = 18, w = W - pad * 2;
-      var hh = 0;
+      var head = box.querySelector('.pv-h'), hh = head ? head.offsetHeight + 14 : 0;
       // pinned beside the form: the stage is exactly the height of the screen below the top bar
-      var Hs = wide ? Math.max(460, innerHeight - 76 - 12) : 0, H;
+      var Hs = wide ? Math.max(460, innerHeight - 76 - 16 - hh) : 0, H;
       if (mode === 'phone') {
-        var pw = wide ? Math.floor((Hs - 28) * PW / (PH + SB)) : Math.min(390, w);
-        pw = Math.min(pw, w, 430);
+        var pw = wide ? Math.floor((Hs - 40) * PW / (PH + SB)) : Math.min(360, w);
+        pw = Math.min(pw, w, 360);
         var ph = size(phone, pw); H = wide ? Hs : ph + pad * 2;
         pdev.style.cssText = 'left:' + Math.round((W - pw) / 2) + 'px;top:' + Math.round((H - ph) / 2) + 'px';
       } else {
         var dw = w; if (wide) dw = Math.min(w, Math.floor((Hs - pad * 2 - CH) * DW / DH));
-        var dh = size(desk, dw); H = wide ? Math.min(Hs, dh + pad * 2 + 40) : dh + pad * 2;
+        var dh = size(desk, dw); H = dh + pad * 2;
         ddev.style.cssText = 'left:' + Math.round((W - dw) / 2) + 'px;top:' + Math.round((H - dh) / 2) + 'px';
       }
       stage.style.height = Math.round(H) + 'px';

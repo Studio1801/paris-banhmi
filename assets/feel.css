@@ -321,3 +321,14 @@ a.vbtn,a.vbtn:hover,.tact a,.dn-a,.vpin,.totop,.go-order,.mini a{text-decoration
   .pv-h .seg{display:flex!important;flex-direction:column;width:92px;padding:4px;gap:4px}
   .pv-h .seg button{width:100%;padding:8px 0!important;font-size:13.5px}
 }
+/* preview header: one clean row above the device */
+@media (min-width:1181px){
+  #p-menu .preview .pv-h,.ws-pv .pv-h{position:static!important;display:flex!important;align-items:center!important;justify-content:space-between;margin:0 0 14px!important;pointer-events:auto}
+  .pv-h .pv-ttl{max-width:none!important;display:flex;align-items:center;gap:12px}
+  .pv-h .pv-ttl b{display:inline!important;font-size:18px!important}
+  .pv-h .seg{flex-direction:row!important;width:auto!important}
+  .pv-h .seg button{width:auto!important;padding:8px 16px!important}
+}
+.pv-h .pv-live{font-size:0!important;display:inline-flex!important;align-items:center;gap:6px;margin:0!important;padding:4px 10px 4px 8px;border-radius:999px;background:#E3F1E8}
+.pv-h .pv-live::after{content:'Live';font-size:12.5px;font-weight:600;color:#2E7D4F}
+.pv-h .pv-live::before{width:7px!important;height:7px!important}
