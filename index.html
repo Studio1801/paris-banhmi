@@ -11,7 +11,7 @@
 <meta property="og:image" content="https://images.squarespace-cdn.com/content/v1/6aadbc1f047f6c06495e6b21/97d5b9b3-c791-48b4-ba5d-2bca6cd94b03/ParisBanhMiRestaurant_image.jpg?format=1500w">
 <link rel="icon" href="https://images.squarespace-cdn.com/content/v1/6aadbc1f047f6c06495e6b21/494f2d9a-bf83-4a7b-ba03-4f45711fdffc/44250_Logo.png?format=100w">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Be+Vietnam+Pro:wght@300;400;500;600&family=Azeret+Mono:wght@400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Be+Vietnam+Pro:wght@300;400;500;600&family=Azeret+Mono:wght@400&family=Shrikhand&family=Paytone+One&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/site.css">
 <link rel="stylesheet" href="assets/show.css">
 <link rel="stylesheet" href="assets/home.css">
@@ -49,21 +49,21 @@
   <!-- MENU BOARD: three panel, categories / items / ticket -->
   <section class="board" id="menu" aria-labelledby="menu-h">
     <div class="board-head">
-      <div class="bh-l">
-        <p class="label"><em>Thực đơn</em><span>Order ahead for pickup</span></p>
-        <h2 id="menu-h" data-split>The menu</h2>
+      <p class="mh-k"><span>Paris Bánh Mì</span><span>Thực đơn</span><span>Lincoln, NE</span></p>
+      <div class="mh-t">
+        <span class="stk stk-pink" aria-hidden="true">Order ahead<br>skip the line</span>
+        <h2 id="menu-h" class="menu-title" aria-label="Menu"><span class="mt-c" style="--i:0">M</span><span class="mt-c" style="--i:1">e</span><span class="mt-c" style="--i:2">n</span><span class="mt-c" style="--i:3">u</span></h2>
+        <span class="stk stk-star" aria-hidden="true"><svg viewBox="0 0 200 200"><polygon points="200.0,100.0 184.3,116.8 192.4,138.3 171.5,147.8 170.7,170.7 147.8,171.5 138.3,192.4 116.8,184.3 100.0,200.0 83.2,184.3 61.7,192.4 52.2,171.5 29.3,170.7 28.5,147.8 7.6,138.3 15.7,116.8 0.0,100.0 15.7,83.2 7.6,61.7 28.5,52.2 29.3,29.3 52.2,28.5 61.7,7.6 83.2,15.7 100.0,0.0 116.8,15.7 138.3,7.6 147.8,28.5 170.7,29.3 171.5,52.2 192.4,61.7 184.3,83.2"/></svg><b id="pickupLine">Ready in 15 min</b></span>
       </div>
-      <div class="bh-r">
-        <label class="msearch"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l4 4"/></svg><input id="msearch" type="search" placeholder="Search the menu" aria-label="Search the menu" autocomplete="off"></label>
-        <p class="pickup"><i aria-hidden="true"></i><span id="pickupLine">Pickup at 1701 Pine Lake Rd</span></p>
-      </div>
+      <p class="mh-sub">Tap anything to add it.<span class="hv"> Hover for a look.</span></p>
+      <label class="msearch"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l4 4"/></svg><input id="msearch" type="search" placeholder="Search the menu" aria-label="Search the menu" autocomplete="off"></label>
     </div>
-    <div class="favs" id="favs" aria-label="Lincoln favourites"></div>
     <div class="board-grid">
       <nav class="cats" aria-label="Menu sections" id="cats"></nav>
       <div class="items" id="items" aria-live="polite">
         <div class="sk-row"></div><div class="sk-row"></div><div class="sk-row"></div><div class="sk-row"></div>
       </div>
+      <div class="peek" id="peek" aria-hidden="true"><img alt=""><span class="peek-s">+ Add</span></div>
       <p class="price-note">Prices match the shop's current DoorDash listing; counter prices are loaded before launch.</p>
       <aside class="ticket-wrap" id="ticketWrap" aria-label="Your order ticket">
         <button class="ticket-bar" id="ticketBar" type="button" aria-expanded="false" aria-controls="ticket">

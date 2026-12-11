@@ -26,7 +26,7 @@
     }, { rootMargin: '0px 0px -15% 0px' }) : null;
     var watch = function () {
       Array.prototype.forEach.call(items.querySelectorAll('.cat-block'), function (b) {
-        Array.prototype.forEach.call(b.querySelectorAll('.mi'), function (m, k) { m.style.setProperty('--k', Math.min(k, 6)); });
+        Array.prototype.forEach.call(b.querySelectorAll('.mr'), function (m, k) { m.style.setProperty('--k', Math.min(k, 6)); });
         if (seen[b.id] || !cio) b.classList.add('seen'); else cio.observe(b);
       });
     };
