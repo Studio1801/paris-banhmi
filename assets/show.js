@@ -315,7 +315,7 @@
     lock(false);
     setTimeout(function () { if (intro) intro.setAttribute('hidden', ''); }, 1100);
   }
-  if (!intro || reduce || window.scrollY > 40) { if (intro) intro.setAttribute('hidden', ''); show.classList.remove('is-intro'); els[active].classList.add('fresh'); return; }
+  if (!intro || reduce || window.scrollY > 40 || window.self !== window.top) { if (intro) intro.setAttribute('hidden', ''); show.classList.remove('is-intro'); els[active].classList.add('fresh'); return; }
   intro.querySelector('.intro-wm').innerHTML = letters('Paris Bánh Mì');
   lock(true);
   requestAnimationFrame(function () { requestAnimationFrame(function () { root.classList.add('intro-a'); }); });

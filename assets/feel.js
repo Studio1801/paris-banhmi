@@ -33,9 +33,9 @@
 
 /* ---------- toasts ---------- */
 (function () {
-  var box = document.createElement('div'); box.className = 'toasts'; box.setAttribute('aria-live', 'polite'); document.body.appendChild(box);
+  var box = document.createElement('div'); box.className = 'fx-toasts'; box.setAttribute('aria-live', 'polite'); document.body.appendChild(box);
   window.PBMToast = function (msg, act, fn) {
-    var t = document.createElement('div'); t.className = 'toast';
+    var t = document.createElement('div'); t.className = 'fx-toast';
     t.innerHTML = '<span></span>' + (act ? '<button type="button"></button>' : '');
     t.firstChild.textContent = msg; if (act) { t.lastChild.textContent = act; t.lastChild.onclick = function () { fn && fn(); kill(); }; }
     while (box.children.length > 1) box.firstChild.remove();
@@ -54,10 +54,10 @@
   /* sticky mini header: slides down once past the hero when scrolling up, and the nav follows the page */
   var bar = $('.show-bar'), show = $('.show');
   if (bar && show) {
-    var mini = document.createElement('header'); mini.className = 'mini'; mini.setAttribute('aria-hidden', 'true');
+    var mini = document.createElement('header'); mini.className = 'fx-mini'; mini.setAttribute('aria-hidden', 'true');
     mini.innerHTML = bar.innerHTML; mini.querySelectorAll('a').forEach(function (a) { a.tabIndex = -1; });
     document.body.appendChild(mini);
-    var navs = [].slice.call(document.querySelectorAll('.show-bar nav a,.mini nav a'));
+    var navs = [].slice.call(document.querySelectorAll('.show-bar nav a,.fx-mini nav a'));
     var secs = ['menu', 'catering', 'visit', 'reviews'].map(function (id) { return document.getElementById(id); }).filter(Boolean);
     var lastY = scrollY, tick = false, cur = '';
     var run = function () {
@@ -84,19 +84,19 @@
   /* images fade in once loaded instead of popping */
   var fade = function (img) {
     if (img.complete && img.naturalWidth) return;
-    img.classList.add('ld'); img.addEventListener('load', function () { img.classList.add('ok'); }, { once: true });
-    img.addEventListener('error', function () { img.classList.add('ok'); }, { once: true });
+    img.classList.add('fx-ld'); img.addEventListener('load', function () { img.classList.add('fx-ok'); }, { once: true });
+    img.addEventListener('error', function () { img.classList.add('fx-ok'); }, { once: true });
   };
   document.querySelectorAll('main img').forEach(fade);
   new MutationObserver(function (ms) { ms.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1) { if (n.tagName === 'IMG') fade(n); else n.querySelectorAll && n.querySelectorAll('img').forEach(fade); } }); }); })
     .observe(document.body, { childList: true, subtree: true });
 
   /* forms: a shake and a short reason when something is missing, a moment of "sending" before success */
-  var shake = function (el) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); el.classList.add('touched'); };
+  var shake = function (el) { el.classList.remove('fx-shake'); void el.offsetWidth; el.classList.add('fx-shake'); el.classList.add('touched'); };
   var digits = function (v) { return v.replace(/\D/g, '').length; };
   var busy = function (btn, ms, then) {
-    btn.classList.add('busy'); btn.setAttribute('aria-busy', 'true');
-    setTimeout(function () { btn.classList.remove('busy'); btn.removeAttribute('aria-busy'); then(); }, reduce ? 0 : ms);
+    btn.classList.add('fx-busy'); btn.setAttribute('aria-busy', 'true');
+    setTimeout(function () { btn.classList.remove('fx-busy'); btn.removeAttribute('aria-busy'); then(); }, reduce ? 0 : ms);
   };
   var send = $('#send'), go = false;
   if (send) send.addEventListener('click', function (e) {
@@ -135,4 +135,27 @@
   /* back to top from the footer */
   var bot = $('.sf-bot');
   if (bot) { var t = document.createElement('a'); t.href = '#top'; t.className = 'totop'; t.innerHTML = 'Back to top <i aria-hidden="true">↑</i>'; bot.appendChild(t); }
+})();
+
+/* ---------- dashboard ---------- */
+(function () {
+  var side = document.querySelector('.side'); if (!side) return;
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  side.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-tab]'); if (!b) return;
+    // a new tab starts at its top, and on phones the chosen tab slides to the middle of the strip
+    var top = function () { scrollTo({ top: 0, behavior: 'auto' }); };
+    top(); setTimeout(top, 60); setTimeout(top, 400);
+    if (side.scrollWidth > side.clientWidth + 4) side.scrollTo({ left: b.offsetLeft - (side.clientWidth - b.offsetWidth) / 2, behavior: reduce ? 'auto' : 'smooth' });
+  });
+})();
+
+/* inside the dashboard's live preview, the page never scrolls the dashboard around it */
+(function () {
+  if (window.self === window.top) return;
+  Element.prototype.scrollIntoView = function () {
+    var r = this.getBoundingClientRect(); window.scrollTo(0, Math.max(0, r.top + window.scrollY - 10));
+  };
+  var go = new URLSearchParams(location.search).get('preview');
+  if (go) addEventListener('load', function () { var t = document.getElementById(go); if (t) t.scrollIntoView(); });
 })();

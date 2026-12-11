@@ -118,7 +118,7 @@
     $('#psub').textContent = META[t][1];
     $('#pact').innerHTML = ACT[t] || '';
     if (!quiet) { try { history.replaceState(null, '', '#' + t); } catch (e) {} window.scrollTo(0, 0); }
-    if (t === 'menu' && !$('#pv').src) $('#pv').src = 'index.html#menu';
+    if (t === 'menu' && !$('#pv').src) $('#pv').src = 'index.html?preview=menu';
     var a = document.querySelector('.side [aria-current]'); if (a && a.scrollIntoView && innerWidth < 860) a.scrollIntoView({ inline: 'center', block: 'nearest' });
     render();
   }
