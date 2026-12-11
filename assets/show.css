@@ -5,12 +5,12 @@
   --frame:#28141A;--red:#EF4124;--cream:#FFF4E6;--chip:#FFF4E6;
   --sans:'Be Vietnam Pro',system-ui,sans-serif;--cond:'Anton','Archivo Black',Impact,sans-serif;--ease:cubic-bezier(.22,1,.36,1);
   --side:20%;--slide:cubic-bezier(.77,0,.175,1);--out:cubic-bezier(.22,1,.36,1);--spring:cubic-bezier(.34,1.3,.5,1);
-  position:sticky;top:0;height:100svh;min-height:560px;background:var(--frame);
+  --ink:#3B1A14;--terra:#B9431E;--cocoa:#5B2A21;--blush:#F4A7BB;--olive:#6F8F3D;
+  --serif:'Fraunces','Paytone One',Georgia,serif;--disp:'Paytone One','Be Vietnam Pro',sans-serif;
+  position:relative;height:100svh;min-height:560px;max-height:1100px;background:var(--frame);
   display:flex;flex-direction:column;padding:0 clamp(10px,1.4vw,22px) clamp(10px,1.4vw,22px);color:var(--cream);overflow:hidden
 }
-.show-pin{position:relative;height:calc(100svh * 6)}
-.snap{position:absolute;left:0;width:1px;height:1px;scroll-snap-align:center;pointer-events:none}
-html{scroll-snap-type:y proximity}
+.show-pin{position:relative}
 
 /* nav lives in the frame, above every panel */
 .show-bar{display:flex;align-items:center;gap:26px;height:68px;flex:none;transition:opacity .8s,transform .8s var(--ease)}
@@ -27,42 +27,59 @@ html{scroll-snap-type:y proximity}
 .go-order:hover{color:var(--frame);transition:color .3s .1s}
 .go-order:hover::before{transform:none}
 
-.stage{position:relative;flex:1;border-radius:clamp(14px,1.8vw,26px);overflow:hidden;background:var(--frame);isolation:isolate;outline:none;
+.stage{--pw:.6;position:relative;flex:1;touch-action:pan-y;border-radius:clamp(14px,1.8vw,26px);overflow:hidden;background:var(--frame);isolation:isolate;outline:none;
   clip-path:inset(0 round clamp(14px,1.8vw,26px));transition:clip-path 1.25s var(--slide)}
 .stage:focus-visible{box-shadow:inset 0 0 0 2px var(--red)}
 
-/* panels: one strip, they slide together */
-.pnl{position:absolute;top:0;bottom:0;overflow:hidden;background:var(--bg);color:var(--ink2);
-  transition:left 1.1s var(--slide),width 1.1s var(--slide),box-shadow 1.1s var(--slide)}
-.pnl .pin{position:absolute;top:0;bottom:0;width:var(--aw,700px);transform:translateX(-50%);transition:left 1.1s var(--slide),width 1.1s var(--slide),opacity .8s .9s}
-/* depth while sliding: the centre panel sits in front and casts onto the slivers; slivers dim a touch */
-.pnl::after{content:'';position:absolute;inset:0;z-index:2;background:#28141A;opacity:0;pointer-events:none;transition:opacity 1.1s var(--slide)}
-.pnl:not(.is-on)::after{opacity:.1}
-.pnl.is-on{z-index:2;box-shadow:-28px 0 50px -30px rgba(20,8,12,.5),28px 0 50px -30px rgba(20,8,12,.5)}
-.stage.open .pnl.is-on .pin{width:100%}
+/* panels sit side by side on one track; only the track's transform moves */
+.track{position:absolute;inset:0;display:flex;transition:transform .85s var(--slide);will-change:transform}
+.track.dragging{transition:none}
+.track.jump,.track.jump .pnl{transition:none!important}
+.pnl{position:relative;flex:none;width:var(--aw,60%);height:100%;overflow:hidden;background:var(--bg);color:var(--ink2);contain:layout paint}
+.pnl-hero{width:var(--W,100%)}
+.stage.open .pnl.is-on{width:var(--W,100%);transition:width .85s var(--slide)}
+.pnl:not(.pnl-hero){transition:width .85s var(--slide)}
+.pnl .pin{position:absolute;inset:0;transition:opacity .8s .9s}
+/* slivers either side dim a touch */
+.pnl::after{content:'';position:absolute;inset:0;z-index:3;background:#28141A;opacity:0;pointer-events:none;transition:opacity .85s var(--slide)}
+.pnl:not(.is-on)::after{opacity:.14}
 .pnl .go{position:absolute;inset:0;z-index:3;background:none;border:0;cursor:pointer;padding:0}
 .pnl.is-on .go,.stage.open .go{display:none}
 
-/* dish panel titles: faded on the slivers, raised letter by letter through a mask when a panel takes the centre */
-.ttl{position:absolute;left:0;right:0;top:7.5%;margin:0;text-align:center;font:400 var(--ts)/var(--lh,1.14) var(--cond);
-  --ts:clamp(34px,min(4.4vw,8vh),72px);text-transform:uppercase;letter-spacing:.004em;transition:opacity .6s var(--slide)}
+/* dish panel titles: soft heavy serif with an offset shadow in the arch colour, raised letter by letter */
+.ttl{position:absolute;left:0;right:0;top:6%;z-index:2;margin:0;text-align:center;font:900 var(--ts)/var(--lh,1.04) var(--serif);font-variation-settings:'SOFT' 100,'WONK' 1;
+  --ts:clamp(40px,min(5.4vw,9.4vh),92px);letter-spacing:-.02em;color:var(--ink);transition:opacity .6s var(--slide)}
+.ttl .c{text-shadow:.045em .05em 0 var(--sh,transparent)}
 .ttl .w,.intro-wm .w{display:inline-block;white-space:nowrap}
-.ttl .w{overflow:hidden;vertical-align:top;padding:.46em .02em .06em;margin:-.46em -.02em -.06em}
-#pnl-pho{--lh:1.3}
+.ttl .w{overflow:hidden;vertical-align:top;padding:.42em .1em .12em .02em;margin:-.42em -.1em -.12em -.02em}
 .ttl .c,.intro-wm .c{display:inline-block}
 .pnl:not(.is-on) .ttl{opacity:.22}
 .pnl.is-on.fresh .ttl .c{animation:charUp 1s var(--out) both;animation-delay:calc(.45s + var(--i) * 24ms)}
 @keyframes charUp{from{transform:translateY(108%)}to{transform:none}}
 
 /* one quiet line under the title: number and price, set like a menu, not a label maker */
-.kick{position:absolute;left:0;right:0;top:calc(7.5% + 2 * var(--ts) * var(--lh,1.14) + 14px);--ts:clamp(34px,min(4.4vw,8vh),72px);margin:0;
-  display:flex;justify-content:center;align-items:center;gap:12px;font:500 15px/1 var(--sans);font-variant-numeric:tabular-nums;letter-spacing:.005em;
-  opacity:0;transform:translateY(10px);transition:opacity .3s,transform .3s}
-.kick .sep{width:18px;height:1px;background:currentColor;opacity:.45}
-.pnl.is-on .kick{opacity:.78;transform:none;transition:opacity .9s .95s,transform 1.1s var(--out) .95s}
+.kick{position:absolute;left:50%;top:calc(6% + 2 * var(--ts) * var(--lh,1.04) + 12px);--ts:clamp(40px,min(5.4vw,9.4vh),92px);z-index:2;margin:0;
+  padding:8px 15px 7px;border-radius:999px;background:var(--ink);color:var(--bg);white-space:nowrap;font:400 14px/1 var(--disp);letter-spacing:.02em;
+  opacity:0;transform:translate(-50%,10px) rotate(-3deg) scale(.7);transition:opacity .3s,transform .3s}
+.pnl.is-on .kick{opacity:1;transform:translate(-50%,0) rotate(-3deg);transition:opacity .5s .9s,transform .9s cubic-bezier(.3,1.7,.45,1) .9s}
+
+/* the arch behind each dish, words running round its edge */
+.arch{position:absolute;left:50%;bottom:-1px;z-index:0;width:min(78%,calc(78vh * 1.32));height:auto;transform:translateX(-50%);overflow:visible;pointer-events:none;transition:opacity .6s}
+.arch-b{fill:var(--ac)}
+.arch-t{fill:var(--at);font:400 54px/1 'Paytone One',sans-serif;letter-spacing:4px}
+.stage.open .pnl.is-on .arch{opacity:.28}
+/* price starburst, spinning slowly on the active panel only */
+.pstar{position:absolute;right:calc(50% - min(28vw,330px));top:30%;z-index:4;width:clamp(96px,8.4vw,128px);aspect-ratio:1;display:grid;place-items:center;text-align:center;
+  color:var(--bg);font:400 clamp(17px,1.45vw,22px)/1.02 'Paytone One',sans-serif;opacity:0;transform:scale(.3) rotate(-40deg);transition:opacity .3s,transform .3s}
+.pstar svg{position:absolute;inset:0;width:100%;height:100%;fill:var(--ink)}
+.pnl.is-on .pstar svg{animation:spin 30s linear infinite}
+.pstar b{position:relative;font-weight:400}
+.pnl.is-on .pstar{opacity:1;transform:rotate(10deg);transition:opacity .4s 1.05s,transform 1s cubic-bezier(.3,1.7,.45,1) 1.05s}
+.stage.open .pnl.is-on .pstar{opacity:0;transform:scale(.4);transition-delay:0s}
+@keyframes spin{to{transform:rotate(360deg)}}
 
 /* the dish: still, with a soft contact shadow; no floating */
-.dish{position:absolute;left:50%;top:var(--ct,53%);width:min(calc(var(--aw,800px) * .6),600px,54vh * var(--ar,1.5));aspect-ratio:var(--ar,1.6);transform:translate(-50%,-50%);
+.dish{position:absolute;z-index:1;left:50%;top:var(--ct,53%);width:min(calc(var(--aw,800px) * .6),600px,54vh * var(--ar,1.5));aspect-ratio:var(--ar,1.6);transform:translate(-50%,-50%);
   transition:transform 1.1s var(--slide),top 1.1s var(--slide)}
 .pnl:not(.is-on) .dish{transform:translate(-50%,-50%) scale(.9)}
 /* closed photos sit in the middle of the room between the price line and the button */
@@ -70,13 +87,11 @@ html{scroll-snap-type:y proximity}
 #pnl-tray .dish{--ct:58%}
 #pnl-milk-tea .dish{--ct:60.5%}
 .pnl.is-on .dish{cursor:pointer}
-.stage.has-cur .pnl.is-on .dish,.stage.has-cur .go{cursor:none}
 .dish .drop,.dish .bob{position:absolute;inset:0}
 /* closed, the stack is scaled up to fill the box like a whole photo; open, it relaxes to the layers' true size */
 .dish .drop{transform:scale(calc(var(--cs,1) * var(--mz,1))) translate(var(--ox,0),var(--oy,0));transition:transform .6s cubic-bezier(.55,0,.8,.2) .15s}
 .dish .bob{transition:transform .9s var(--out)}
 .stage:not(.open) .pnl.is-on .dish:hover .bob{transform:scale(1.025)}
-.dish .bob{filter:drop-shadow(0 26px 28px rgba(40,20,26,.24)) drop-shadow(0 5px 7px rgba(40,20,26,.12))}
 .dish .ph,.dish .ly{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 /* reveal: the whole photo hands over to its layers, stacked shut, which then spring apart one by one.
    closing runs it backwards: the callouts retract, the layers snap together, then the whole photo returns */
@@ -292,3 +307,153 @@ html.intro-b .intro>*{transition:opacity .4s,transform .8s cubic-bezier(.76,0,.2
   .hero-open i.on{animation:none}
   .pnl.is-on.fresh .ttl .c{animation-duration:.01s}
 }
+
+
+/* ================= playful layer: same family as the menu, warmer palette ================= */
+/* reveal control: an ink pill */
+.rv-btn{top:88%;gap:10px;height:48px;padding:0 20px 0 8px;border-radius:999px;background:var(--ink);color:var(--bg);font:400 15px/1 var(--disp);text-transform:uppercase;letter-spacing:.03em}
+.rv-btn i{width:32px;height:32px;box-shadow:none;background:var(--bg);color:var(--ink)}
+.rv-btn span::after{display:none}
+.rv-btn:hover{transform:translate(-50%,0) rotate(-2deg) scale(1.04)!important}
+.rv-btn:hover i{background:var(--bg)}
+.rv-btn:hover i::before,.rv-btn:hover i::after{background:var(--ink)}
+.dish:not(.has-c) .shd{display:block}
+
+/* chrome over the stage */
+.dots{bottom:18px;gap:6px;padding:9px 11px;border-radius:999px;background:rgba(255,244,230,.88)}
+.dots button{width:9px;height:9px;border-radius:9px;background:rgba(59,26,20,.28);transition:width .5s var(--out),background .3s}
+.dots button::before,.dots button i{display:none}
+.dots button[aria-current="true"]{width:28px;background:#3B1A14}
+.skip-down{position:absolute;left:18px;bottom:18px;z-index:6;display:inline-flex;align-items:center;gap:10px;height:42px;padding:0 8px 0 18px;border-radius:999px;
+  background:rgba(255,244,230,.92);color:#3B1A14;text-decoration:none;font:400 13.5px/1 'Paytone One',sans-serif;text-transform:uppercase;letter-spacing:.03em;transition:transform .4s cubic-bezier(.3,1.7,.45,1)}
+.skip-down i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#3B1A14;color:#FFF4E6;font-style:normal;font-size:15px}
+.skip-down:hover{transform:rotate(-3deg) scale(1.05)}
+.skip-down:hover i{animation:nudge .8s ease-in-out infinite}
+@keyframes nudge{50%{transform:translateY(3px)}}
+.arrows{position:absolute;right:18px;bottom:18px;z-index:6;display:flex;gap:8px}
+.arrows button{width:46px;height:46px;border:0;border-radius:50%;background:#3B1A14;color:#FFF4E6;font:400 20px/1 'Paytone One',sans-serif;cursor:pointer;transition:transform .4s cubic-bezier(.3,1.7,.45,1),opacity .3s}
+.arrows button:hover{transform:scale(1.1) rotate(-6deg)}
+.stage.at-hero [data-prev],.stage.at-end [data-next]{opacity:.3;pointer-events:none}
+.stage.open .dots,.stage.open .skip-down,.stage.open .arrows{opacity:0;pointer-events:none}
+
+/* ---------- slide 1: the wordmark, the arch, three plates ---------- */
+.pnl-hero{color:var(--terra)}
+.hero-wm{position:absolute;left:0;right:0;top:2.5%;z-index:2;margin:0;text-align:center;color:var(--terra);
+  font:900 min(calc(var(--W,1400px) * .122),27vh)/.92 var(--serif);font-variation-settings:'SOFT' 100,'WONK' 1;letter-spacing:-.035em}
+.hero-wm br{display:none}
+.hero-wm .w{display:inline-block;overflow:hidden;vertical-align:top;white-space:nowrap;padding:.3em .04em .1em;margin:-.3em -.04em -.1em}
+.hero-wm .c{display:inline-block}
+.pnl-hero.fresh .hero-wm .c{animation:charUp 1.05s var(--out) both;animation-delay:calc(.2s + var(--i) * 40ms)}
+.hw-tm{position:absolute;right:7%;top:calc(2.5% + min(var(--W,1400px) * .122,27vh) * .98);font:400 clamp(11px,1vw,15px)/1 var(--disp);text-transform:uppercase;letter-spacing:.06em;color:var(--terra)}
+.arch-hero{width:min(82%,calc(var(--W,1400px) * .82));top:auto}
+.arch-hero .arch-t{font-size:44px;letter-spacing:3px}
+.plates{position:absolute;inset:0;z-index:1}
+.plate{position:absolute;padding:0;border:0;background:none;border-radius:50%;cursor:pointer;aspect-ratio:1;
+  transform:translateY(70%) rotate(-120deg);opacity:0;transition:opacity .4s,transform .4s}
+.plate img{display:block;width:100%;height:100%;border-radius:50%;box-shadow:0 26px 40px -18px rgba(59,26,20,.55),0 6px 12px -4px rgba(59,26,20,.25);transition:transform .9s cubic-bezier(.3,1.5,.45,1)}
+.pl-c{left:50%;bottom:9%;width:min(34vw,50vh,460px);margin-left:calc(min(34vw,50vh,460px) / -2);z-index:2}
+.pl-l{left:-5%;bottom:15%;width:min(25vw,38vh,340px)}
+.pl-r{right:-5%;bottom:15%;width:min(25vw,38vh,340px)}
+.pnl-hero.is-on .plate{opacity:1;transform:none;transition:opacity .5s calc(.5s + var(--pd,0s)),transform 1.3s cubic-bezier(.25,1.25,.4,1) calc(.5s + var(--pd,0s))}
+.pl-l{--pd:.12s}.pl-r{--pd:.22s}
+.plate:hover img{transform:rotate(-14deg) scale(1.03)}
+.plate-l{position:absolute;left:50%;bottom:-4px;padding:8px 14px 7px;border-radius:999px;background:#FFF4E6;color:#3B1A14;white-space:nowrap;
+  font:400 13px/1 var(--disp);text-transform:uppercase;letter-spacing:.03em;opacity:0;transform:translate(-50%,8px) rotate(-3deg);transition:opacity .25s,transform .4s cubic-bezier(.3,1.7,.45,1);pointer-events:none}
+.plate:hover .plate-l,.plate:focus-visible .plate-l{opacity:1;transform:translate(-50%,0) rotate(-3deg)}
+.plate:focus{outline:none}.plate:focus-visible img{outline:3px solid #3B1A14;outline-offset:4px}
+.hstk{position:absolute;z-index:3;display:grid;place-items:center;text-align:center;font:400 clamp(13px,1.15vw,18px)/1.05 var(--disp);text-transform:uppercase;letter-spacing:.02em;
+  opacity:0;transform:scale(.3) rotate(-40deg);transition:opacity .3s,transform .3s}
+.h-pill{left:12%;top:31%;padding:14px 20px;border-radius:999px;background:var(--blush);color:#3B1A14}
+.h-star{right:13%;top:27%;width:clamp(108px,9.6vw,150px);aspect-ratio:1;color:#FFF4E6}
+.h-star svg{position:absolute;inset:0;width:100%;height:100%;fill:var(--olive)}
+.pnl-hero.is-on .h-star svg{animation:spin 34s linear infinite}
+.h-star b{position:relative;font-weight:400}
+.pnl-hero.is-on .h-pill{opacity:1;transform:rotate(-9deg);transition:opacity .4s 1.2s,transform 1s cubic-bezier(.3,1.7,.45,1) 1.2s}
+.pnl-hero.is-on .h-star{opacity:1;transform:rotate(12deg);transition:opacity .4s 1.35s,transform 1s cubic-bezier(.3,1.7,.45,1) 1.35s}
+.h-hint{position:absolute;right:134px;bottom:32px;z-index:3;margin:0;font:400 13px/1 var(--disp);text-transform:uppercase;letter-spacing:.04em;color:#FFF4E6;opacity:0;transition:opacity .5s}
+.h-hint i{display:inline-block;font-style:normal;animation:nudgex 1.4s ease-in-out infinite}
+@keyframes nudgex{50%{transform:translateX(5px)}}
+.pnl-hero.is-on .h-hint{opacity:.9;transition-delay:2s}
+
+/* ---------- the card at the far end ---------- */
+.pnl-end{position:relative;flex:none;width:var(--aw,60%);height:100%;overflow:hidden;background:#5B2A21;color:#FFF4E6;text-decoration:none}
+.end-t{position:absolute;left:7%;top:16%;font:900 clamp(48px,5.6vw,96px)/.95 var(--serif);font-variation-settings:'SOFT' 100,'WONK' 1;letter-spacing:-.03em}
+.end-s{position:absolute;left:7%;top:calc(16% + clamp(48px,5.6vw,96px) * 2.1);padding:12px 18px;border-radius:999px;background:#F08A3E;color:#3B1A14;font:400 15px/1 var(--disp);text-transform:uppercase;letter-spacing:.03em}
+.end-p{position:absolute;width:38%;border-radius:50%;box-shadow:0 26px 40px -18px rgba(0,0,0,.5)}
+.end-p1{right:-6%;bottom:8%;transform:rotate(-12deg)}
+.end-p2{right:24%;bottom:-14%;transform:rotate(20deg)}
+.pnl-end::after{content:'';position:absolute;inset:0;background:#28141A;opacity:.14}
+
+/* ---------- opening act in the new colours ---------- */
+.intro{background:#F2E3CC;color:#B9431E}
+.intro-bread{color:#B9431E}
+.intro-wm{font:900 clamp(60px,11vw,170px)/.92 'Fraunces',Georgia,serif;font-variation-settings:'SOFT' 100,'WONK' 1;text-transform:none;letter-spacing:-.035em;color:#B9431E}
+.intro-sub{font:400 14px/1 'Paytone One',sans-serif;text-transform:uppercase;letter-spacing:.08em;color:#3B1A14}
+.intro-line{background:rgba(59,26,20,.15)}
+.intro-line i{background:#B9431E}
+
+@media (max-width:1080px){
+  .pstar{right:6%;top:24%}
+}
+@media (max-width:760px){
+  .stage{--pw:.86}
+  .show{max-height:none}
+  .hero-wm{top:4%;font-size:calc(var(--W,360px) * .215);line-height:.9}
+  .hero-wm br{display:inline}
+  .hw-tm{right:8%;top:calc(4% + var(--W,360px) * .215 * 1.84);font-size:10px}
+  .arch-hero{width:205%}
+  .arch-hero .arch-t{font-size:40px}
+  .pl-c{bottom:19%;width:74vw;margin-left:-37vw}
+  .pl-l{left:-24%;bottom:43%;width:46vw}
+  .pl-r{right:-24%;bottom:43%;width:46vw}
+  .h-pill{left:6%;top:34%;bottom:auto;padding:10px 13px;font-size:11px}
+  .h-star{right:5%;top:31%;bottom:auto;width:84px;font-size:11px}
+  .h-hint{display:none}
+  .plate-l{display:none}
+  .ttl{top:5%;--ts:clamp(34px,10.4vw,50px)}
+  .kick{--ts:clamp(34px,10.4vw,50px);top:calc(5% + 2 * var(--ts) * var(--lh,1.04) + 10px);font-size:12px}
+  .arch{width:130%}
+  .pstar{right:3%;top:27%;width:78px;font-size:14px}
+  .arrows{display:none}
+  .skip-down{left:50%;transform:translateX(-50%);bottom:52px;height:38px;font-size:12px}
+  .skip-down:hover{transform:translateX(-50%)}
+  .dots{bottom:12px}
+  .rv-btn{top:74%}
+  .end-t{font-size:40px;left:8%}
+  .end-s{top:calc(16% + 92px);font-size:12px}
+}
+@media (prefers-reduced-motion:reduce){
+  .track{transition:none}
+  .plate,.hstk,.pstar{opacity:1!important;transform:none!important}
+  .pstar svg,.h-star svg{animation:none!important}
+}
+
+/* top bar: same toolbox as the menu, lightly */
+.show-bar .mk{font:900 25px/1 'Fraunces',Georgia,serif;font-variation-settings:'SOFT' 100,'WONK' 1;text-transform:none;letter-spacing:-.025em;transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.show-bar .mk:hover{transform:rotate(-2deg) scale(1.03)}
+.show-bar nav{gap:4px}
+.show-bar nav a{font:400 14px/1 'Paytone One','Be Vietnam Pro',sans-serif;letter-spacing:.01em;padding:10px 15px;border-radius:999px;opacity:.85;transition:background .25s,color .25s,opacity .25s,transform .35s cubic-bezier(.3,1.6,.5,1)}
+.show-bar nav a::after{display:none}
+.show-bar nav a:hover{background:#FF8FC4;color:#28141A;opacity:1;transform:translateY(-2px) rotate(-2deg)}
+.show-bar nav a[aria-current]{background:#FFF4E6;color:#28141A}
+.go-order{font:400 14.5px/1 'Paytone One','Be Vietnam Pro',sans-serif;padding:14px 22px;background:#E3281C;box-shadow:3px 4px 0 #FF8FC4;transition:transform .35s cubic-bezier(.3,1.6,.5,1),box-shadow .25s,color .3s}
+.go-order::before{display:none}
+.go-order:hover{color:#FFF4E6;transform:translate(-1px,-2px) rotate(-1.5deg);box-shadow:5px 6px 0 #FF8FC4}
+.go-order:active{transform:translate(2px,3px);box-shadow:1px 1px 0 #FF8FC4}
+
+/* opening: the hero's arch rises, the plate lands on it, the name settles underneath */
+.intro{background:#F2E3CC;gap:0}
+.intro-mark{position:relative;width:clamp(170px,19vw,250px);aspect-ratio:1/1.12;margin-bottom:clamp(26px,3.4vh,40px)}
+.intro-arch{position:absolute;inset:0;border-radius:999px 999px 0 0;background:#5B2A21;transform:scaleY(0);transform-origin:50% 100%}
+.intro-plate{position:absolute;left:50%;bottom:6%;width:96%;height:auto;margin-left:-48%;opacity:0;transform:translateY(-40px) rotate(-70deg) scale(.7);filter:drop-shadow(0 14px 18px rgba(59,26,20,.28))}
+.intro-wm{font-size:clamp(44px,6.4vw,96px)!important;line-height:1!important;color:#B9431E}
+.intro-sub{margin-top:16px;font:400 13px/1 'Paytone One',sans-serif;letter-spacing:.1em;color:#5B2A21}
+.intro-sub i{font-style:normal;color:#F08A3E;margin:0 .5em}
+html.intro-a .intro-arch{transition:transform .9s cubic-bezier(.22,1,.36,1);transform:none}
+html.intro-a .intro-plate{transition:opacity .4s .35s,transform 1.1s cubic-bezier(.3,1.25,.5,1) .35s;opacity:1;transform:none}
+html.intro-a .intro-wm .c{transition-delay:calc(.55s + var(--i) * 32ms)}
+html.intro-a .intro-sub{transition:opacity .8s 1.1s;opacity:1}
+@media (max-width:760px){.intro-sub{font-size:11px;letter-spacing:.08em}}
+.show-bar .mk span{white-space:nowrap}
+@media (max-width:760px){.show-bar .mk{font-size:20px}}
+html.intro-b .intro>*{transition:opacity .35s;transform:none}

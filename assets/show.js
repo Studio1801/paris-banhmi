@@ -6,18 +6,18 @@
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   var PANELS = [
-    { key: 'hero', hero: true, title: 'Paris bread.|Saigon filling.', bg: '#EF4124', ink: '#FFF4E6' },
-    { key: 'grilled-pork', photo: true, ar: 1.462, item: 'B2', title: 'Grilled pork|bánh mì', bg: '#F6E7D2', ink: '#28141A',
+    { key: 'hero', hero: true, title: 'Paris Bánh Mì', bg: '#F2E3CC', ink: '#B9431E' },
+    { key: 'grilled-pork', photo: true, ar: 1.462, item: 'B2', title: 'Grilled pork|bánh mì', bg: '#F7C3CC', arch: '#E98699', arc: 'GRILLED PORK ✦ BÁNH MÌ THỊT NƯỚNG ✦ B2 ✦', ink: '#3B1A14',
       say: 'Char-grilled pork, cold pickles and a crust that shatters. The one Lincoln orders most.' },
-    { key: 'pho', photo: true, ar: 1.685, item: 'P-DB', title: 'Beef|phở', bg: '#B9C29A', ink: '#28141A',
+    { key: 'pho', photo: true, ar: 1.685, item: 'P-DB', title: 'Beef|phở', bg: '#C6D5A9', arch: '#94B27A', arc: 'BEEF PHỞ ✦ PHỞ ĐẶC BIỆT ✦ SLOW BROTH ✦', ink: '#3B1A14',
       say: 'Slow beef broth, rare steak and meatballs, herbs and lime on the side. Cold outside, warm in here.' },
-    { key: 'bulgogi', photo: true, ar: 1.461, item: 'B10', title: 'Korean beef|bulgogi', bg: '#E9A552', ink: '#28141A',
+    { key: 'bulgogi', photo: true, ar: 1.461, item: 'B10', title: 'Korean beef|bulgogi', bg: '#F6AE6A', arch: '#DE7E37', arc: 'KOREAN BEEF ✦ BÁNH MÌ BULGOGI ✦ B10 ✦', ink: '#3B1A14',
       say: 'Sweet soy beef, bright pickles, fresh herbs. Seoul by way of Saigon.' },
-    { key: 'bun', photo: true, ar: 1.7, item: 'V-TN', title: 'Grilled pork|bún', bg: '#F0BFA3', ink: '#28141A',
+    { key: 'bun', photo: true, ar: 1.7, item: 'V-TN', title: 'Grilled pork|bún', bg: '#F8D0B0', arch: '#EE9F78', arc: 'GRILLED PORK BÚN ✦ BÚN THỊT NƯỚNG ✦', ink: '#3B1A14',
       say: 'Cold vermicelli, char-grilled pork and crispy egg rolls, with nước chấm to pour over.' },
-    { key: 'tray', photo: true, ar: 2.279, title: 'Office|trays', bg: '#C8976A', ink: '#28141A',
+    { key: 'tray', photo: true, ar: 2.279, title: 'Office|trays', bg: '#E6B37C', arch: '#C98A4C', arc: 'OFFICE TRAYS ✦ SIX TO A TRAY ✦ SIXTH FREE ✦', ink: '#3B1A14',
       price: 'From ' + P.money(P.TRAY_PRICE), say: 'Lunch for the whole floor. Tell us the headcount and the time.',
-      link: { href: '#trays', text: 'Plan a tray' } }
+      link: { href: '#catering', text: 'Plan a tray' } }
   ];
   // Layers cut from each 'opened up' photo, bottom to top. dx/dy (% of the dish box) and r/s/o
   // describe where each layer sits when the dish is closed; on Reveal they spring apart to 0.
@@ -47,16 +47,47 @@
     if (t.min >= h[0] * 60 && t.min < h[1] * 60) return '<i class="on"></i>Open now, until ' + f(h[1] * 60);
     return '<i></i>Closed now, opens ' + f(P.HOURS[t.min >= h[1] * 60 ? (t.day + 1) % 7 : t.day][0] * 60);
   }
+  var STAR = '<svg viewBox="0 0 200 200" aria-hidden="true"><polygon points="200.0,100.0 181.9,118.7 190.1,143.4 165.7,152.4 162.3,178.2 136.4,175.7 122.3,197.5 100.0,184.0 77.7,197.5 63.6,175.7 37.7,178.2 34.3,152.4 9.9,143.4 18.1,118.7 0.0,100.0 18.1,81.3 9.9,56.6 34.3,47.6 37.7,21.8 63.6,24.3 77.7,2.5 100.0,16.0 122.3,2.5 136.4,24.3 162.3,21.8 165.7,47.6 190.1,56.6 181.9,81.3"/></svg>';
+  // the arch: a semicircle on a block, with words running round its edge (drawn once, never animated per frame)
+  function arch(id, words, color, ink) {
+    return '<svg class="arch" viewBox="0 0 1000 760" aria-hidden="true" style="--ac:' + color + ';--at:' + ink + '">' +
+      '<path class="arch-b" d="M0 760V500A500 500 0 0 1 1000 500V760Z"/>' +
+      '<path id="arc-' + id + '" d="M76 500A424 424 0 0 1 924 500" fill="none"/>' +
+      '<text class="arch-t"><textPath href="#arc-' + id + '" startOffset="50%" text-anchor="middle" textLength="1300" lengthAdjust="spacing">' + words + '</textPath></text>' +
+    '</svg>';
+  }
+  function openShort() {
+    if (!P.nowParts) return 'Open daily';
+    var t = P.nowParts(), h = P.HOURS[t.day], f = function (m) { return P.fmt(m).replace(':00', ''); };
+    if (t.min >= h[0] * 60 && t.min < h[1] * 60) return 'Open<br>till ' + f(h[1] * 60);
+    return 'Opens<br>' + f(P.HOURS[t.min >= h[1] * 60 ? (t.day + 1) % 7 : t.day][0] * 60);
+  }
+  function plate(img, to, label, cls) {
+    return '<button class="plate ' + cls + '" type="button" data-to="' + to + '" aria-label="' + label + '">' +
+      '<img src="assets/img/hero/' + img + '.webp" alt="" decoding="async"><span class="plate-l">' + label + '</span></button>';
+  }
   function heroHTML(p, idx) {
     return '<article class="pnl pnl-hero" id="pnl-hero" style="--bg:' + p.bg + ';--ink2:' + p.ink + '" aria-roledescription="slide" aria-label="' + (idx + 1) + ' of ' + n + ': Paris Bánh Mì Lincoln">' +
       '<div class="pin">' +
-        '<p class="hero-kick"><span>Bánh mì, boba, coffee &amp; bakery</span></p>' +
-        '<h1 class="ttl hero-ttl">' + letters(p.title) + '</h1>' +
-        '<div class="hero-acts"><a class="btn btn-solid" href="#menu"><span>Order pickup</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></a><a class="btn-line" href="#menu">See the menu</a></div>' +
-        '<p class="hero-foot"><span>1701 Pine Lake Rd, Lincoln</span><span class="hero-open">' + openLine() + '</span></p>' +
+        '<h1 class="hero-wm" aria-label="Paris Bánh Mì, Lincoln"><span class="hw">' + letters('Paris|Bánh Mì').replace('<br>', ' <br>') + '</span><span class="hw-tm" aria-hidden="true">Lincoln, NE</span></h1>' +
+        '<svg class="arch arch-hero" viewBox="0 0 1000 540" aria-hidden="true" style="--ac:#5B2A21;--at:#F08A3E">' +
+          '<path class="arch-b" d="M0 540V430A500 410 0 0 1 1000 430V540Z"/>' +
+          '<path id="arc-hero" d="M62 430A438 350 0 0 1 938 430" fill="none"/>' +
+          '<text class="arch-t"><textPath href="#arc-hero" startOffset="50%" text-anchor="middle" textLength="1180" lengthAdjust="spacing">BÁNH MÌ ✦ PHỞ ✦ BÚN ✦ CORN DOGS ✦ MILK TEA ✦ COFFEE</textPath></text>' +
+        '</svg>' +
+        '<div class="plates">' + plate('pho', 2, 'Beef phở', 'pl-l') + plate('banhmi', 1, 'Grilled pork bánh mì', 'pl-c') + plate('bun', 4, 'Grilled pork bún', 'pl-r') + '</div>' +
+        '<span class="hstk h-pill" aria-hidden="true">Order ahead,<br>skip the line</span>' +
+        '<span class="hstk h-star" aria-hidden="true">' + STAR + '<b>' + openShort() + '</b></span>' +
+        '<p class="h-hint" aria-hidden="true">Swipe for the favourites <i>→</i></p>' +
       '</div>' +
       '<button class="go" type="button" tabindex="-1" aria-label="Back to the start"></button>' +
     '</article>';
+  }
+  function endHTML() {
+    return '<a class="pnl-end" href="#menu" aria-label="See the full menu">' +
+      '<span class="end-t">That’s the<br>highlights.</span><span class="end-s">See the full menu ↓</span>' +
+      '<img class="end-p end-p1" src="assets/img/hero/eggroll.webp" alt="" loading="lazy"><img class="end-p end-p2" src="assets/img/hero/corndog.webp" alt="" loading="lazy">' +
+    '</a>';
   }
 
   function calloutsHTML(key) {
@@ -78,12 +109,13 @@
       ? '<a class="btn btn-solid act" href="' + p.link.href + '" data-close><span>' + p.link.text + '</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></a>'
       : '<button class="btn btn-solid act" type="button" data-add="' + p.item + '" data-added><span>' + (p.act || 'Add to order') + '</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M2 8h12"/></svg></button>';
     var verb = p.drinks ? 'Open the cup' : p.key === 'tray' ? 'Unpack the tray' : (p.key === 'pho' || p.key === 'bun') ? 'Lift the toppings' : 'See inside';
-    var meta = p.drinks ? 'Milk tea &amp; boba, from ' + P.money(8.04) : p.key === 'tray' ? 'Six to a tray, from ' + P.money(P.TRAY_PRICE) :
-      (/^(B|K|D|M|S)\d/.test(it.id) ? 'No. ' + it.id : it.vi) + '<span class="sep"></span><span data-pid="' + it.id + '">' + P.money(it.price) + '</span>';
+    var meta = p.key === 'tray' ? 'Buy five, the sixth is free' : it.vi;
     return '<article class="pnl" id="pnl-' + p.key + '" style="--bg:' + p.bg + ';--ink2:' + p.ink + '" aria-roledescription="slide" aria-label="' + (idx + 1) + ' of ' + n + ': ' + plain(p.title) + '">' +
       '<div class="pin">' +
-        '<h2 class="ttl">' + letters(p.title) + '</h2>' +
+        arch(p.key, p.arc, p.arch, '#3B1A14') +
+        '<h2 class="ttl" style="--sh:' + p.arch + '">' + letters(p.title) + '</h2>' +
         '<p class="kick">' + meta + '</p>' +
+        '<span class="pstar" aria-hidden="true">' + STAR + '<b>' + (p.key === 'tray' ? 'From<br>' + P.money(P.TRAY_PRICE).replace('.00', '') : '<span data-pid="' + it.id + '">' + P.money(it.price) + '</span>') + '</b></span>' +
         '<div class="dish' + (p.photo ? ' has-c' : '') + (p.ar < .8 ? ' tall' : '') + '" data-dish role="img" aria-label="' + plain(p.title) + '" style="--ar:' + p.ar + '"><div class="drop" style="--cs:' + CLOSED[p.key].cs + ';--ox:' + CLOSED[p.key].ox + '%;--oy:' + CLOSED[p.key].oy + '%"><div class="bob">' +
           (p.photo ? '<img class="ph-c" src="assets/img/' + p.key + '-c.webp" alt="" decoding="async"' + (idx > 1 ? ' loading="lazy"' : '') + (PHOTO[p.key] ? ' style="inset:auto;left:' + PHOTO[p.key].l + '%;top:' + PHOTO[p.key].t + '%;width:' + PHOTO[p.key].w + '%;height:' + PHOTO[p.key].h + '%"' : '') + '>' : '') +
           '<div class="lys" aria-hidden="true">' + (LAYERS[p.key] || []).map(function (l) {
@@ -105,70 +137,57 @@
     '</article>';
   }
 
-  stage.insertAdjacentHTML('afterbegin', PANELS.map(panelHTML).join(''));
-  var els = Array.prototype.slice.call(stage.querySelectorAll('.pnl'));
+  stage.insertAdjacentHTML('afterbegin', '<div class="track" id="track">' + PANELS.map(panelHTML).join('') + endHTML() + '</div>');
+  var track = document.getElementById('track');
+  var els = Array.prototype.slice.call(track.querySelectorAll('.pnl'));
   var dots = document.getElementById('dots'), live = document.getElementById('showLive');
   dots.innerHTML = PANELS.map(function (p, i) { return '<button type="button" aria-label="Show ' + plain(p.title) + '"><i></i></button>'; }).join('');
   var dotEls = Array.prototype.slice.call(dots.children);
-  // progress: one hairline per panel, filled by the scroll itself rather than by a click
-  function setProg(q) { dotEls.forEach(function (d, i) { d.style.setProperty('--f', Math.max(0, Math.min(1, q - i + 1)).toFixed(3)); }); }
-
-  /* geometry: offset 0 is the wide centre panel, -1 and +1 are slivers, the rest wait off screen */
-  function sideW() { return parseFloat(getComputedStyle(stage.parentNode).getPropertyValue('--side')) || 21; }
-  function geo(off) {
-    var s = sideW(), a = 100 - 2 * s;
-    if (open && off === 0) return [0, 100];
-    if (open) return off < 0 ? [-s, s] : [100, s];
-    if (off === 0) return [s, a];
-    if (off === -1) return [0, s];
-    if (off === 1) return [s + a, s];
-    return off < 0 ? [-s, s] : [100, s];
+  /* ---------- the strip ----------
+     one track holds every panel; moving between them is a single transform on the track,
+     so nothing is re-laid out while it slides. The section is one screen tall: scrolling
+     the page always goes straight past it. */
+  var drag = 0;
+  function pw() { return parseFloat(getComputedStyle(stage).getPropertyValue('--pw')) || .6; }
+  function widthOf(i) { var W = stage.clientWidth; return PANELS[i].hero ? W : Math.round(W * pw()); }
+  function place(instant) {
+    var W = stage.clientWidth, L = 0;
+    for (var i = 0; i < active; i++) L += widthOf(i);
+    var w = open ? W : widthOf(active), tx = Math.min(0, -L + (W - w) / 2) + drag;
+    if (instant) track.classList.add('jump');
+    track.style.transform = 'translate3d(' + tx.toFixed(1) + 'px,0,0)';
+    if (instant) { void track.offsetWidth; track.classList.remove('jump'); }
   }
-  function pinLeft(el, off) {
-    var W = stage.clientWidth, s = sideW() / 100, sw = W * s, aw = W - 2 * sw;
-    if (open && off === 0) return W / 2;
-    if (off === 0) return aw / 2;
-    var d = el.querySelector('.dish'), dw = d ? d.offsetWidth : aw * .8;
-    if (el.classList.contains('pnl-hero')) dw = aw * .82;
-    return off > 0 ? dw / 2 + sw * .16 : sw - dw / 2 - sw * .16;
-  }
-  function setPos(el, off, jump) {
-    var g = geo(off), pin = el.querySelector('.pin');
-    if (jump) { el.style.transition = 'none'; pin.style.transition = 'none'; }
-    el.style.left = g[0] + '%'; el.style.width = g[1] + '%';
-    pin.style.left = pinLeft(el, off) + 'px';
-    if (jump) { void el.offsetWidth; el.style.transition = ''; pin.style.transition = ''; }
-  }
-  function offOf(i, a) { var o = ((i - a) % n + n) % n; return o > n / 2 ? o - n : (o === n / 2 ? 2 : o); }
   function sizePins() {
-    var s = sideW();
-    stage.style.setProperty('--aw', Math.round(stage.clientWidth * (100 - 2 * s) / 100) + 'px');
+    var W = stage.clientWidth;
+    stage.style.setProperty('--aw', Math.round(W * pw()) + 'px');
+    stage.style.setProperty('--W', W + 'px');
   }
-
-  function layout(dir) {
+  function layout() {
     els.forEach(function (el, i) {
-      var was = el._off, now = offOf(i, active);
-      if (dir === 1 && was === -1 && now > 1) { setPos(el, -2); setTimeout(function () { if (el._off === now) setPos(el, now, true); }, 1000); }
-      else if (dir === -1 && was > 1 && now === -1) { setPos(el, -2, true); setPos(el, -1); }
-      else setPos(el, now, was === undefined || Math.abs(now - was) > 1);
-      el._off = now;
-      el.classList.toggle('is-on', now === 0);
-      el.setAttribute('aria-hidden', now === 0 ? 'false' : 'true');
-      el.querySelectorAll('.rv-btn').forEach(function (b) { b.tabIndex = now === 0 ? 0 : -1; });
+      var on = i === active;
+      el.classList.toggle('is-on', on);
+      el.classList.toggle('is-past', i < active);
+      el.setAttribute('aria-hidden', on ? 'false' : 'true');
+      el.querySelectorAll('.rv-btn,.plate').forEach(function (b) { b.tabIndex = on ? 0 : -1; });
     });
     dotEls.forEach(function (d, i) { d.setAttribute('aria-current', i === active ? 'true' : 'false'); });
     stage.classList.toggle('at-hero', !!PANELS[active].hero);
+    stage.classList.toggle('at-end', active === n - 1);
+    place();
   }
-  function go(to, dir) {
-    if (open || to === active) return;
-    active = (to + n) % n;
+  function go(to) {
+    to = Math.max(0, Math.min(n - 1, to));
+    if (open || to === active) { place(); return; }
+    active = to;
     var el = els[active];
     el.classList.remove('fresh'); void el.offsetWidth; el.classList.add('fresh');
-    layout(dir);
+    layout();
     live.textContent = plain(PANELS[active].title);
   }
-  function next() { if (active < n - 1) scrollToIdx(active + 1); }
-  function prev() { if (active > 0) scrollToIdx(active - 1); }
+  function next() { go(active + 1); }
+  function prev() { go(active - 1); }
+  function scrollToIdx(i) { go(i); }
 
   function openGeo(el) {
     var d = el.querySelector('.dish'); if (!d) return;
@@ -187,7 +206,7 @@
     stage.classList.add('open');
     var el = els[active];
     el.querySelector('.rv').setAttribute('aria-hidden', 'false');
-    layout(0);
+    place();
     live.textContent = plain(PANELS[active].title) + ', opened';
     setTimeout(function () { var x = document.getElementById('showX'); if (x) x.focus({ preventScroll: true }); }, 50);
   }
@@ -197,7 +216,7 @@
     stage.classList.remove('open');
     var el = els[active];
     el.querySelector('.rv').setAttribute('aria-hidden', 'true');
-    layout(0);
+    place();
     var b = el.querySelector('.rv-btn'); if (b) b.focus({ preventScroll: true });
   }
 
@@ -218,12 +237,16 @@
       }, 0);
       return;
     }
+    var pl = t.closest('.plate');
+    if (pl) { go(+pl.getAttribute('data-to')); return; }
+    if (t.closest('[data-prev]')) { prev(); return; }
+    if (t.closest('[data-next]')) { next(); return; }
     var g = t.closest('.go');
-    if (g) { touched = true; scrollToIdx(els.indexOf(g.parentNode)); }
+    if (g) { touched = true; go(els.indexOf(g.parentNode)); }
   });
   dots.addEventListener('click', function (e) {
     var i = dotEls.indexOf(e.target.closest('button')); if (i < 0) return;
-    touched = true; scrollToIdx(i);
+    touched = true; go(i);
   });
   stage.addEventListener('keydown', function (e) {
     if (e.key === 'ArrowRight') { touched = true; next(); }
@@ -231,99 +254,52 @@
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
 
-  // horizontal trackpad swipe (vertical scroll is left alone so the page still scrolls)
+  // horizontal trackpad swipe moves the strip; vertical scrolling is left alone
   var wheelLock = 0;
   stage.addEventListener('wheel', function (e) {
-    if (open || Math.abs(e.deltaX) < 24 || Math.abs(e.deltaX) < Math.abs(e.deltaY)) return;
+    if (open || Math.abs(e.deltaX) < 20 || Math.abs(e.deltaX) < Math.abs(e.deltaY)) return;
     e.preventDefault();
     if (Date.now() < wheelLock) return;
-    wheelLock = Date.now() + 900; touched = true;
+    wheelLock = Date.now() + 650;
     e.deltaX > 0 ? next() : prev();
   }, { passive: false });
 
-  // touch swipe
-  var sx = null, sy = null;
-  stage.addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
-  stage.addEventListener('touchend', function (e) {
-    if (sx === null || open) return;
-    var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
-    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) { touched = true; dx < 0 ? next() : prev(); }
-    sx = null;
+  // touch: the strip follows the finger sideways; an up/down swipe scrolls the page as normal
+  var t0 = null;
+  stage.addEventListener('touchstart', function (e) {
+    if (open || e.touches.length > 1) return;
+    t0 = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now(), lock: null };
+  }, { passive: true });
+  stage.addEventListener('touchmove', function (e) {
+    if (!t0) return;
+    var dx = e.touches[0].clientX - t0.x, dy = e.touches[0].clientY - t0.y;
+    if (!t0.lock && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) t0.lock = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+    if (t0.lock !== 'x') return;
+    var edge = (active === 0 && dx > 0) || (active === n - 1 && dx < 0);
+    drag = edge ? dx * .25 : dx;
+    track.classList.add('dragging'); place();
+  }, { passive: true });
+  stage.addEventListener('touchend', function () {
+    if (!t0) return;
+    var was = t0; t0 = null;
+    if (was.lock !== 'x') return;
+    var dx = drag, fast = Math.abs(dx) / Math.max(1, Date.now() - was.t) > .45;
+    drag = 0; track.classList.remove('dragging');
+    if (Math.abs(dx) > stage.clientWidth * .18 || (fast && Math.abs(dx) > 30)) dx < 0 ? next() : prev(); else place();
   });
+  stage.addEventListener('touchcancel', function () { t0 = null; drag = 0; track.classList.remove('dragging'); place(); });
 
   function stop() {}
-
-  /* ---------- scroll drives the panels ----------
-     the section is pinned; each slice of scrolling moves one panel across */
-  var pin = document.getElementById('showPin'), lastIdx = 0, hint = document.getElementById('sbHint');
-  function pinMetrics() { var r = pin.getBoundingClientRect(); return { top: r.top + window.scrollY, len: pin.offsetHeight - window.innerHeight }; }
-  function onScroll() {
-    if (!pin) return;
-    var m = pinMetrics(), p = (window.scrollY - m.top) / m.len;
-    if (p < -0.05 || p > 1.05) { if (open && (p < -0.3 || p > 1.3)) close(); return; }
-    p = Math.max(0, Math.min(.999, p));
-    setProg(Math.max(0, p * n - .5));
-    var idx = Math.floor(p * n);
-    if (hint) hint.classList.toggle('last', idx === n - 1);
-    if (idx !== lastIdx) { if (open) close(); var dir = idx > lastIdx ? 1 : -1; lastIdx = idx; go(idx, dir); }
-  }
-  var ticking = false;
-  window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(function () { ticking = false; onScroll(); }); } }, { passive: true });
-  // clicks, keys and swipes scroll the page to the matching slice so the two stay in step
-  function scrollToIdx(i) {
-    if (!pin) return;
-    var m = pinMetrics();
-    window.scrollTo({ top: m.top + (i + .5) / n * m.len, behavior: reduce ? 'auto' : 'smooth' });
-  }
-  window.PBM_SHOW = { scrollToIdx: scrollToIdx };
+  window.PBM_SHOW = { go: go };
+  // live menu prices from the dashboard
   window.addEventListener('pbm:change', function () { P.load(); Array.prototype.forEach.call(document.querySelectorAll('[data-pid]'), function (el) { var it = P.item(el.getAttribute('data-pid')); if (it) el.textContent = P.money(it.price); }); });
-  function placeSnaps() {
-    if (!pin) return;
-    pin.querySelectorAll('.snap').forEach(function (x) { x.remove(); });
-    var len = pin.offsetHeight - window.innerHeight;
-    for (var i = 0; i < n; i++) {
-      var m = document.createElement('i'); m.className = 'snap'; m.setAttribute('aria-hidden', 'true');
-      m.style.top = (i === 0 ? 0 : ((i + .5) / n * len)) + window.innerHeight / 2 + 'px';
-      pin.appendChild(m);
-    }
-  }
-  placeSnaps(); window.addEventListener('resize', placeSnaps);
 
-  window.addEventListener('resize', function () { if (open) openGeo(els[active]); sizePins(); els.forEach(function (el) { setPos(el, el._off, true); }); });
-  sizePins(); layout(0); setProg(0);
-
-  /* ---------- cursor label ----------
-     on a mouse, a small disc follows the pointer and says what a click will do */
-  var cur = document.getElementById('cur');
-  if (cur && matchMedia('(hover:hover) and (pointer:fine)').matches && !reduce) {
-    var cx = 0, cy = 0, tx = 0, ty = 0, raf = 0, label = '';
-    var tick = function () {
-      cx += (tx - cx) * .2; cy += (ty - cy) * .2;
-      cur.style.transform = 'translate3d(' + cx.toFixed(1) + 'px,' + cy.toFixed(1) + 'px,0)';
-      raf = Math.abs(tx - cx) + Math.abs(ty - cy) > .3 ? requestAnimationFrame(tick) : 0;
-    };
-    var say = function (t) {
-      if (t === label) return; label = t;
-      stage.classList.toggle('has-cur', !!t);
-      cur.classList.toggle('on', !!t);
-      if (t) cur.firstChild.textContent = t;
-    };
-    stage.addEventListener('pointermove', function (e) {
-      var r = stage.getBoundingClientRect(), first = !cur.classList.contains('on');
-      tx = e.clientX - r.left; ty = e.clientY - r.top;
-      if (first) { cx = tx; cy = ty; }
-      var g = e.target.closest('.go'), d = e.target.closest('.pnl.is-on [data-dish]');
-      if (e.target.closest('a,button:not(.go)')) say('');
-      else if (g && !open) say(g.parentNode._off > 0 ? 'Next' : 'Back');
-      else if (d) say(open ? 'Close' : 'Open');
-      else say('');
-      if (!raf) raf = requestAnimationFrame(tick);
-    });
-    stage.addEventListener('pointerleave', function () { say(''); });
-    stage.addEventListener('click', function (e) {
-      setTimeout(function () { label = '#'; say(e.target.closest('[data-dish]') ? (open ? 'Close' : 'Open') : ''); }, 0);
-    });
-  }
+  var rz = 0;
+  window.addEventListener('resize', function () {
+    cancelAnimationFrame(rz);
+    rz = requestAnimationFrame(function () { sizePins(); if (open) openGeo(els[active]); place(true); });
+  });
+  sizePins(); layout(); place(true);
 
   /* ---------- opening act ----------
      a curtain: the wordmark rises, a baguette draws itself, then the curtain
@@ -341,13 +317,12 @@
   }
   if (!intro || reduce || window.scrollY > 40) { if (intro) intro.setAttribute('hidden', ''); show.classList.remove('is-intro'); els[active].classList.add('fresh'); return; }
   intro.querySelector('.intro-wm').innerHTML = letters('Paris Bánh Mì');
-  if (window.PBM_ART) intro.querySelector('.intro-bread').innerHTML = window.PBM_ART.outline;
   lock(true);
   requestAnimationFrame(function () { requestAnimationFrame(function () { root.classList.add('intro-a'); }); });
-  tids.push(setTimeout(function () { root.classList.add('intro-b'); }, 1700));
-  tids.push(setTimeout(function () { show.classList.remove('is-intro'); }, 1850));
-  tids.push(setTimeout(function () { els[active].classList.add('fresh'); }, 2500));
-  tids.push(setTimeout(function () { ended = true; lock(false); if (intro) intro.setAttribute('hidden', ''); }, 3000));
+  tids.push(setTimeout(function () { root.classList.add('intro-b'); }, 2000));
+  tids.push(setTimeout(function () { show.classList.remove('is-intro'); }, 2150));
+  tids.push(setTimeout(function () { els[active].classList.add('fresh'); }, 2800));
+  tids.push(setTimeout(function () { ended = true; lock(false); if (intro) intro.setAttribute('hidden', ''); }, 3300));
   intro.addEventListener('click', finish);
   document.addEventListener('keydown', function once() { document.removeEventListener('keydown', once); if (!ended) finish(); });
 })();

@@ -11,7 +11,7 @@
 <meta property="og:image" content="https://images.squarespace-cdn.com/content/v1/6aadbc1f047f6c06495e6b21/97d5b9b3-c791-48b4-ba5d-2bca6cd94b03/ParisBanhMiRestaurant_image.jpg?format=1500w">
 <link rel="icon" href="https://images.squarespace-cdn.com/content/v1/6aadbc1f047f6c06495e6b21/494f2d9a-bf83-4a7b-ba03-4f45711fdffc/44250_Logo.png?format=100w">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Be+Vietnam+Pro:wght@300;400;500;600&family=Azeret+Mono:wght@400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Be+Vietnam+Pro:wght@300;400;500;600&family=Azeret+Mono:wght@400&family=Shrikhand&family=Paytone+One&family=Fraunces:opsz,wght,SOFT,WONK@9..144,800..900,0..100,0..1&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/site.css">
 <link rel="stylesheet" href="assets/show.css">
 <link rel="stylesheet" href="assets/home.css">
@@ -20,14 +20,13 @@
 <body>
 <a class="skip" href="#menu">Skip to the menu</a>
 <div class="intro" id="intro" aria-hidden="true">
-  <div class="intro-bread"></div>
+  <div class="intro-mark"><span class="intro-arch"></span><img class="intro-plate" src="assets/img/hero/banhmi.webp" alt="" width="900" height="900" fetchpriority="high"></div>
   <p class="intro-wm">Paris Bánh Mì</p>
-  <p class="intro-sub">Lincoln, Nebraska</p>
-  <span class="intro-line"><i></i></span>
+  <p class="intro-sub">Bánh mì <i>✦</i> Phở <i>✦</i> Bún <i>✦</i> Lincoln, NE</p>
 </div>
 
 <main id="top">
-  <!-- SHOWCASE: pinned while you scroll; each screen of scrolling moves one panel across -->
+  <!-- SHOWCASE: one screen tall; swipe, drag or use the arrows to move sideways, scroll to go past -->
   <div class="show-pin" id="showPin">
   <section class="show is-intro" aria-label="Paris Bánh Mì, signature dishes">
     <header class="show-bar">
@@ -35,13 +34,14 @@
         <img src="https://images.squarespace-cdn.com/content/v1/6aadbc1f047f6c06495e6b21/494f2d9a-bf83-4a7b-ba03-4f45711fdffc/44250_Logo.png?format=300w" alt="" width="34" height="34">
         <span>Paris Bánh Mì</span>
       </a>
-      <nav aria-label="Main"><a href="#top" aria-current="page">Home</a><a href="#menu">Menu</a><a href="#trays">Office trays</a><a href="#visit">Visit</a></nav>
+      <nav aria-label="Main"><a href="#top" aria-current="page">Home</a><a href="#menu">Menu</a><a href="#catering">Catering</a><a href="#visit">Visit</a><a href="#reviews">Reviews</a></nav>
       <a class="go-order" href="#menu">Order pickup</a>
     </header>
-    <div class="stage" id="stage" tabindex="0" aria-roledescription="carousel" aria-label="Paris Bánh Mì and its signature dishes. Scroll, or use the left and right arrow keys, to browse.">
+    <div class="stage" id="stage" tabindex="0" aria-roledescription="carousel" aria-label="Paris Bánh Mì and its signature dishes. Swipe, or use the left and right arrow keys, to browse.">
       <button class="x" id="showX" type="button" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button>
       <div class="dots" id="dots" aria-label="Signature dishes"></div>
-      <div class="cur" id="cur" aria-hidden="true"><span></span></div>
+      <a class="skip-down" href="#menu"><span>Skip to the menu</span><i aria-hidden="true">↓</i></a>
+      <div class="arrows"><button type="button" data-prev aria-label="Previous dish">←</button><button type="button" data-next aria-label="Next dish">→</button></div>
     </div>
     <p class="sr" id="showLive" aria-live="polite" style="position:absolute;left:-9999px"></p>
   </section>
@@ -50,21 +50,21 @@
   <!-- MENU BOARD: three panel, categories / items / ticket -->
   <section class="board" id="menu" aria-labelledby="menu-h">
     <div class="board-head">
-      <div class="bh-l">
-        <p class="label"><em>Thực đơn</em><span>Order ahead for pickup</span></p>
-        <h2 id="menu-h" data-split>The menu</h2>
+      <p class="mh-k"><span>Paris Bánh Mì</span><span>Thực đơn</span><span>Lincoln, NE</span></p>
+      <div class="mh-t">
+        <span class="stk stk-pink" aria-hidden="true">Order ahead<br>skip the line</span>
+        <h2 id="menu-h" class="menu-title" aria-label="Menu"><span class="mt-c" style="--i:0">M</span><span class="mt-c" style="--i:1">e</span><span class="mt-c" style="--i:2">n</span><span class="mt-c" style="--i:3">u</span></h2>
+        <span class="stk stk-star" aria-hidden="true"><svg viewBox="0 0 200 200"><polygon points="200.0,100.0 184.3,116.8 192.4,138.3 171.5,147.8 170.7,170.7 147.8,171.5 138.3,192.4 116.8,184.3 100.0,200.0 83.2,184.3 61.7,192.4 52.2,171.5 29.3,170.7 28.5,147.8 7.6,138.3 15.7,116.8 0.0,100.0 15.7,83.2 7.6,61.7 28.5,52.2 29.3,29.3 52.2,28.5 61.7,7.6 83.2,15.7 100.0,0.0 116.8,15.7 138.3,7.6 147.8,28.5 170.7,29.3 171.5,52.2 192.4,61.7 184.3,83.2"/></svg><b id="pickupLine">Ready in 15 min</b></span>
       </div>
-      <div class="bh-r">
-        <label class="msearch"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l4 4"/></svg><input id="msearch" type="search" placeholder="Search the menu" aria-label="Search the menu" autocomplete="off"></label>
-        <p class="pickup"><i aria-hidden="true"></i><span id="pickupLine">Pickup at 1701 Pine Lake Rd</span></p>
-      </div>
+      <p class="mh-sub">Tap anything to add it.<span class="hv"> Hover for a look.</span></p>
+      <label class="msearch"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l4 4"/></svg><input id="msearch" type="search" placeholder="Search the menu" aria-label="Search the menu" autocomplete="off"></label>
     </div>
-    <div class="favs" id="favs" aria-label="Lincoln favourites"></div>
     <div class="board-grid">
       <nav class="cats" aria-label="Menu sections" id="cats"></nav>
       <div class="items" id="items" aria-live="polite">
         <div class="sk-row"></div><div class="sk-row"></div><div class="sk-row"></div><div class="sk-row"></div>
       </div>
+      <div class="peek" id="peek" aria-hidden="true"><img alt=""><span class="peek-s">+ Add</span></div>
       <p class="price-note">Prices match the shop's current DoorDash listing; counter prices are loaded before launch.</p>
       <aside class="ticket-wrap" id="ticketWrap" aria-label="Your order ticket">
         <button class="ticket-bar" id="ticketBar" type="button" aria-expanded="false" aria-controls="ticket">
@@ -107,90 +107,116 @@
     </div>
   </section>
 
-  <!-- OFFICE TRAYS: the form on the left, the tray itself on the right -->
-  <section class="trays" id="trays" aria-labelledby="trays-h">
-    <div class="tb" aria-hidden="true">
-      <div class="tb-table" id="tbTable"></div>
-      <div class="tb-read">
-        <p class="tb-total"><span id="tbTotal">$278.00</span><small>before tax</small></p>
-        <p class="tb-line"><b id="tbTrays">4</b> trays<i></i><b id="tbSand">24</b> bánh mì<i></i><b id="tbFree">4</b> on the house</p>
-      </div>
+  <!-- CATERING: office trays -->
+  <section class="cater" id="catering" aria-labelledby="cater-h">
+    <p class="vk"><span>Paris Bánh Mì</span><span>Tiệc &amp; văn phòng</span><span>Lincoln, NE</span></p>
+    <div class="vt">
+      <h2 id="cater-h" class="ctitle" data-vt>Catering</h2>
+      <span class="vstk cstk-star" aria-hidden="true"><svg viewBox="0 0 200 200"><polygon points="200.0,100.0 184.3,116.8 192.4,138.3 171.5,147.8 170.7,170.7 147.8,171.5 138.3,192.4 116.8,184.3 100.0,200.0 83.2,184.3 61.7,192.4 52.2,171.5 29.3,170.7 28.5,147.8 7.6,138.3 15.7,116.8 0.0,100.0 15.7,83.2 7.6,61.7 28.5,52.2 29.3,29.3 52.2,28.5 61.7,7.6 83.2,15.7 100.0,0.0 116.8,15.7 138.3,7.6 147.8,28.5 170.7,29.3 171.5,52.2 192.4,61.7 184.3,83.2"/></svg><b>Sixth<br>free</b></span>
+      <span class="vstk cstk-pill" aria-hidden="true">Lunch for the<br>whole floor</span>
     </div>
-    <div class="trays-in">
-      <p class="label">Office trays</p>
-      <h2 id="trays-h" data-split>Lunch for|the whole floor.</h2>
-      <p class="lede">Buy five bánh mì, the sixth is on the house. Tell us the headcount and the time, and the counter confirms by text or email.</p>
-      <form class="tray-form" id="trayForm" novalidate>
-        <div class="f f-range">
-          <div class="rg-top"><label for="heads" class="rg-l"><span>How many people</span></label>
-            <div class="rg-q" role="group" aria-label="Quick headcounts"><button type="button" data-h="12">12</button><button type="button" data-h="30">30</button><button type="button" data-h="60">60</button><button type="button" data-h="90">The whole floor</button></div></div>
-          <p class="rg-n"><output id="headsOut" for="heads">24</output><span>people</span></p>
-          <div class="rg"><div class="rg-ticks" id="rgTicks" aria-hidden="true"></div><input type="range" id="heads" min="6" max="90" step="1" value="24" aria-describedby="trayEst"></div>
+    <div class="cgrid">
+      <div class="cleft">
+        <p class="cbig">Buy five bánh mì, the sixth is on the house.</p>
+        <ul class="csteps">
+          <li><b>1</b><span><strong>Six to a tray.</strong> A tray is six sandwiches, mix and match from the menu.</span></li>
+          <li><b>2</b><span><strong>Tell us the headcount.</strong> We work out the trays and the time.</span></li>
+          <li><b>3</b><span><strong>We confirm by text or email.</strong> Pick up hot and fresh, or ask about delivery.</span></li>
+        </ul>
+        <p class="cfrom">Trays from <b id="cFrom">$69.50</b> each, before tax</p>
+      </div>
+      <form class="cform" id="trayForm" novalidate>
+        <p class="cf-l">How many people?</p>
+        <div class="cq" role="group" aria-label="Headcount">
+          <button type="button" data-h="12">12</button><button type="button" data-h="30">30</button><button type="button" data-h="60">60</button><button type="button" data-h="90">90</button>
         </div>
-        <p class="est" id="trayEst"></p>
-        <div class="f2">
-          <label class="f"><span>Pickup date</span><input type="date" id="tdate" required></label>
-          <label class="f"><span>Pickup time</span><select id="ttime"></select></label>
+        <div class="cn"><button type="button" class="cm" data-step="-1" aria-label="One fewer person">−</button><label class="cnum"><input id="heads" type="number" min="6" max="200" step="1" value="24" inputmode="numeric"><span>people</span></label><button type="button" class="cm" data-step="1" aria-label="One more person">+</button></div>
+        <p class="cest" id="trayEst" aria-live="polite"></p>
+        <div class="c2">
+          <label class="cf"><span>Pickup date</span><input type="date" id="tdate" required></label>
+          <label class="cf"><span>Pickup time</span><select id="ttime"></select></label>
         </div>
-        <div class="f2">
-          <label class="f"><span>Your name</span><input id="tname" autocomplete="name" required></label>
-          <label class="f"><span>Phone</span><input id="tphone" type="tel" autocomplete="tel" required></label>
+        <div class="c2">
+          <label class="cf"><span>Your name</span><input id="tname" autocomplete="name" required></label>
+          <label class="cf"><span>Phone</span><input id="tphone" type="tel" autocomplete="tel" required></label>
         </div>
-        <div class="f2">
-          <label class="f"><span>Email (optional)</span><input id="temail" type="email" autocomplete="email" placeholder="So we can send the confirmation"></label>
-          <label class="f"><span>Company or event (optional)</span><input id="tco" autocomplete="organization"></label>
+        <div class="c2">
+          <label class="cf"><span>Email (optional)</span><input id="temail" type="email" autocomplete="email" placeholder="For the confirmation"></label>
+          <label class="cf"><span>Company or event</span><input id="tco" autocomplete="organization"></label>
         </div>
-        <button class="pill pill-order" type="submit">Request the trays</button>
-        <p class="fine light" id="trayMsg" role="status"></p>
+        <button class="vbtn vbtn-red cgo" type="submit">Request the trays <i aria-hidden="true">→</i></button>
+        <p class="cmsg" id="trayMsg" role="status"></p>
       </form>
     </div>
   </section>
 
-  <!-- STORY: centred stack, photographs scattered round it -->
-  <section class="story" aria-labelledby="story-h">
-    <div class="story-in">
-      <h2 id="story-h" data-split>Paris bread.|Saigon filling.|Lincoln lunch.</h2>
-      <p>Bánh mì started when the French baguette met Vietnamese cooking. The crust shatters, the pickles snap, the herbs do the rest. Pair it with a phở on a cold day or a taro milk tea on any day.</p>
-    </div>
-    <div class="story-ph">
-      <figure class="sc sc-1 sk"><img loading="lazy" src="https://menufyproduction.imgix.net/638924265486288456%2B1836805.png?auto=compress%2Cformat&fit=crop&w=900&h=1100" alt="Bánh mì sandwiches"></figure>
-      <figure class="sc sc-2 sk"><img loading="lazy" src="https://menufyproduction.imgix.net/638924265491021912%2B1836808.png?auto=compress%2Cformat&fit=crop&w=900&h=1100" alt="Milk tea and boba drinks"></figure>
-      <figure class="sc sc-3 sk"><img loading="lazy" src="https://menufyproduction.imgix.net/638924265487829463%2B1836806.png?auto=compress%2Cformat&fit=crop&w=900&h=900" alt="A croissant sandwich"></figure>
-    </div>
-  </section>
-
-  <!-- VISIT: label rotated down the left edge -->
+  <!-- VISIT: where we are, hours, the map in an arch -->
   <section class="visit" id="visit" aria-labelledby="visit-h">
-    <div class="visit-in">
-      <h2 id="visit-h" data-split>Come by|the counter.</h2>
-      <div class="visit-grid">
-        <div>
-          <p class="label">Address</p>
+    <p class="vk"><span>Paris Bánh Mì</span><span>Ghé chơi nhé</span><span>Lincoln, NE</span></p>
+    <div class="vt">
+      <h2 id="visit-h" class="vtitle" data-vt>Come by!</h2>
+      <span class="vstk vstk-pink" aria-hidden="true">Walk-ins<br>welcome</span>
+      <span class="vstk vstk-star" aria-hidden="true"><svg viewBox="0 0 200 200"><polygon points="200.0,100.0 184.3,116.8 192.4,138.3 171.5,147.8 170.7,170.7 147.8,171.5 138.3,192.4 116.8,184.3 100.0,200.0 83.2,184.3 61.7,192.4 52.2,171.5 29.3,170.7 28.5,147.8 7.6,138.3 15.7,116.8 0.0,100.0 15.7,83.2 7.6,61.7 28.5,52.2 29.3,29.3 52.2,28.5 61.7,7.6 83.2,15.7 100.0,0.0 116.8,15.7 138.3,7.6 147.8,28.5 170.7,29.3 171.5,52.2 192.4,61.7 184.3,83.2"/></svg><b id="vOpen">Open<br>daily</b></span>
+    </div>
+    <div class="vgrid">
+      <div class="vinfo">
+        <div class="vb">
+          <p class="vl">Find us</p>
           <p class="vbig">1701 Pine Lake Rd, Suite 7<br>Lincoln, NE 68512</p>
-          <a class="textlink dir" href="https://www.google.com/maps/search/?api=1&query=Paris+Banh+Mi+1701+Pine+Lake+Rd+Suite+7+Lincoln+NE+68512" target="_blank" rel="noopener">Directions</a>
+          <a class="vbtn vbtn-cream" href="https://www.google.com/maps/search/?api=1&query=Paris+Banh+Mi+1701+Pine+Lake+Rd+Suite+7+Lincoln+NE+68512" target="_blank" rel="noopener">Get directions <i aria-hidden="true">↗</i></a>
         </div>
-        <div>
-          <p class="label">Hours</p>
-          <dl class="hours" id="hours">
-            <dt>Monday to Saturday</dt><dd>10 AM to 8 PM</dd>
-            <dt>Sunday</dt><dd>10 AM to 6 PM</dd>
+        <div class="vb">
+          <p class="vl">Hours <span class="open-now" id="openNow"></span></p>
+          <dl class="vhours" id="hours">
+            <div data-d="1,2,3,4,5,6"><dt>Monday to Saturday</dt><dd>10 AM to 8 PM</dd></div>
+            <div data-d="0"><dt>Sunday</dt><dd>10 AM to 6 PM</dd></div>
           </dl>
-          <p class="open-now mono" id="openNow"></p>
         </div>
-        <div>
-          <p class="label">Call</p>
+        <div class="vb">
+          <p class="vl">Say hi</p>
           <p class="vbig"><a href="tel:+15313506021">(531) 350-6021</a></p>
-          <a class="textlink" href="https://www.facebook.com/parisbanhmi.lincoln/" target="_blank" rel="noopener">Facebook</a>
+          <a class="vbtn vbtn-line" href="https://www.facebook.com/parisbanhmi.lincoln/" target="_blank" rel="noopener">Facebook <i aria-hidden="true">↗</i></a>
         </div>
+      </div>
+      <div class="vmap">
+        <div class="varch"><iframe title="Map to Paris Bánh Mì Lincoln" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=1701+Pine+Lake+Rd+Suite+7+Lincoln+NE+68512&amp;z=15&amp;output=embed"></iframe></div>
+        <a class="vpin" href="https://www.google.com/maps/search/?api=1&query=Paris+Banh+Mi+1701+Pine+Lake+Rd+Suite+7+Lincoln+NE+68512" target="_blank" rel="noopener"><span>Open<br>in Maps</span></a>
       </div>
     </div>
   </section>
+
+  <!-- WORD ON THE STREET -->
+  <section class="talk" id="reviews" aria-labelledby="talk-h">
+    <p class="vk"><span>Lời khen</span><span>What people say</span><span>Lincoln, NE</span></p>
+    <h2 id="talk-h" class="ttitle" data-vt>Word on the street</h2>
+    <div class="tcards">
+      <figure class="tc tc-pink"><span class="tq" aria-hidden="true">“</span><p class="ts" aria-hidden="true">★★★★★</p><blockquote>Crackly baguette, pickles that snap, and the pork is properly charred. Worth the drive.</blockquote><figcaption><b>Sample review</b> · swap in a real one</figcaption></figure>
+      <figure class="tc tc-green"><span class="tq" aria-hidden="true">“</span><p class="ts" aria-hidden="true">★★★★★</p><blockquote>Got the phở on a freezing day. Rich broth, fast service. Already planning the next one.</blockquote><figcaption><b>Sample review</b> · swap in a real one</figcaption></figure>
+      <figure class="tc tc-orange"><span class="tq" aria-hidden="true">“</span><p class="ts" aria-hidden="true">★★★★★</p><blockquote>We ordered trays for the whole office. Everyone asked where it was from.</blockquote><figcaption><b>Sample review</b> · swap in a real one</figcaption></figure>
+    </div>
+    <div class="tact">
+      <a class="vbtn vbtn-red" href="https://www.google.com/search?q=Paris+Banh+Mi+1701+Pine+Lake+Rd+Lincoln+NE+reviews" target="_blank" rel="noopener">Read our Google reviews <i aria-hidden="true">↗</i></a>
+      <a class="vbtn vbtn-ink" href="https://www.google.com/search?q=Paris+Banh+Mi+1701+Pine+Lake+Rd+Lincoln+NE+reviews" target="_blank" rel="noopener">Leave a review <i aria-hidden="true">↗</i></a>
+    </div>
+    <div class="belt" aria-hidden="true"><div class="belt-in"><span>Bánh mì ✦ Phở ✦ Bún ✦ Corn dogs ✦ Milk tea ✦ Egg rolls ✦ Bánh mì ✦ Phở ✦ Bún ✦ Corn dogs ✦ Milk tea ✦ Egg rolls ✦ </span><span>Bánh mì ✦ Phở ✦ Bún ✦ Corn dogs ✦ Milk tea ✦ Egg rolls ✦ Bánh mì ✦ Phở ✦ Bún ✦ Corn dogs ✦ Milk tea ✦ Egg rolls ✦ </span></div></div>
+  </section>
 </main>
 
-<footer class="foot">
-  <span>© <span id="yr">2026</span> Paris Bánh Mì Lincoln</span>
-  <a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="owner.html">Owner screen</a>
-  <span class="credit">Proposal by Studio 1801</span>
+<footer class="sfoot">
+  <div class="sf-top">
+    <p class="sf-wm" aria-label="Paris Bánh Mì">Paris Bánh Mì<sup>Lincoln</sup></p>
+    <div class="sf-cols">
+      <div><p class="sf-h">Visit</p><p>1701 Pine Lake Rd, Suite 7<br>Lincoln, NE 68512</p><a href="https://www.google.com/maps/search/?api=1&query=Paris+Banh+Mi+1701+Pine+Lake+Rd+Suite+7+Lincoln+NE+68512" target="_blank" rel="noopener">Directions ↗</a></div>
+      <div><p class="sf-h">Hours</p><p>Mon to Sat, 10 AM to 8 PM<br>Sunday, 10 AM to 6 PM</p><a href="tel:+15313506021">(531) 350-6021</a></div>
+      <div><p class="sf-h">Order</p><p><a href="#menu">Menu</a><br><a href="#catering">Catering</a><br><a href="#top">Signature dishes</a><br><a href="#reviews">Reviews</a></p></div>
+      <div><p class="sf-h">Follow</p><p><a href="https://www.facebook.com/parisbanhmi.lincoln/" target="_blank" rel="noopener">Facebook ↗</a></p></div>
+    </div>
+  </div>
+  <div class="sf-bot">
+    <span>© <span id="yr">2026</span> Paris Bánh Mì Lincoln</span>
+    <a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="owner.html">Owner screen</a>
+    <span class="credit">Proposal by Studio 1801</span>
+  </div>
 </footer>
 
 <script src="assets/store.js"></script>
