@@ -427,3 +427,16 @@ html.intro-b .intro>*{transition:opacity .4s,transform .8s cubic-bezier(.76,0,.2
   .plate,.hstk,.pstar{opacity:1!important;transform:none!important}
   .pstar svg,.h-star svg{animation:none!important}
 }
+
+/* top bar: same toolbox as the menu, lightly */
+.show-bar .mk{font:900 25px/1 'Fraunces',Georgia,serif;font-variation-settings:'SOFT' 100,'WONK' 1;text-transform:none;letter-spacing:-.025em;transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.show-bar .mk:hover{transform:rotate(-2deg) scale(1.03)}
+.show-bar nav{gap:4px}
+.show-bar nav a{font:400 14px/1 'Paytone One','Be Vietnam Pro',sans-serif;letter-spacing:.01em;padding:10px 15px;border-radius:999px;opacity:.85;transition:background .25s,color .25s,opacity .25s,transform .35s cubic-bezier(.3,1.6,.5,1)}
+.show-bar nav a::after{display:none}
+.show-bar nav a:hover{background:#FF8FC4;color:#28141A;opacity:1;transform:translateY(-2px) rotate(-2deg)}
+.show-bar nav a[aria-current]{background:#FFF4E6;color:#28141A}
+.go-order{font:400 14.5px/1 'Paytone One','Be Vietnam Pro',sans-serif;padding:14px 22px;background:#E3281C;box-shadow:3px 4px 0 #FF8FC4;transition:transform .35s cubic-bezier(.3,1.6,.5,1),box-shadow .25s,color .3s}
+.go-order::before{display:none}
+.go-order:hover{color:#FFF4E6;transform:translate(-1px,-2px) rotate(-1.5deg);box-shadow:5px 6px 0 #FF8FC4}
+.go-order:active{transform:translate(2px,3px);box-shadow:1px 1px 0 #FF8FC4}
