@@ -408,9 +408,10 @@
         return '<div class="mrow' + (gone ? ' gone' : '') + '">' +
           '<img class="mph" src="assets/img/menu/' + esc(it.id) + '.webp" alt="" loading="lazy" decoding="async" onerror="this.style.visibility=\'hidden\'">' +
           '<div class="mnm"><b>' + esc(it.name) + '</b><span>' + esc(it.vi) + (code ? '<i>' + code + '</i>' : '') + '</span>' +
+            '<input class="mdesc" data-desc="' + esc(it.id) + '" maxlength="140" value="' + esc(it.desc || '') + '" placeholder="Add a short description" aria-label="' + esc(it.name) + ' description">' +
             (gone && !off ? '<em class="mwhy">Out of ' + esc(((P.STOCK.filter(function (k) { return k.key === it.stock; })[0]) || {}).name || 'stock').toLowerCase() + '</em>' : '') + '</div>' +
           '<div class="mpr' + (mine ? ' changed' : '') + '"><label><span>$</span><input inputmode="decimal" data-price="' + it.id + '" value="' + it.price.toFixed(2) + '" aria-label="' + esc(it.name) + ' price"></label>' +
-            (mine ? '<button type="button" class="mwas" data-mreset="' + it.id + '" title="Back to ' + money(P.BASE[it.id]) + '">was ' + money(P.BASE[it.id]) + '</button>' : '') + '</div>' +
+            (mine ? '<button type="button" class="mwas" data-mreset="' + it.id + '" title="Back to ' + money(P.BASE[it.id]) + '">was ' + money(P.BASE[it.id]) + '</button>' : '') + (it.custom ? '<button type="button" class="mdel" data-mdel="' + esc(it.id) + '" title="Remove this dish">Remove</button>' : '') + '</div>' +
           '<label class="mav"><input type="checkbox" data-avail="' + it.id + '"' + (off ? '' : ' checked') + ' aria-label="' + esc(it.name) + ' available"><span class="sw"></span><span class="on">Available</span><span class="off">Sold out</span></label>' +
         '</div>';
       }).join('') + '</div></section>';
@@ -563,6 +564,7 @@
       return;
     }
     if (t.hasAttribute('data-traydl')) { if (window.PBMDL_fromTray) window.PBMDL_fromTray(+t.getAttribute('data-traydl')); return; }
+    if (t.hasAttribute('data-mdel')) { if (!t.dataset.sure) { t.dataset.sure = 1; t.textContent = 'Sure?'; setTimeout(function () { t.dataset.sure = ''; t.textContent = 'Remove'; }, 3000); return; } var ds = P.load(), did2 = t.getAttribute('data-mdel'); ds.custom = (ds.custom || []).filter(function (c) { return c.id !== did2; }); stamp(ds, 'Dish removed'); P.save(ds); toast('Removed from the menu'); return; }
     if (t.hasAttribute('data-mreset')) { var ms = P.load(), mid = t.getAttribute('data-mreset'); if (ms.prices) delete ms.prices[mid]; stamp(ms, P.item(mid).name + ' back to ' + money(P.BASE[mid])); P.save(ms); toast('Price reset'); return; }
     if (t.hasAttribute('data-mcat')) { mCat = t.getAttribute('data-mcat'); renderMenu(P.load()); return; }
     if (t.hasAttribute('data-pv')) {
@@ -594,6 +596,11 @@
       if (!t.checked && i > -1) s.soldout.splice(i, 1);
       stamp(s, P.item(id).name + (t.checked ? ' sold out' : ' back on')); t.blur(); P.save(s);
     }
+    if (t.hasAttribute('data-desc')) {
+      s = P.load(); var did = t.getAttribute('data-desc'), dv = t.value.trim(); s.descs = s.descs || {};
+      if (dv === P.BASED[did]) delete s.descs[did]; else s.descs[did] = dv;
+      stamp(s, P.item(did).name + ' description'); t.blur(); P.save(s); toast('Description updated on the website'); return;
+    }
     if (t.hasAttribute('data-price')) {
       s = P.load(); var pid = t.getAttribute('data-price'), v = Math.round(parseFloat(t.value) * 100) / 100;
       if (!(v > 0 && v < 1000)) { t.value = P.item(pid).price.toFixed(2); return; }
@@ -601,6 +608,15 @@
       if (v === P.BASE[pid]) delete s.prices[pid]; else s.prices[pid] = v;
       stamp(s, P.item(pid).name + ' now ' + money(v)); t.blur(); P.save(s); toast('Price updated on the website');
     }
+  });
+  $('#mAdd').addEventListener('click', function () { var f = $('#mNew'); $('#mdCat').innerHTML = P.MENU.map(function (c) { return '<option value="' + c.cat + '">' + esc(c.name) + '</option>'; }).join(''); f.hidden = !f.hidden; if (!f.hidden) $('#mdName').focus(); });
+  $('#nCancel').addEventListener('click', function () { $('#mNew').hidden = true; });
+  $('#mNew').addEventListener('submit', function (e) {
+    e.preventDefault(); var pr = Math.round(parseFloat($('#mdPrice').value) * 100) / 100, nm = $('#mdName').value.trim();
+    if (!nm || !(pr > 0 && pr < 1000)) { toast('Add a name and a price'); return; }
+    var s = P.load(); s.custom = s.custom || []; var id = 'X' + Date.now().toString(36).toUpperCase();
+    s.custom.push({ id: id, cat: $('#mdCat').value, name: nm, vi: $('#mdVi').value.trim(), desc: $('#mdDesc').value.trim(), price: pr });
+    stamp(s, nm + ' added'); this.reset(); this.hidden = true; P.save(s); toast(nm + ' is on the website');
   });
   $('#mFind').addEventListener('input', function () { renderMenu(P.load()); });
 

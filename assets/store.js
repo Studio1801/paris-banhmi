@@ -58,10 +58,14 @@
     return s;
   }
   // Owner price edits are kept as overrides and applied to the shared menu on every read.
-  var BASE = {}; ITEMS.forEach(function (it) { BASE[it.id] = it.price; });
+  var BASE = {}, BASED = {}; ITEMS.forEach(function (it) { BASE[it.id] = it.price; BASED[it.id] = it.desc || ''; });
   function prices(s) {
     var o = (s && s.prices) || {};
-    ITEMS.forEach(function (it) { it.price = typeof o[it.id] === 'number' ? o[it.id] : BASE[it.id]; });
+    var d = (s && s.descs) || {};
+    var cu = (s && s.custom) || [];
+    for (var i = ITEMS.length - 1; i >= 0; i--) if (ITEMS[i].custom && !cu.some(function (c) { return c.id === ITEMS[i].id; })) ITEMS.splice(i, 1);
+    cu.forEach(function (c) { if (!item(c.id)) { ITEMS.push({ id: c.id, cat: c.cat, name: c.name, vi: c.vi || '', desc: c.desc || '', price: c.price, stock: '_open', custom: true }); BASE[c.id] = c.price; BASED[c.id] = c.desc || ''; } });
+    ITEMS.forEach(function (it) { it.price = typeof o[it.id] === 'number' ? o[it.id] : BASE[it.id]; it.desc = typeof d[it.id] === 'string' ? d[it.id] : BASED[it.id]; });
     return s;
   }
   function load() {
@@ -76,6 +80,7 @@
   function item(id) { for (var i = 0; i < ITEMS.length; i++) if (ITEMS[i].id === id) return ITEMS[i]; return null; }
   function available(s, it) {
     if (s.soldout.indexOf(it.id) > -1) return 0;
+    if (it.custom) return 999;
     return Math.max(0, s.stock[it.stock] || 0);
   }
   function money(n) { return '$' + n.toFixed(2); }
@@ -133,7 +138,7 @@
 
   window.PBM = {
     MENU: MENU, ITEMS: ITEMS, STOCK: STOCK, TRAY_PRICE: TRAY_PRICE,
-    load: load, save: save, BASE: BASE, item: item, available: available, money: money,
+    load: load, save: save, BASE: BASE, BASED: BASED, item: item, available: available, money: money,
     slots: slots, fmt: fmt, lincolnTime: lincolnTime, lincolnYmd: lincolnYmd, slotTime: slotTime, dset: dset, nowParts: nowParts, HOURS: HOURS,
     reset: function () { save(fresh()); },
     KEY: KEY

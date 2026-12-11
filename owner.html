@@ -152,6 +152,8 @@
       <div class="stats" id="mStats"></div>
       <div class="menu-grid">
         <div>
+          <div class="mnew-bar"><button class="b b-red" type="button" id="mAdd">Add a dish</button></div>
+          <form class="mnew" id="mNew" hidden><div class="ef2"><label class="ef"><span>Dish name</span><input id="mdName" maxlength="40" required></label><label class="ef"><span>Vietnamese name (optional)</span><input id="mdVi" maxlength="40"></label></div><div class="ef2"><label class="ef"><span>Section</span><select id="mdCat"></select></label><label class="ef"><span>Price</span><input id="mdPrice" inputmode="decimal" placeholder="0.00" required></label></div><label class="ef"><span>Description</span><input id="mdDesc" maxlength="140" placeholder="One short line"></label><div class="mnew-b"><button class="b b-red" type="submit">Add to the menu</button><button class="mini" type="button" id="nCancel">Cancel</button></div></form>
           <div class="chips" id="mCats"></div>
           <label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="mFind" placeholder="Find a dish" autocomplete="off" aria-label="Find a dish"></label>
           <div id="mItems"></div>
