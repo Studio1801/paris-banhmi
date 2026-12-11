@@ -296,3 +296,4 @@ a.vbtn,a.vbtn:hover,.tact a,.dn-a,.vpin,.totop,.go-order,.mini a{text-decoration
 #p-menu .mrow .mpr{grid-column:2 / 4!important;grid-row:2!important}
 #p-menu .mrow .mside{grid-column:2 / 4!important;grid-row:3!important;justify-content:flex-start}
 #p-menu .mrow .mph-w{grid-row:1 / span 3}
+.pv-free{position:static!important}

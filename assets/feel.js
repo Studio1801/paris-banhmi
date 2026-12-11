@@ -190,7 +190,7 @@
     var desk = document.createElement('div'); desk.className = 'pv-frame desk';
     desk.innerHTML = '<div class="pv-chrome" aria-hidden="true">' + BAR + '</div><iframe title="Your website on a laptop" tabindex="-1"></iframe>';
     var ifrB = desk.querySelector('iframe');
-    var stage = document.createElement('div'); stage.className = 'pv-stage mode-both';
+    var stage = document.createElement('div'); stage.className = 'pv-stage mode-phone';
     box.insertBefore(stage, phone);
     var pdev = document.createElement('div'); pdev.className = 'pv-dev pv-dev-phone';
     ['a', 'b', 'c', 'd'].forEach(function (c) { var i = document.createElement('i'); i.className = 'pv-btn ' + c; pdev.appendChild(i); });
@@ -205,7 +205,7 @@
     // Both / Phone / Desktop
     var seg = box.querySelector('.seg');
     if (seg) {
-      seg.innerHTML = '<button type="button" data-mode="both" aria-pressed="true">Both</button><button type="button" data-mode="phone" aria-pressed="false">Phone</button><button type="button" data-mode="desk" aria-pressed="false">Desktop</button>';
+      seg.innerHTML = '<button type="button" data-mode="phone" aria-pressed="true">Phone</button><button type="button" data-mode="desk" aria-pressed="false">Desktop</button>';
       seg.addEventListener('click', function (e) {
         var b = e.target.closest('[data-mode]'); if (!b) return; e.stopPropagation();
         seg.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
@@ -220,7 +220,7 @@
       var pad = 28, w = W - pad * 2, mode = stage.className.match(/mode-(\w+)/)[1];
       var H;
       if (mode === 'phone') {
-        var ph = Math.min(wide ? Hmax - pad * 2 : 760, 900), pw = Math.min(w, Math.floor(ph * PW / (PH + SB)));
+        var pw = Math.min(w, Math.max(260, Math.min(390, Math.floor(w * .62))));
         H = size(phone, pw) + pad * 2;
         pdev.style.cssText = 'left:' + Math.round((W - pw) / 2) + 'px;top:' + pad + 'px';
       } else if (mode === 'desk') {
@@ -242,6 +242,9 @@
         pdev.style.cssText = 'left:' + Math.round(x0 + dw2 - pw2 * .6) + 'px;top:' + Math.round(pTop) + 'px';
       }
       stage.style.height = Math.round(H) + 'px';
+      // if the device is taller than the screen, let it scroll with the page instead of pinning it
+      var pin = box.closest('.ws-side') || box;
+      pin.classList.toggle('pv-free', wide && (H + 140 > innerHeight));
     }
     new ResizeObserver(lay).observe(stage); addEventListener('resize', lay);
     setTimeout(lay, 50);
