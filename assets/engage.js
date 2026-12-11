@@ -36,37 +36,70 @@
       { id: 'pp3', name: 'Lunch combo bar', kind: 'promo', title: 'Lunch combo, $11.', body: 'Any bánh mì with a drink, weekdays until 2 PM.', code: '', btn: 'Order lunch', go: 'menu', url: '', theme: 'chili', pos: 'bar', trig: { type: 'delay', sec: 2, pct: 50 }, freq: { type: 'session', days: 1 }, aud: 'all', start: '', end: '', on: false, stats: { shown: 0, clicks: 0, signups: 0 } }]);
     s.subs = (s.subs || []); s.engSeed = true; return s;
   }
-  function data() { var s = P.load(); if (!s.engSeed) { s = seed(s); P.save(s); } return s; }
+  function data() {
+    var s = P.load(), dirty = false; if (!s.engSeed) { s = seed(s); dirty = true; }
+    if (!s.orders.some(function (o) { return o.phone === '402-555-0142'; })) { s.orders.push({ no: 137, sample: true, name: 'Maria L.', phone: '402-555-0142', slot: 'Pickup', items: [{ id: 'B4', name: 'Shredded Chicken', qty: 2, price: 13.90 }, { id: 'D1', name: 'Paris by Night', qty: 1, price: 8.04 }], total: 35.84, status: 'done', at: Date.now() - 6 * 86400000 }); dirty = true; }
+    if (dirty) P.save(s); return s;
+  }
 
   /* ---------- CHAT ---------- */
   var cid = null, chatBuilt = false, lastUnread = null, resetTimer = null;
-  var QUICK = ['Yes, we can do that.', 'Your order is ready.', 'Give us 10 more minutes.', 'We open at 10 AM.', 'Thank you for your order!'];
+  var QUICK = ['Yes, we can do that.', 'Your order is ready.', 'Ten more minutes.', 'We open at 10 AM.', 'Thank you!'];
   function unreadN(s) { return (s.chats || []).reduce(function (n, c) { return n + (c.unread || 0); }, 0); }
+  var sideFor = null;
+  function digits(v) { return String(v || '').replace(/\D/g, ''); }
   function chatShell(s) {
-    $('#chatRoot').innerHTML = '<div class="chbar"><label class="tg"><input type="checkbox" id="chOn"><i></i><span>Chat is on for your website</span></label><label class="chgreet"><span>Welcome message</span><input id="chGreet" maxlength="160"></label></div>' +
-      '<div class="chat"><aside class="chlist" id="chList"></aside><section class="chthread"><header id="chHead"></header><div class="chmsgs" id="chMsgs"></div><div class="chquick" id="chQuick"></div>' +
-      '<form class="chform" id="chForm"><textarea id="chText" rows="1" placeholder="Write a reply" aria-label="Reply"></textarea><button class="b b-red" type="submit">Send</button></form></section></div>';
+    $('#chatRoot').innerHTML = '<div class="stats band" id="chStats"></div>' +
+      '<div class="chset"><label class="tg"><input type="checkbox" id="chOn"><i></i><span>Chat is on for your website</span></label><label class="chgreet"><span>First thing customers see</span><input id="chGreet" maxlength="160"></label></div>' +
+      '<div class="chat"><aside class="chlist" id="chList" aria-label="Conversations"></aside><section class="chthread"><header id="chHead"></header><div class="chmsgs" id="chMsgs"></div>' +
+      '<div class="chquick" id="chQuick"><span>Saved replies</span></div>' +
+      '<form class="chform" id="chForm"><textarea id="chText" rows="1" placeholder="Write a reply" aria-label="Reply"></textarea><button class="b b-red" type="submit">Send</button></form></section><aside class="chside" id="chSide"></aside></div>';
     $('#chOn').checked = s.chatOn !== false; $('#chGreet').value = s.chatGreeting || '';
-    $('#chQuick').innerHTML = QUICK.map(function (q) { return '<button type="button" data-eg="quick">' + esc(q) + '</button>'; }).join('');
+    $('#chQuick').insertAdjacentHTML('beforeend', QUICK.map(function (q) { return '<button type="button" data-eg="quick">' + esc(q) + '</button>'; }).join(''));
     chatBuilt = true;
+  }
+  function firstReply(chats) {
+    var gaps = []; chats.forEach(function (c) { var f = c.msgs.filter(function (m) { return m.from === 'cust'; })[0], r = c.msgs.filter(function (m) { return m.from === 'shop'; })[0]; if (f && r && r.at > f.at) gaps.push(r.at - f.at); });
+    if (!gaps.length) return 'None yet'; var m = Math.round(gaps.reduce(function (a, b) { return a + b; }, 0) / gaps.length / 60000); return (m || 1) + ' min';
   }
   function chatDraw(s) {
     if (!$('#chatRoot')) return; if (!chatBuilt) chatShell(s);
     var chats = (s.chats || []).slice().sort(function (a, b) { return b.at - a.at; });
     if (!cid || !chats.some(function (c) { return c.id === cid; })) cid = chats[0] && chats[0].id;
+    var un = unreadN(s), week = chats.filter(function (c) { return Date.now() - c.at < 7 * 86400000; }).length;
+    function st(l, v, sub, hot) { return '<div class="stat' + (hot ? ' hot' : '') + '"><span class="lbl">' + (hot ? '<i class="pip"></i>' : '') + l + '</span><span class="v">' + v + '</span><span class="sub">' + sub + '</span></div>'; }
+    var waiting = chats.filter(function (c) { return c.unread; }).length;
+    $('#chStats').innerHTML = st('Waiting on you', waiting, waiting ? un + (un === 1 ? ' new message' : ' new messages') : 'All answered', waiting > 0) + st('Conversations', chats.length, week + ' active this week') + st('Usual first reply', firstReply(chats), 'From their first message') + st('Chat on site', s.chatOn === false ? 'Hidden' : 'On', s.chatOn === false ? 'Customers cannot see it' : 'Bottom left of every page');
     $('#chList').innerHTML = chats.length ? chats.map(function (c) {
       var last = c.msgs[c.msgs.length - 1] || { t: '' };
-      return '<button type="button" class="chrow' + (c.id === cid ? ' on' : '') + '" data-eg="open" data-id="' + c.id + '">' + avatar(c.name) + '<span class="chmain"><b>' + esc(c.name) + '</b><small>' + (last.from === 'shop' ? 'You: ' : '') + esc(last.t) + '</small></span><span class="chmeta"><time>' + when(c.at) + '</time>' + (c.unread ? '<i>' + c.unread + '</i>' : '') + '</span></button>';
+      return '<button type="button" class="chrow' + (c.id === cid ? ' on' : '') + (c.unread ? ' new' : '') + '" data-eg="open" data-id="' + c.id + '"><span class="chtop"><b>' + esc(c.name) + '</b><time>' + when(c.at) + '</time></span>' +
+        '<span class="chprev">' + (last.from === 'shop' ? '<em>You</em> ' : '') + esc(last.t) + '</span><span class="chtag">' + esc(c.src || 'Website') + (c.unread ? '<i>' + c.unread + ' new</i>' : '') + '</span></button>';
     }).join('') : '<p class="none">No chats yet. Messages from your website show up here.</p>';
     var c = chats.filter(function (x) { return x.id === cid; })[0];
-    if (!c) { $('#chHead').innerHTML = ''; $('#chMsgs').innerHTML = '<p class="none">Pick a chat on the left.</p>'; return; }
+    if (!c) { $('#chHead').innerHTML = ''; $('#chMsgs').innerHTML = '<p class="none">Pick a chat on the left.</p>'; $('#chSide').innerHTML = ''; return; }
     if (c.unread && tab() === 'chat') { c.unread = 0; P.save(s); return; }
-    $('#chHead').innerHTML = avatar(c.name) + '<div><b>' + esc(c.name) + '</b><small>' + esc(c.src || 'Website') + (c.sample ? ', sample chat' : '') + '</small></div><span class="sp"></span>' +
-      (c.phone ? '<a class="mini" href="sms:' + c.phone.replace(/\D/g, '') + '">Text instead</a><a class="mini" href="tel:' + c.phone.replace(/\D/g, '') + '">Call</a>' : '<span class="fine">No phone number yet</span>');
+    $('#chHead').innerHTML = '<div class="chwho"><b>' + esc(c.name) + '</b><small>' + esc(c.src || 'Website') + (c.phone ? ', ' + esc(c.phone) : ', no number yet') + (c.sample ? ', sample' : '') + '</small></div><span class="sp"></span>' +
+      (c.phone ? '<a class="tl" href="sms:' + digits(c.phone) + '">Text instead</a><a class="tl" href="tel:' + digits(c.phone) + '">Call</a>' : '');
     var day = '', html = '';
-    c.msgs.forEach(function (m) { var d = new Date(m.at).toLocaleDateString('en-US', { timeZone: TZ, weekday: 'long', month: 'short', day: 'numeric' }); if (d !== day) { day = d; html += '<div class="chday">' + d + '</div>'; } html += '<div class="chm ' + (m.from === 'shop' ? 'me' : 'them') + '"><span>' + esc(m.t) + '</span><time>' + clock(m.at) + '</time></div>'; });
+    c.msgs.forEach(function (m) {
+      var d = new Date(m.at).toLocaleDateString('en-US', { timeZone: TZ, weekday: 'long', month: 'short', day: 'numeric' });
+      if (d !== day) { day = d; html += '<div class="chday"><span>' + d + '</span></div>'; }
+      html += '<div class="chm ' + (m.from === 'shop' ? 'me' : 'them') + '"><small>' + (m.from === 'shop' ? 'You' : esc(first(c.name))) + ', ' + clock(m.at) + '</small><p>' + esc(m.t) + '</p></div>';
+    });
     var box = $('#chMsgs'), atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 60 || box.dataset.id !== c.id;
     box.innerHTML = html; box.dataset.id = c.id; if (atEnd) box.scrollTop = box.scrollHeight;
+    sideDraw(s, c);
+  }
+  function sideDraw(s, c) {
+    var ds = digits(c.phone), orders = ds ? (s.orders || []).filter(function (o) { return digits(o.phone) === ds; }).sort(function (a, b) { return b.at - a.at; }) : [];
+    var spent = orders.reduce(function (n, o) { return n + (o.total || 0); }, 0);
+    var ol = orders.length ? orders.slice(0, 4).map(function (o) { return '<div class="so"><span><b>#' + o.no + '</b> ' + esc((o.items || []).map(function (i) { return i.qty + ' ' + i.name; }).join(', ')) + '</span><em>' + P.money(o.total || 0) + '</em><small>' + when(o.at) + ', ' + esc(o.status || '') + '</small></div>'; }).join('') : '<p class="fine">' + (ds ? 'No orders from this number yet.' : 'Add their number to see their orders.') + '</p>';
+    var head = '<section><h5>Orders</h5>' + (orders.length ? '<p class="sum">' + orders.length + (orders.length === 1 ? ' order' : ' orders') + ', ' + P.money(spent) + ' in all</p>' : '') + '<div id="soList">' + ol + '</div></section>';
+    if (sideFor !== c.id) {
+      $('#chSide').innerHTML = '<section><h5>Who</h5><dl><div><dt>Name</dt><dd>' + esc(c.name) + '</dd></div><div><dt>Number</dt><dd>' + (c.phone ? esc(c.phone) : 'Not given') + '</dd></div><div><dt>Started</dt><dd>' + when(c.msgs[0] ? c.msgs[0].at : c.at) + '</dd></div></dl></section><div id="soWrap">' + head + '</div>' +
+        '<section><h5>Private note</h5><textarea id="chNote" rows="3" placeholder="Only you can see this. Allergies, regular order, anything." data-id="' + c.id + '">' + esc(c.note || '') + '</textarea></section>';
+      sideFor = c.id;
+    } else $('#soWrap').innerHTML = head;
   }
   function tab() { var a = document.querySelector('.side [aria-current]'); return a ? a.getAttribute('data-tab') : ''; }
   function sendReply(txt) {
@@ -169,6 +202,7 @@
   });
   document.addEventListener('input', function (e) {
     var t = e.target; if (!t.closest) return;
+    if (t.id === 'chNote') { var sn = P.load(), cn = (sn.chats || []).filter(function (x) { return x.id === t.getAttribute('data-id'); })[0]; if (cn) { cn.note = t.value; P.save(sn); } return; }
     if (t.id === 'chGreet') { var s = P.load(); s.chatGreeting = t.value; P.save(s); return; }
     if (t.hasAttribute && t.hasAttribute('data-f') && t.closest('#popEd') && t.tagName !== 'SELECT' && t.type !== 'date') {
       var path = t.getAttribute('data-f'), v = t.type === 'range' ? +t.value : t.value; var o = t.parentNode.querySelector('[data-out]'); if (o) o.textContent = path === 'trig.pct' ? v + '%' : path === 'freq.days' ? v + (v === 1 ? ' day' : ' days') : v + ' sec';

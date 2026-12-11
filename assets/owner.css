@@ -1558,3 +1558,46 @@ label.tg{display:inline-flex!important;flex-direction:row!important;align-items:
 .mpr{flex-wrap:nowrap}.msec{flex:none;width:auto;max-width:130px}.mpr label{flex:none}
 .mnm{gap:1px}.mrow{padding-top:10px;padding-bottom:10px}
 .mside{gap:12px;white-space:nowrap}
+
+/* chat, redesigned */
+.chset{display:flex;gap:24px;align-items:center;flex-wrap:wrap;margin:16px 0 14px}
+.chat{grid-template-columns:290px minmax(0,1fr) 270px;height:660px;border-radius:14px}
+.chlist{background:#FCF7EF}
+.chrow{display:grid;gap:3px;padding:13px 16px 12px;border-bottom:1px solid var(--line)}
+.chrow.on{background:var(--tea)}
+.chtop{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.chtop b{font-size:15.5px;font-weight:600}.chrow.new .chtop b{font-weight:800}
+.chtop time{font-size:12px;color:var(--mute);flex:none}
+.chprev{font-size:13.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chprev em{font-style:normal;color:var(--esp);font-weight:600}
+.chrow.new .chprev{color:var(--esp)}
+.chtag{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mute)}
+.chtag i{font-style:normal;font-weight:700;color:var(--red2)}
+.chthread header{padding:16px 22px;gap:14px;background:var(--card)}
+.chwho b{font-size:20px;letter-spacing:-.01em;display:block}.chwho small{display:block;margin-top:2px;font-size:13px;color:var(--mute)}
+.tl{font-size:14px;font-weight:600;color:var(--esp);text-decoration:underline;text-decoration-color:rgba(40,20,26,.3);text-underline-offset:4px}
+.tl:hover{text-decoration-color:var(--esp)}
+.chmsgs{padding:8px 26px 18px;gap:14px;background:#F8EFE3}
+.chday{display:flex;align-items:center;gap:14px;margin:14px 0 2px;font-size:12.5px;color:var(--mute)}
+.chday::before,.chday::after{content:'';flex:1;height:1px;background:var(--line)}
+.chm{max-width:64%;gap:4px}.chm small{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+.chm p{margin:0;padding:11px 15px;font-size:15px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.chm.them{align-self:flex-start}.chm.them p{background:#fff;border:1px solid var(--line);border-radius:3px 16px 16px 16px}
+.chm.me{align-self:flex-end;align-items:flex-end}.chm.me p{background:#E8D6BF;color:var(--esp);border-radius:16px 3px 16px 16px}
+.chquick{display:flex;align-items:center;flex-wrap:wrap;gap:4px 14px;padding:11px 22px 2px;background:var(--card);border-top:1px solid var(--line)}
+.chquick span{font-size:12.5px;color:var(--mute)}
+.chquick button{padding:2px 0;border:0;border-bottom:1px solid transparent;border-radius:0;background:none;font:500 13.5px var(--f);color:var(--esp);cursor:pointer}
+.chquick button:hover{border-bottom-color:var(--esp);background:none}
+.chform{padding:8px 22px 18px;background:var(--card)}
+.chform textarea{border-radius:10px}
+.chside{overflow:auto;padding:18px 18px 22px;border-left:1px solid var(--line);background:#FCF7EF;display:grid;align-content:start;gap:22px}
+.chside h5{margin:0 0 8px;font:700 14px var(--f)}
+.chside dl{margin:0}.chside dl div{display:flex;justify-content:space-between;gap:10px;padding:4px 0;font-size:13.5px}.chside dt{color:var(--mute)}.chside dd{margin:0;font-weight:600;text-align:right}
+.chside .sum{margin:0 0 8px;font-size:13px;color:var(--mute)}
+.so{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:9px 0;border-top:1px solid var(--line);font-size:13.5px}
+.so span{line-height:1.35}.so em{font-style:normal;font-weight:650;font-variant-numeric:tabular-nums}.so small{grid-column:1 / -1;color:var(--mute);font-size:12px}
+.chside textarea{width:100%;box-sizing:border-box;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:#fff;font:400 13.5px/1.45 var(--f);color:var(--esp);resize:vertical}
+.chside textarea:focus{outline:none;border-color:var(--esp)}
+@media (max-width:1180px){.chat{grid-template-columns:260px minmax(0,1fr)}.chside{display:none}}
+@media (max-width:860px){.chat{grid-template-columns:1fr}}
+.chthread{min-height:0;overflow:hidden}.chmsgs{min-height:0}.chquick,.chform,.chthread header{flex:none}
+.chat>*{min-height:0}
