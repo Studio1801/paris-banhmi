@@ -137,7 +137,7 @@
     '</article>';
   }
 
-  stage.insertAdjacentHTML('afterbegin', '<div class="track" id="track">' + PANELS.map(panelHTML).join('') + endHTML() + '</div>');
+  stage.insertAdjacentHTML('afterbegin', '<div class="track" id="track">' + PANELS.map(panelHTML).join('') + '</div>');
   var track = document.getElementById('track');
   var els = Array.prototype.slice.call(track.querySelectorAll('.pnl'));
   var dots = document.getElementById('dots'), live = document.getElementById('showLive');
@@ -153,7 +153,11 @@
   function place(instant) {
     var W = stage.clientWidth, L = 0;
     for (var i = 0; i < active; i++) L += widthOf(i);
-    var w = open ? W : widthOf(active), tx = Math.min(0, -L + (W - w) / 2) + drag;
+    var w = open ? W : widthOf(active), T = 0;
+    for (var j = 0; j < els.length; j++) T += (j === active && open) ? W : widthOf(j);
+    var tx = Math.min(0, -L + (W - w) / 2);
+    if (!open) tx = Math.max(tx, Math.min(0, W - T)); // the last slide sits against the right edge, no empty gap
+    tx += drag;
     if (instant) track.classList.add('jump');
     track.style.transform = 'translate3d(' + tx.toFixed(1) + 'px,0,0)';
     if (instant) { void track.offsetWidth; track.classList.remove('jump'); }
