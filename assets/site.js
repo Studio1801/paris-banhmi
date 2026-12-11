@@ -154,9 +154,11 @@
     lines.innerHTML = ids.map(function (id) {
       var it = P.item(id);
       return '<li class="' + (id === lastAdded ? 'new' : '') + '">' +
+        '<span class="ln-i"><img src="assets/img/menu/' + id + '.webp" alt="" onerror="this.remove()"></span>' +
+        '<span class="ln-b"><span class="ln-n">' + esc(it.name) + '<small>' + esc(it.vi) + '</small></span>' +
         '<span class="qty"><button type="button" data-q="' + id + '" data-d="-1" aria-label="One less ' + esc(it.name) + '">−</button><b>' + cart[id] + '</b>' +
-        '<button type="button" data-q="' + id + '" data-d="1" aria-label="One more ' + esc(it.name) + '">+</button></span>' +
-        '<span class="ln-n">' + esc(it.name) + '<small>' + esc(it.vi) + '</small></span><span class="ln-p">' + P.money(it.price * cart[id]) + '</span></li>';
+        '<button type="button" data-q="' + id + '" data-d="1" aria-label="One more ' + esc(it.name) + '">+</button></span></span>' +
+        '<span class="ln-p">' + P.money(it.price * cart[id]) + '</span></li>';
     }).join('');
     var n = count();
     $('#empty').hidden = n > 0;
@@ -191,8 +193,8 @@
     cart = {}; keepCart(); renderTicket();
     $('#empty').hidden = true; $('#sum').hidden = true;
     var d = $('#done'); d.hidden = false; wrap.classList.add('has');
-    d.innerHTML = '<p class="label">Sent to the counter</p><p class="tn">No. ' + order.no + '</p><p>Thanks, ' + esc(order.name) + '. Pickup ' + esc(order.slot) + '. We text you when it is ready.</p>' +
-      '<p><a class="textlink" href="owner.html" target="_blank" rel="noopener">See it arrive on the owner screen</a></p>';
+    d.innerHTML = '<div class="dn-star"><svg viewBox="0 0 200 200" aria-hidden="true"><polygon points="200.0,100.0 184.3,116.8 192.4,138.3 171.5,147.8 170.7,170.7 147.8,171.5 138.3,192.4 116.8,184.3 100.0,200.0 83.2,184.3 61.7,192.4 52.2,171.5 29.3,170.7 28.5,147.8 7.6,138.3 15.7,116.8 0.0,100.0 15.7,83.2 7.6,61.7 28.5,52.2 29.3,29.3 52.2,28.5 61.7,7.6 83.2,15.7 100.0,0.0 116.8,15.7 138.3,7.6 147.8,28.5 170.7,29.3 171.5,52.2 192.4,61.7 184.3,83.2"/></svg><b>No.<br><i>' + order.no + '</i></b></div><p class="dn-h">Sent to the counter!</p><p class="dn-p">Thanks, ' + esc(order.name) + '. Pickup ' + esc(order.slot) + '. We text you when it is ready.</p>' +
+      '<p><a class="dn-a" href="owner.html" target="_blank" rel="noopener">See it arrive on the owner screen ↗</a></p>';
     renderMenu();
   });
 
