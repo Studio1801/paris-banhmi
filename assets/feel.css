@@ -184,3 +184,13 @@ section[hidden]{display:none!important}
 .ws-acts .ghost{background:#F2E3CC;color:#28141A;border:0}
 #wsSave{background:var(--red);color:#fff;border:0}
 #wsSave:disabled{background:#E9D5C2;color:rgba(40,20,26,.5)}
+@media (max-width:760px){
+  .stat .v,.stats .n,.stats dd,.stats b{white-space:normal!important;overflow-wrap:normal!important;word-break:normal}
+  .chset{flex-direction:column;align-items:stretch!important;gap:12px}
+  .chgreet{display:flex;flex-direction:column;gap:6px;width:100%}
+  .chgreet input{width:100%}
+  .cw .cw-btn{width:46px!important;height:46px!important}
+}
+/* links that are buttons never underline; footer links use a soft line */
+a.vbtn,a.vbtn:hover,.tact a,.dn-a,.vpin,.totop,.go-order,.mini a{text-decoration:none!important}
+.sf-cols a,.sf-bot a{text-decoration:none!important}
