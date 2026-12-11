@@ -665,3 +665,27 @@ body .cw{left:auto;right:20px;bottom:96px;z-index:55}
   .tb-go{flex:none;padding:0 14px 0 16px}
 }
 @media (max-width:380px){#ticketWrap .ticket-bar .tb-l{display:none}#barTotal::before{display:none}}
+/* mobile proportions: stickers sit in a row under the big titles, nothing overlaps */
+@media (max-width:820px){
+  .mh-t{flex-direction:column;margin:22px 0 6px}
+  .menu-title{font-size:clamp(84px,25vw,150px)!important}
+  .mh-t .stk{position:static;margin:0}
+  .mh-t{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 12px}
+  .mh-t .menu-title{flex-basis:100%;text-align:center}
+  .mh-t .stk-pink{order:2;padding:10px 16px;font-size:12px}
+  .mh-t .stk-star{order:3;width:84px;font-size:10.5px}
+  .vt{flex-wrap:wrap;gap:12px;min-height:0;margin:20px 0 22px}
+  .vt .vstk{position:static;margin:0}
+  .vt .vstk-star,.vt .cstk-star{width:70px;font-size:9.5px;order:2;margin-left:auto}
+  .vtitle,.ctitle{font-size:clamp(40px,12vw,56px)}
+  .cbig{font-size:23px;line-height:1.2;margin:4px 0 18px}
+  .csteps li{font-size:15.5px;padding:14px 0}
+  .csteps b{width:32px;height:32px;font-size:15px}
+  .ttitle{font-size:clamp(44px,13vw,64px)}
+  .vk{font-size:10.5px;letter-spacing:.03em}
+  .vk span:nth-child(2){display:none}
+  .mh-k span:nth-child(2){display:none}
+}
+/* hide the map's corner chip by letting the map run past the arch's top */
+.varch iframe{top:-56px;height:calc(100% + 56px)}
+@media (max-width:820px){.mh-t{flex-direction:row;align-items:center}}
