@@ -42,7 +42,7 @@
     new MutationObserver(watch).observe(items, { childList: true }); watch();
   }
 
-  var secs = document.querySelectorAll('.board,.visit,.talk');
+  var secs = document.querySelectorAll('.board,.cater,.visit,.talk');
   if (reduce || !('IntersectionObserver' in window)) {
     Array.prototype.forEach.call(secs, function (s) { s.classList.add('in'); });
   } else {

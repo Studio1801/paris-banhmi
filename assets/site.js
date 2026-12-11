@@ -231,6 +231,39 @@
     run();
   }
 
+  /* catering trays */
+  var heads = $('#heads');
+  if (heads) {
+    var est = function () {
+      var n = Math.max(1, parseInt(heads.value, 10) || 0), trays = Math.ceil(n / 6);
+      $('#trayEst').textContent = trays + (trays === 1 ? ' tray' : ' trays') + ', ' + (trays * 6) + ' sandwiches. From ' + P.money(trays * P.TRAY_PRICE) + ' before tax. The counter confirms the final price.';
+      Array.prototype.forEach.call(document.querySelectorAll('.cq button'), function (b) { b.classList.toggle('on', +b.getAttribute('data-h') === n); });
+    };
+    heads.addEventListener('input', est);
+    Array.prototype.forEach.call(document.querySelectorAll('.cq button'), function (b) { b.addEventListener('click', function () { heads.value = b.getAttribute('data-h'); est(); }); });
+    Array.prototype.forEach.call(document.querySelectorAll('.cm'), function (b) { b.addEventListener('click', function () { heads.value = Math.min(200, Math.max(6, (parseInt(heads.value, 10) || 6) + 6 * +b.getAttribute('data-step'))); est(); }); });
+    est();
+    var cf = $('#cFrom'); if (cf) cf.textContent = P.money(P.TRAY_PRICE);
+    (function () {
+      var t = new Date(Date.now() + 86400000), pad = function (n) { return (n < 10 ? '0' : '') + n; };
+      $('#tdate').value = t.getFullYear() + '-' + pad(t.getMonth() + 1) + '-' + pad(t.getDate());
+      $('#tdate').min = $('#tdate').value;
+      var opts = []; for (var m = 10 * 60 + 30; m <= 17 * 60 + 30; m += 30) opts.push('<option' + (m === 11 * 60 + 30 ? ' selected' : '') + '>' + P.fmt(m) + '</option>');
+      $('#ttime').innerHTML = opts.join('');
+    })();
+    $('#trayForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var nm = $('#tname'), ph = $('#tphone');
+      [nm, ph].forEach(function (i) { i.classList.add('touched'); });
+      if (!nm.value.trim() || ph.value.replace(/\D/g, '').length < 10) { $('#trayMsg').textContent = 'Add a name and a 10 digit phone number so the counter can confirm.'; return; }
+      var s = P.load(), n = Math.max(1, parseInt(heads.value, 10) || 0), trays = Math.ceil(n / 6);
+      s.trays.unshift({ heads: n, trays: trays, est: trays * P.TRAY_PRICE, date: $('#tdate').value, time: $('#ttime').value, name: nm.value.trim(), phone: ph.value.trim(), co: $('#tco').value.trim(), status: 'new', at: Date.now() });
+      P.save(s);
+      this.reset(); heads.value = 24; $('#tdate').value = $('#tdate').min; est();
+      $('#trayMsg').textContent = 'Request sent. The counter calls you to confirm within business hours.';
+    });
+  }
+
   /* open now line, in Lincoln time */
   (function () {
     var n = P.nowParts(), h = P.HOURS[n.day], open = n.min >= h[0] * 60 && n.min < h[1] * 60;

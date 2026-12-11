@@ -16,8 +16,8 @@
     { key: 'bun', photo: true, ar: 1.7, item: 'V-TN', title: 'Grilled pork|bún', bg: '#F8D0B0', arch: '#EE9F78', arc: 'GRILLED PORK BÚN ✦ BÚN THỊT NƯỚNG ✦', ink: '#3B1A14',
       say: 'Cold vermicelli, char-grilled pork and crispy egg rolls, with nước chấm to pour over.' },
     { key: 'tray', photo: true, ar: 2.279, title: 'Office|trays', bg: '#E6B37C', arch: '#C98A4C', arc: 'OFFICE TRAYS ✦ SIX TO A TRAY ✦ SIXTH FREE ✦', ink: '#3B1A14',
-      price: 'From ' + P.money(P.TRAY_PRICE), say: 'Lunch for the whole floor. Call the counter with the headcount and the time.',
-      link: { href: 'tel:+15313506021', text: 'Call to plan a tray' } }
+      price: 'From ' + P.money(P.TRAY_PRICE), say: 'Lunch for the whole floor. Tell us the headcount and the time.',
+      link: { href: '#catering', text: 'Plan a tray' } }
   ];
   // Layers cut from each 'opened up' photo, bottom to top. dx/dy (% of the dish box) and r/s/o
   // describe where each layer sits when the dish is closed; on Reveal they spring apart to 0.
