@@ -391,7 +391,7 @@
   var mCat = 'all';
   function renderMenu(s) {
     var out = P.ITEMS.filter(function (it) { return P.available(s, it) <= 0; }).length;
-    var changed = Object.keys(s.prices || {}).length;
+    var changed = Object.keys(s.prices || {}).length; var hn = (s.hidden || []).length; var rb = $('#mRestore'); if (rb) { rb.hidden = !hn; rb.textContent = 'Bring back ' + hn + ' removed ' + (hn === 1 ? 'dish' : 'dishes'); }
     $('#mStats').innerHTML = stat('Items on the menu', P.ITEMS.length) + stat('Sold out right now', out, out ? 'hot' : '') + stat('Prices changed', changed) + stat('Last change', s.lastChange ? esc(s.lastChange) : 'No changes yet');
     if (document.activeElement && $('#mItems').contains(document.activeElement)) return;
     $('#mCats').innerHTML = '<button type="button" data-mcat="all" aria-pressed="' + (mCat === 'all') + '">Everything<span>' + P.ITEMS.length + '</span></button>' + P.MENU.map(function (c) {
@@ -405,14 +405,18 @@
       return '<section class="mgroup"><header class="mg-h"><h3>' + esc(c.name) + '</h3><span>' + rows.length + (rows.length === 1 ? ' dish' : ' dishes') + (outN ? ', ' + outN + ' sold out' : '') + '</span></header><div class="mg-list">' + rows.map(function (it) {
         var off = s.soldout.indexOf(it.id) > -1, gone = P.available(s, it) <= 0, mine = s.prices && typeof s.prices[it.id] === 'number';
         var code = /^(B|K|D|M|S)\d/.test(it.id) ? 'No. ' + it.id : '';
+        var ph = P.photo(it.id), has = s.photos && s.photos[it.id], nm = esc(it.name);
         return '<div class="mrow' + (gone ? ' gone' : '') + '">' +
-          '<img class="mph" src="assets/img/menu/' + esc(it.id) + '.webp" alt="" loading="lazy" decoding="async" onerror="this.style.visibility=\'hidden\'">' +
-          '<div class="mnm"><b>' + esc(it.name) + '</b><span>' + esc(it.vi) + (code ? '<i>' + code + '</i>' : '') + '</span>' +
-            '<input class="mdesc" data-desc="' + esc(it.id) + '" maxlength="140" value="' + esc(it.desc || '') + '" placeholder="Add a short description" aria-label="' + esc(it.name) + ' description">' +
+          '<label class="mph-w" title="Change photo"><img class="mph" src="' + esc(ph) + '" alt="" loading="lazy" decoding="async" onerror="this.style.visibility=\'hidden\'"><span>' + (has || !/^(B|K|D|M|S|P)/.test(it.id) ? 'Change' : 'Change') + '</span><input type="file" accept="image/*" data-photo="' + esc(it.id) + '" hidden></label>' +
+          '<div class="mnm"><input class="mname" data-ed="names" data-id="' + esc(it.id) + '" maxlength="48" value="' + nm + '" aria-label="Dish name">' +
+            '<input class="mvi" data-ed="vis" data-id="' + esc(it.id) + '" maxlength="48" value="' + esc(it.vi || '') + '" placeholder="Vietnamese name" aria-label="Vietnamese name">' +
+            '<input class="mdesc" data-desc="' + esc(it.id) + '" maxlength="140" value="' + esc(it.desc || '') + '" placeholder="Add a short description" aria-label="' + nm + ' description">' +
             (gone && !off ? '<em class="mwhy">Out of ' + esc(((P.STOCK.filter(function (k) { return k.key === it.stock; })[0]) || {}).name || 'stock').toLowerCase() + '</em>' : '') + '</div>' +
-          '<div class="mpr' + (mine ? ' changed' : '') + '"><label><span>$</span><input inputmode="decimal" data-price="' + it.id + '" value="' + it.price.toFixed(2) + '" aria-label="' + esc(it.name) + ' price"></label>' +
-            (mine ? '<button type="button" class="mwas" data-mreset="' + it.id + '" title="Back to ' + money(P.BASE[it.id]) + '">was ' + money(P.BASE[it.id]) + '</button>' : '') + (it.custom ? '<button type="button" class="mdel" data-mdel="' + esc(it.id) + '" title="Remove this dish">Remove</button>' : '') + '</div>' +
-          '<label class="mav"><input type="checkbox" data-avail="' + it.id + '"' + (off ? '' : ' checked') + ' aria-label="' + esc(it.name) + ' available"><span class="sw"></span><span class="on">Available</span><span class="off">Sold out</span></label>' +
+          '<div class="mpr' + (mine ? ' changed' : '') + '"><label><span>$</span><input inputmode="decimal" data-price="' + it.id + '" value="' + it.price.toFixed(2) + '" aria-label="' + nm + ' price"></label>' +
+            (mine ? '<button type="button" class="mwas" data-mreset="' + it.id + '" title="Back to ' + money(P.BASE[it.id]) + '">was ' + money(P.BASE[it.id]) + '</button>' : '') +
+            '<select class="msec" data-ed="cats" data-id="' + esc(it.id) + '" aria-label="Section">' + P.MENU.map(function (c2) { return '<option value="' + c2.cat + '"' + (c2.cat === it.cat ? ' selected' : '') + '>' + esc(c2.name) + '</option>'; }).join('') + '</select></div>' +
+          '<div class="mside"><label class="mav"><input type="checkbox" data-avail="' + it.id + '"' + (off ? '' : ' checked') + ' aria-label="' + nm + ' available"><span class="sw"></span><span class="on">Available</span><span class="off">Sold out</span></label>' +
+            '<button type="button" class="mdel" data-mdel="' + esc(it.id) + '">Remove</button></div>' +
         '</div>';
       }).join('') + '</div></section>';
     }).join('') || '<p class="none">No dish matches that.</p>';
@@ -564,7 +568,7 @@
       return;
     }
     if (t.hasAttribute('data-traydl')) { if (window.PBMDL_fromTray) window.PBMDL_fromTray(+t.getAttribute('data-traydl')); return; }
-    if (t.hasAttribute('data-mdel')) { if (!t.dataset.sure) { t.dataset.sure = 1; t.textContent = 'Sure?'; setTimeout(function () { t.dataset.sure = ''; t.textContent = 'Remove'; }, 3000); return; } var ds = P.load(), did2 = t.getAttribute('data-mdel'); ds.custom = (ds.custom || []).filter(function (c) { return c.id !== did2; }); stamp(ds, 'Dish removed'); P.save(ds); toast('Removed from the menu'); return; }
+    if (t.hasAttribute('data-mdel')) { if (!t.dataset.sure) { t.dataset.sure = 1; t.textContent = 'Sure?'; setTimeout(function () { t.dataset.sure = ''; t.textContent = 'Remove'; }, 3000); return; } var ds = P.load(), did2 = t.getAttribute('data-mdel'), it2 = P.item(did2); if (it2 && it2.custom) ds.custom = (ds.custom || []).filter(function (c) { return c.id !== did2; }); else { ds.hidden = ds.hidden || []; if (ds.hidden.indexOf(did2) < 0) ds.hidden.push(did2); } stamp(ds, (it2 ? it2.name : 'Dish') + ' removed'); P.save(ds); toast('Removed from the menu'); return; }
     if (t.hasAttribute('data-mreset')) { var ms = P.load(), mid = t.getAttribute('data-mreset'); if (ms.prices) delete ms.prices[mid]; stamp(ms, P.item(mid).name + ' back to ' + money(P.BASE[mid])); P.save(ms); toast('Price reset'); return; }
     if (t.hasAttribute('data-mcat')) { mCat = t.getAttribute('data-mcat'); renderMenu(P.load()); return; }
     if (t.hasAttribute('data-pv')) {
@@ -596,6 +600,20 @@
       if (!t.checked && i > -1) s.soldout.splice(i, 1);
       stamp(s, P.item(id).name + (t.checked ? ' sold out' : ' back on')); t.blur(); P.save(s);
     }
+    if (t.hasAttribute('data-ed')) {
+      s = P.load(); var map = t.getAttribute('data-ed'), eid = t.getAttribute('data-id'), ev = t.value.trim(); s[map] = s[map] || {};
+      var base = { names: P.BASEN, vis: P.BASEV, cats: P.BASEC }[map][eid];
+      if (map === 'names' && !ev) { t.value = P.item(eid).name; return; }
+      if (ev === base) delete s[map][eid]; else s[map][eid] = ev;
+      stamp(s, (map === 'names' ? ev : P.item(eid).name) + ' updated'); t.blur(); P.save(s); toast('Updated on the website'); return;
+    }
+    if (t.hasAttribute('data-photo')) {
+      var file = t.files && t.files[0], pid2 = t.getAttribute('data-photo'); if (!file) return;
+      var fr = new FileReader(); fr.onload = function () { var im = new Image(); im.onload = function () {
+        var k = Math.min(1, 640 / Math.max(im.width, im.height)), cv = document.createElement('canvas'); cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k); cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+        var ps = P.load(); ps.photos = ps.photos || {}; ps.photos[pid2] = cv.toDataURL('image/jpeg', 0.82); stamp(ps, 'Photo changed'); P.save(ps); toast('Photo updated on the website'); }; im.src = fr.result; };
+      fr.readAsDataURL(file); return;
+    }
     if (t.hasAttribute('data-desc')) {
       s = P.load(); var did = t.getAttribute('data-desc'), dv = t.value.trim(); s.descs = s.descs || {};
       if (dv === P.BASED[did]) delete s.descs[did]; else s.descs[did] = dv;
@@ -609,6 +627,7 @@
       stamp(s, P.item(pid).name + ' now ' + money(v)); t.blur(); P.save(s); toast('Price updated on the website');
     }
   });
+  $('#mRestore').addEventListener('click', function () { var s = P.load(); s.hidden = []; P.save(s); toast('Dishes are back on the menu'); });
   $('#mAdd').addEventListener('click', function () { var f = $('#mNew'); $('#mdCat').innerHTML = P.MENU.map(function (c) { return '<option value="' + c.cat + '">' + esc(c.name) + '</option>'; }).join(''); f.hidden = !f.hidden; if (!f.hidden) $('#mdName').focus(); });
   $('#nCancel').addEventListener('click', function () { $('#mNew').hidden = true; });
   $('#mNew').addEventListener('submit', function (e) {

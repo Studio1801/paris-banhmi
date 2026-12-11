@@ -58,16 +58,28 @@
     return s;
   }
   // Owner price edits are kept as overrides and applied to the shared menu on every read.
-  var BASE = {}, BASED = {}; ITEMS.forEach(function (it) { BASE[it.id] = it.price; BASED[it.id] = it.desc || ''; });
+  var ALL = ITEMS.slice(), CUST = {}, BASE = {}, BASED = {}, BASEN = {}, BASEV = {}, BASEC = {};
+  ALL.forEach(function (it) { BASE[it.id] = it.price; BASED[it.id] = it.desc || ''; BASEN[it.id] = it.name; BASEV[it.id] = it.vi || ''; BASEC[it.id] = it.cat; });
   function prices(s) {
-    var o = (s && s.prices) || {};
-    var d = (s && s.descs) || {};
-    var cu = (s && s.custom) || [];
-    for (var i = ITEMS.length - 1; i >= 0; i--) if (ITEMS[i].custom && !cu.some(function (c) { return c.id === ITEMS[i].id; })) ITEMS.splice(i, 1);
-    cu.forEach(function (c) { if (!item(c.id)) { ITEMS.push({ id: c.id, cat: c.cat, name: c.name, vi: c.vi || '', desc: c.desc || '', price: c.price, stock: '_open', custom: true }); BASE[c.id] = c.price; BASED[c.id] = c.desc || ''; } });
-    ITEMS.forEach(function (it) { it.price = typeof o[it.id] === 'number' ? o[it.id] : BASE[it.id]; it.desc = typeof d[it.id] === 'string' ? d[it.id] : BASED[it.id]; });
+    s = s || {}; var o = s.prices || {}, d = s.descs || {}, nm = s.names || {}, vi = s.vis || {}, ct = s.cats || {}, hid = s.hidden || [], cu = s.custom || [];
+    var list = ALL.filter(function (it) { return hid.indexOf(it.id) < 0; });
+    cu.forEach(function (c) {
+      var it = CUST[c.id] || (CUST[c.id] = { id: c.id, custom: true, stock: '_open' });
+      BASE[c.id] = c.price; BASED[c.id] = c.desc || ''; BASEN[c.id] = c.name; BASEV[c.id] = c.vi || ''; BASEC[c.id] = c.cat; list.push(it);
+    });
+    ITEMS.length = 0;
+    list.forEach(function (it) {
+      var id = it.id;
+      it.price = typeof o[id] === 'number' ? o[id] : BASE[id];
+      it.desc = typeof d[id] === 'string' ? d[id] : BASED[id];
+      it.name = typeof nm[id] === 'string' && nm[id] ? nm[id] : BASEN[id];
+      it.vi = typeof vi[id] === 'string' ? vi[id] : BASEV[id];
+      it.cat = typeof ct[id] === 'string' ? ct[id] : BASEC[id];
+      ITEMS.push(it);
+    });
     return s;
   }
+  function photo(id) { try { var s = JSON.parse(localStorage.getItem(KEY) || '{}'); if (s.photos && s.photos[id]) return s.photos[id]; } catch (e) {} return 'assets/img/menu/' + id + '.webp'; }
   function load() {
     try { var raw = localStorage.getItem(KEY); if (raw) return prices(JSON.parse(raw)); } catch (e) {}
     return prices(mem || fresh());
@@ -138,7 +150,7 @@
 
   window.PBM = {
     MENU: MENU, ITEMS: ITEMS, STOCK: STOCK, TRAY_PRICE: TRAY_PRICE,
-    load: load, save: save, BASE: BASE, BASED: BASED, item: item, available: available, money: money,
+    load: load, save: save, BASE: BASE, BASED: BASED, BASEN: BASEN, BASEV: BASEV, BASEC: BASEC, photo: photo, item: item, available: available, money: money,
     slots: slots, fmt: fmt, lincolnTime: lincolnTime, lincolnYmd: lincolnYmd, slotTime: slotTime, dset: dset, nowParts: nowParts, HOURS: HOURS,
     reset: function () { save(fresh()); },
     KEY: KEY

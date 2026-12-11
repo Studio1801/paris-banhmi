@@ -17,7 +17,7 @@
      and on a mouse a photo of the dish follows the cursor */
   var TAGS = { B2: 'Most liked', B4: 'Fan favourite', D1: 'House drink', 'P-DB': 'Cold-day pick' };
   var query = '';
-  function img(id) { return 'assets/img/menu/' + id + '.webp'; }
+  function img(id) { return P.photo(id); }
   function row(it, s) {
     var out = P.available(s, it) <= 0, tag = TAGS[it.id], q = cart[it.id] || 0;
     var desc = (it.desc || '').replace(/ Number one most liked on the store’s DoorDash page\./, '');
@@ -201,7 +201,7 @@
     lines.innerHTML = ids.map(function (id) {
       var it = P.item(id);
       return '<li class="' + (id === lastAdded ? 'new' : '') + '">' +
-        '<span class="ln-i"><img src="assets/img/menu/' + id + '.webp" alt="" onerror="this.remove()"></span>' +
+        '<span class="ln-i"><img src="' + P.photo(id) + '" alt="" onerror="this.remove()"></span>' +
         '<span class="ln-b"><span class="ln-n">' + esc(it.name) + '<small>' + esc(it.vi) + '</small></span>' +
         '<span class="qty"><button type="button" data-q="' + id + '" data-d="-1" aria-label="One less ' + esc(it.name) + '">−</button><b>' + cart[id] + '</b>' +
         '<button type="button" data-q="' + id + '" data-d="1" aria-label="One more ' + esc(it.name) + '">+</button></span></span>' +
