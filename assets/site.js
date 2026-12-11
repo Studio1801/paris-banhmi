@@ -231,37 +231,10 @@
     run();
   }
 
-  /* office trays */
-  var heads = $('#heads');
-  function est() {
-    var n = parseInt(heads.value, 10), trays = Math.ceil(n / 6);
-    $('#headsOut').textContent = n;
-    $('#trayEst').textContent = trays + (trays === 1 ? ' tray' : ' trays') + ' of 6 bánh mì, ' + (trays * 6) + ' sandwiches. From ' + P.money(trays * P.TRAY_PRICE) + ' before tax. The counter confirms the final price.';
-  }
-  heads.addEventListener('input', est); est();
-  (function () {
-    var t = new Date(Date.now() + 86400000), pad = function (n) { return (n < 10 ? '0' : '') + n; };
-    $('#tdate').value = t.getFullYear() + '-' + pad(t.getMonth() + 1) + '-' + pad(t.getDate());
-    $('#tdate').min = $('#tdate').value;
-    var opts = []; for (var m = 10 * 60 + 30; m <= 17 * 60 + 30; m += 30) opts.push('<option' + (m === 11 * 60 + 30 ? ' selected' : '') + '>' + P.fmt(m) + '</option>');
-    $('#ttime').innerHTML = opts.join('');
-  })();
-  $('#trayForm').addEventListener('submit', function (e) {
-    e.preventDefault();
-    var nm = $('#tname'), ph = $('#tphone');
-    [nm, ph].forEach(function (i) { i.classList.add('touched'); });
-    if (!nm.value.trim() || ph.value.replace(/\D/g, '').length < 10) { $('#trayMsg').textContent = 'Add a name and a 10 digit phone number so the counter can confirm.'; return; }
-    var s = P.load(), n = parseInt(heads.value, 10), trays = Math.ceil(n / 6);
-    s.trays.unshift({ heads: n, trays: trays, est: trays * P.TRAY_PRICE, date: $('#tdate').value, time: $('#ttime').value, name: nm.value.trim(), phone: ph.value.trim(), co: $('#tco').value.trim(), status: 'new', at: Date.now() });
-    P.save(s);
-    this.reset(); est();
-    $('#trayMsg').textContent = 'Request sent. The counter calls you to confirm within business hours.';
-  });
-
   /* open now line, in Lincoln time */
   (function () {
     var n = P.nowParts(), h = P.HOURS[n.day], open = n.min >= h[0] * 60 && n.min < h[1] * 60;
-    $('#openNow').textContent = open ? 'Open now, until ' + P.fmt(h[1] * 60) + ' Lincoln time' : 'Closed now. Opens ' + P.fmt(P.HOURS[(n.min >= h[1] * 60 ? (n.day + 1) % 7 : n.day)][0] * 60) + ' Lincoln time';
+    if ($('#openNow')) $('#openNow').textContent = open ? 'Open now, until ' + P.fmt(h[1] * 60) + ' Lincoln time' : 'Closed now. Opens ' + P.fmt(P.HOURS[(n.min >= h[1] * 60 ? (n.day + 1) % 7 : n.day)][0] * 60) + ' Lincoln time';
   })();
 
   $('#yr').textContent = new Date().getFullYear();
