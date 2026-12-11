@@ -1601,3 +1601,7 @@ label.tg{display:inline-flex!important;flex-direction:row!important;align-items:
 @media (max-width:860px){.chat{grid-template-columns:1fr}}
 .chthread{min-height:0;overflow:hidden}.chmsgs{min-height:0}.chquick,.chform,.chthread header{flex:none}
 .chat>*{min-height:0}
+
+/* phone preview at a real phone width (390), scaled to fit the frame */
+.pv-frame:not(.desk){padding-top:30px;box-sizing:content-box;width:340px;height:610px}
+.pv-frame:not(.desk) iframe{width:390px;height:700px;transform:scale(.8718);transform-origin:0 0}
