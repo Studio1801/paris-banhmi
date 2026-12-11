@@ -315,13 +315,12 @@
   }
   if (!intro || reduce || window.scrollY > 40) { if (intro) intro.setAttribute('hidden', ''); show.classList.remove('is-intro'); els[active].classList.add('fresh'); return; }
   intro.querySelector('.intro-wm').innerHTML = letters('Paris Bánh Mì');
-  if (window.PBM_ART) intro.querySelector('.intro-bread').innerHTML = window.PBM_ART.outline;
   lock(true);
   requestAnimationFrame(function () { requestAnimationFrame(function () { root.classList.add('intro-a'); }); });
-  tids.push(setTimeout(function () { root.classList.add('intro-b'); }, 1700));
-  tids.push(setTimeout(function () { show.classList.remove('is-intro'); }, 1850));
-  tids.push(setTimeout(function () { els[active].classList.add('fresh'); }, 2500));
-  tids.push(setTimeout(function () { ended = true; lock(false); if (intro) intro.setAttribute('hidden', ''); }, 3000));
+  tids.push(setTimeout(function () { root.classList.add('intro-b'); }, 2000));
+  tids.push(setTimeout(function () { show.classList.remove('is-intro'); }, 2150));
+  tids.push(setTimeout(function () { els[active].classList.add('fresh'); }, 2800));
+  tids.push(setTimeout(function () { ended = true; lock(false); if (intro) intro.setAttribute('hidden', ''); }, 3300));
   intro.addEventListener('click', finish);
   document.addEventListener('keydown', function once() { document.removeEventListener('keydown', once); if (!ended) finish(); });
 })();
