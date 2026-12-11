@@ -6,12 +6,14 @@
   var CONFIG = {
     chat: { enabled: true, greeting: 'Hi! Questions about the menu, a tray or pickup? Send us a note.', hoursNote: 'We reply during opening hours.', quick: ['Is the shop open?', 'Do you cater?', 'Any gluten-free?'] },
     popup: {
-      enabled: true, kind: 'newsletter',
-      title: 'Stay in the loop', body: 'New dishes, specials and tray deals, now and then. No spam.',
-      code: '',                 // optional discount code shown after signup, e.g. 'WELCOME'
-      cta: 'Sign me up', delaySec: 9, scrollPct: 0,   // show after a delay, or after this much scroll (0 = off)
-      frequencyDays: 3,         // how long to stay quiet after it has been seen
-      startDate: '', endDate: ''// optional 'YYYY-MM-DD' window
+      enabled: true,
+      kick: 'Welcome', title: 'Your first order is 10% off', body: 'Join the list and we will send you the code, plus new dishes and tray deals now and then.',
+      code: 'WELCOME10',          // PLACEHOLDER offer: shown after signup. Checkout does not take codes yet.
+      cta: 'Get my code', skip: 'No thanks',
+      image: 'assets/img/hero/banhmi.webp',
+      delaySec: 5, scrollPct: 0,  // show after a delay, or after this much scroll (0 = off)
+      frequencyDays: 7,           // how long to stay quiet after it has been seen
+      startDate: '', endDate: ''  // optional 'YYYY-MM-DD' window
     }
   };
   function loadConfig() { return CONFIG; } // CONNECT LATER
@@ -67,23 +69,29 @@
     var seen = get('pbm-popup-seen', 0), quiet = P.frequencyDays * 86400000;
     var query = /[?&]popup=1/.test(location.search); // add ?popup=1 to the address to preview it any time
     if (query || (inWindow && Date.now() - seen > quiet)) {
-      var pop = el('<div class="eg-pop" id="egPop" role="dialog" aria-modal="false" aria-labelledby="egPopH" hidden><button type="button" class="eg-x" aria-label="Close">×</button>' +
-        '<p class="eg-kick">Paris Bánh Mì</p><h2 id="egPopH">' + esc(P.title) + '</h2><p>' + esc(P.body) + '</p>' +
+      var pop = el('<div class="eg-modal" id="egPop" hidden><div class="eg-scrim"></div><div class="eg-card" role="dialog" aria-modal="true" aria-labelledby="egPopH">' +
+        '<button type="button" class="eg-x" aria-label="Close">×</button>' +
+        '<div class="eg-art" aria-hidden="true"><span class="eg-arch"></span><img src="' + esc(P.image) + '" alt=""></div>' +
+        '<div class="eg-copy"><p class="eg-kick">' + esc(P.kick) + '</p><h2 id="egPopH">' + esc(P.title) + '</h2><p class="eg-body">' + esc(P.body) + '</p>' +
         '<form class="eg-su" id="egSu"><input type="email" id="egMail" placeholder="Your email" autocomplete="email" required aria-label="Email"><button type="submit">' + esc(P.cta) + '</button></form>' +
-        '<p class="eg-ok" id="egOk" role="status" hidden></p></div>');
+        '<button type="button" class="eg-skip">' + esc(P.skip) + '</button>' +
+        '<div class="eg-ok" id="egOk" role="status" hidden></div></div></div></div>');
       d.body.appendChild(pop);
-      var shown = false, busy = function () { return root.classList.contains('ticket-lock') || (box && !panel.hidden) || !!d.querySelector('#intro:not([hidden])'); };
+      var shown = false, busy = function () { return root.classList.contains('ticket-lock') || (typeof panel !== 'undefined' && !panel.hidden) || !!d.querySelector('#intro:not([hidden])'); };
       var show = function () {
         if (shown) return; if (busy() && !query) { setTimeout(show, 2000); return; }
-        shown = true; pop.hidden = false; requestAnimationFrame(function () { pop.classList.add('on'); }); put('pbm-popup-seen', Date.now());
+        shown = true; pop.hidden = false; requestAnimationFrame(function () { pop.classList.add('on'); pop.querySelector('input').focus({ preventScroll: true }); }); put('pbm-popup-seen', Date.now());
       };
-      var hide = function () { pop.classList.remove('on'); setTimeout(function () { pop.hidden = true; }, 400); };
+      var hide = function () { pop.classList.remove('on'); setTimeout(function () { pop.hidden = true; }, 450); };
       pop.querySelector('.eg-x').addEventListener('click', hide);
+      pop.querySelector('.eg-skip').addEventListener('click', hide);
+      pop.querySelector('.eg-scrim').addEventListener('click', hide);
+      d.addEventListener('keydown', function (e) { if (e.key === 'Escape' && pop.classList.contains('on')) hide(); });
       // CONNECT LATER: send the email to the dashboard's list here
       pop.querySelector('#egSu').addEventListener('submit', function (e) {
         e.preventDefault(); var list = get('pbm-signups', []); list.push({ email: pop.querySelector('#egMail').value.trim(), at: Date.now() }); put('pbm-signups', list);
-        this.hidden = true; var ok = pop.querySelector('#egOk'); ok.hidden = false;
-        ok.innerHTML = 'You are on the list.' + (P.code ? ' Your code: <b>' + esc(P.code) + '</b>' : ''); setTimeout(hide, 3200);
+        this.hidden = true; pop.querySelector('.eg-skip').hidden = true; var ok = pop.querySelector('#egOk'); ok.hidden = false;
+        ok.innerHTML = '<p>You are on the list. Thank you!</p>' + (P.code ? '<p class="eg-code">' + esc(P.code) + '</p><p class="eg-fine">Show this code at the counter.</p>' : '') + '<button type="button" class="eg-go">Start browsing</button>'; ok.querySelector('.eg-go').addEventListener('click', hide);
       });
       if (P.scrollPct > 0) {
         var onScroll = function () { var h = d.documentElement; if (h.scrollTop / (h.scrollHeight - innerHeight) * 100 >= P.scrollPct) { removeEventListener('scroll', onScroll); show(); } };
