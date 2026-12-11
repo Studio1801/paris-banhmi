@@ -256,3 +256,12 @@ a.vbtn,a.vbtn:hover,.tact a,.dn-a,.vpin,.totop,.go-order,.mini a{text-decoration
 .pv-h{margin-bottom:14px!important}
 @media (max-width:1180px){.ws-grid,.menu-grid{grid-template-columns:minmax(0,1fr)!important}.ws-side,.preview{position:static!important}.ws-side{order:-1}}
 @media (max-width:560px){.pv-stage{padding:22px 12px 30px;border-radius:16px}.pv-frame:not(.desk){width:min(300px,100%)!important}.pv-btn{display:none}}
+.pv-dev{position:relative;z-index:1;display:flex;justify-content:center;width:100%}
+.pv-stage:not(.desk) .pv-dev{width:auto}
+.pv-stage:not(.desk) .pv-btn.a,.pv-stage:not(.desk) .pv-btn.b,.pv-stage:not(.desk) .pv-btn.c{left:-17px}
+.pv-stage:not(.desk) .pv-btn.d{left:auto;right:-17px}
+.pv-stage:not(.desk) .pv-btn.a{top:17%;height:3.5%}
+.pv-stage:not(.desk) .pv-btn.b{top:23%;height:7%}
+.pv-stage:not(.desk) .pv-btn.c{top:31.5%;height:7%}
+.pv-stage:not(.desk) .pv-btn.d{top:25%;height:10%}
+.menu-grid{grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr)!important}

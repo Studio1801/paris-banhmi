@@ -173,6 +173,12 @@
     var ifr = fr.querySelector('iframe'); if (!ifr) return;
     var desk = fr.classList.contains('desk'), W = desk ? 1440 : 390, H = desk ? 900 : 844;
     var chrome = fr.querySelector('.pv-chrome'), st = fr.querySelector('.pv-status');
+    if (!desk) {
+      // the phone always fits on screen beside the form, so nothing gets cut off at the bottom
+      var room = innerWidth > 1180 ? innerHeight - 290 : 9999;
+      var want = Math.max(180, Math.min(340, Math.floor(room * 390 / (844 + 47))));
+      if (Math.abs((parseFloat(fr.style.width) || 0) - want) > 1) fr.style.setProperty('width', want + 'px', 'important');
+    } else fr.style.removeProperty('width');
     var w = fr.clientWidth; if (!w) return;
     var s = w / W, top = desk ? (chrome ? chrome.offsetHeight : 0) : Math.round(47 * s);
     if (st) st.style.height = top + 'px';
@@ -183,10 +189,12 @@
   frames.forEach(function (fr) {
     var chrome = fr.querySelector('.pv-chrome'); if (chrome) chrome.innerHTML = BAR;
     fr.insertAdjacentHTML('afterbegin', STATUS);
-    var wrap = document.createElement('div'); wrap.className = 'pv-stage'; fr.parentNode.insertBefore(wrap, fr); wrap.appendChild(fr);
-    ['pv-btn a', 'pv-btn b', 'pv-btn c', 'pv-btn d'].forEach(function (c) { var i = document.createElement('i'); i.className = c; wrap.appendChild(i); });
+    var wrap = document.createElement('div'); wrap.className = 'pv-stage'; fr.parentNode.insertBefore(wrap, fr);
+    var dev = document.createElement('div'); dev.className = 'pv-dev'; wrap.appendChild(dev); dev.appendChild(fr);
+    ['pv-btn a', 'pv-btn b', 'pv-btn c', 'pv-btn d'].forEach(function (c) { var i = document.createElement('i'); i.className = c; dev.appendChild(i); });
     var t = fr.querySelector('.pv-time'); t.textContent = clock(); setInterval(function () { t.textContent = clock(); }, 30000);
     new ResizeObserver(function () { fit(fr); }).observe(fr);
+    addEventListener('resize', function () { fit(fr); });
     new MutationObserver(function () { wrap.classList.toggle('desk', fr.classList.contains('desk')); requestAnimationFrame(function () { fit(fr); }); }).observe(fr, { attributes: true, attributeFilter: ['class'] });
   });
 })();
